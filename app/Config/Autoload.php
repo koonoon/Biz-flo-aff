@@ -88,5 +88,6 @@ class Autoload extends AutoloadConfig
      *
      * @var list<string>
      */
-    public $helpers = ['auth', 'setting'];
+    // public $helpers = ['filesystem', 'url', 'html', 'form', 'cookie', 'date', 'text', 'array', 'number', 'inflector', 'security', 'download'];
+    public $helpers = ['url', 'form', 'text', 'security', 'filesystem', 'pagination', 'auth', 'setting'];
 }
