@@ -1,0 +1,19 @@
+.loading {
+    display: none;
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    z-index: 9999;
+}
+.br-menu-sub2 {
+    padding-top: 5px;
+    padding-bottom: 5px;
+    padding-left: 27px;
+    background-color: #1a2432;
+    /* display: none; */
+    border-bottom-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+}
+td {
+    vertical-align: middle !important; /* 텍스트 수직 가운데 정렬 */
+}
