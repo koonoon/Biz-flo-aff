@@ -73,7 +73,7 @@ class Filters extends BaseFilters
             // 'honeypot',
             // 'csrf',
             // 'invalidchars',
-            'session' => ['except' => ['login*', 'register', 'auth/a/*', 'logout', '/']], // Session filter
+            'session' => ['except' => ['login', 'register', 'findusername', 'findpassword', 'resetpassword', 'logout', '/']], // Session filter
         ],
         'after' => [
             // 'honeypot',

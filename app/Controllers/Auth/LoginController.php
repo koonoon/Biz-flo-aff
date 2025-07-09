@@ -4,6 +4,7 @@ namespace App\Controllers\Auth;
 
 use CodeIgniter\Shield\Controllers\LoginController as BaseLoginController;
 use CodeIgniter\HTTP\RedirectResponse;
+use App\Validation\ValidationRules;
 
 class LoginController extends BaseLoginController
 {
@@ -84,5 +85,17 @@ class LoginController extends BaseLoginController
         auth()->logout();
 
         return redirect()->to($url)->with('message', lang('Auth.successLogout'));
+    }
+
+    /**
+     * Returns the rules that should be used for validation.
+     *
+     * @return array<string, array<string, list<string>|string>>
+     */
+    protected function getValidationRules(): array
+    {
+        $rules = new ValidationRules();
+
+        return $rules->getLoginRules();
     }
 }

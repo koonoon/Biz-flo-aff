@@ -34,6 +34,26 @@ function alertMsgError(msg, msg2) {
     $('#modalAlertMsgError').modal('show');
 }
 
+// parsley message
+function parsleyMsg(obj, msg, msg_type = '') {
+    const $input = $(obj);
+
+    // 기존 parsley 오류 메시지 제거
+    $input.next('.parsley-errors-list').remove();
+
+    var addClass = '';
+    if(msg_type === 'success') addClass = ' tx-success';
+    else if(msg_type === 'warning') addClass = ' tx-warning';
+    else if(msg_type === 'info') addClass = ' tx-info';
+
+    // 새 커스텀 메시지 삽입
+    $input.after(`
+    <ul class="parsley-errors-list filled custom-error">
+        <li class="` + addClass + `">` + msg + `</li>
+    </ul>
+    `);
+}
+
 // Datepicker
 $('.fc-datepicker, .fc-datepicker2').datepicker({
     dateFormat: 'yy/mm/dd',

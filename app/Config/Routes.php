@@ -15,12 +15,25 @@ $routes->get('/', 'HomeController::index');
 // ----------------------------------------------------------------------------
 // Shield 패키지중 필요한 것만 정의(나머지 사용안할때)
 // ----------------------------------------------------------------------------
+// 로그인, 회원가입, 로그아웃
 $routes->get('login', '\App\Controllers\Auth\LoginController::loginView');
 $routes->post('login', '\App\Controllers\Auth\LoginController::loginAction');
 $routes->get('register', '\App\Controllers\Auth\RegisterController::registerView');
 $routes->post('register', '\App\Controllers\Auth\RegisterController::registerAction');
 $routes->get('logout', '\App\Controllers\Auth\LoginController::logoutAction');
 // ----------------------------------------------------------------------------
+
+// 아이디 찾기
+$routes->get('findusername', '\App\Controllers\Auth\FindController::findUsernameView');
+$routes->post('findusername', '\App\Controllers\Auth\FindController::findUsernameAction');
+// 비밀번호 찾기
+$routes->get('findpassword', '\App\Controllers\Auth\FindController::findPasswordView');
+$routes->post('findpassword', '\App\Controllers\Auth\FindController::findPasswordAction');
+// 비밀번호 재설정
+$routes->get('resetpassword', '\App\Controllers\Auth\FindController::resetPasswordView');
+$routes->post('resetpassword', '\App\Controllers\Auth\FindController::resetPasswordAction');
+
+$routes->get('auth/check-duplicate-username', '\App\Controllers\Auth\RegisterController::checkDuplicateUsername');
 
 // 404 페이지 설정
 $routes->set404Override(function() {

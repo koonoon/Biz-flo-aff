@@ -1,0 +1,30 @@
+.fa-eye, .fa-eye-slash {
+    cursor: pointer;
+    color: #6c757d;
+    vertical-align: middle;
+}
+.input-group-append {
+    position: absolute;
+    top: 8px;
+    right: 22px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+}
+#togglePassword {
+    cursor: pointer;
+    user-select: none; /* 텍스트 선택 방지 */
+}
+.custom-file {
+    width: 100%;
+}
+.custom-file-control:lang(en):empty::after {
+    content: "사업자 등록증 업로드";
+}
+.custom-file-control:lang(en)::before {
+    content: "찾아보기";
+}
+.custom-file-control-info::before {
+    background-color: #17a2b8;
+    color: #fff;
+}
