@@ -39,7 +39,7 @@ function parsleyMsg(obj, msg, msg_type = '') {
     const $input = $(obj);
 
     // 기존 parsley 오류 메시지 제거
-    $input.next('.parsley-errors-list').remove();
+    $input.nextAll('.parsley-errors-list').remove();
 
     var addClass = '';
     if(msg_type === 'success') addClass = ' tx-success';
@@ -47,6 +47,10 @@ function parsleyMsg(obj, msg, msg_type = '') {
     else if(msg_type === 'info') addClass = ' tx-info';
 
     // 새 커스텀 메시지 삽입
+    $input.removeClass('parsley-success'); // 기존 parsley 성공 클래스 제거
+    $input.removeClass('parsley-error'); // 기존 parsley 오류 클래스 제거
+    if(msg_type === 'success') $input.addClass('parsley-success'); // parsley 성공 클래스 추가
+    else $input.addClass('parsley-error'); // parsley 오류 클래스 추가
     $input.after(`
     <ul class="parsley-errors-list filled custom-error">
         <li class="` + addClass + `">` + msg + `</li>

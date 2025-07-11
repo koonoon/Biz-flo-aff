@@ -93,4 +93,16 @@ class ValidationRules extends BaseValidationRules
             'rules' => 'required|matches[password]',
         ];
     }
+
+    // 비즈플로 비밀번호 검증
+    public function strong_password_check(string $str): bool
+    {
+        $count = 0;
+        if (preg_match('/[A-Z]/', $str)) $count++;
+        if (preg_match('/[a-z]/', $str)) $count++;
+        if (preg_match('/[0-9]/', $str)) $count++;
+        if (preg_match('/[!@#$%^&*()\-_+=]/', $str)) $count++;
+
+        return strlen($str) >= 8 && strlen($str) <= 16 && $count >= 3;
+    }
 }

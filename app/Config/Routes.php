@@ -32,10 +32,18 @@ $routes->post('findpassword', '\App\Controllers\Auth\FindController::findPasswor
 // 비밀번호 재설정
 $routes->get('resetpassword', '\App\Controllers\Auth\FindController::resetPasswordView');
 $routes->post('resetpassword', '\App\Controllers\Auth\FindController::resetPasswordAction');
+// 아이디 중복 확인
+$routes->post('auth/check-duplicate-username', '\App\Controllers\Auth\RegisterController::checkDuplicateUsername');
+// 이용약관, 개인정보 수집 및 이용, 개인정보 제3자 제공, 마케팅활용 내용 가져오기
+$routes->get('auth/terms/(:segment)', '\App\Controllers\Auth\RegisterController::getTerms/$1');
 
-$routes->get('auth/check-duplicate-username', '\App\Controllers\Auth\RegisterController::checkDuplicateUsername');
+$routes->get('register/complete', '\App\Controllers\Auth\RegisterController::RegisterComplete');
+// ----------------------------------------------------------------------------
 
+// ----------------------------------------------------------------------------
 // 404 페이지 설정
+// ----------------------------------------------------------------------------
 $routes->set404Override(function() {
     return view('errors/error_404');  // 404 페이지가 필요할 때 이 뷰를 사용
 });
+// ----------------------------------------------------------------------------

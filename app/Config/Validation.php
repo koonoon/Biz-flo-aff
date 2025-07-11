@@ -25,6 +25,7 @@ class Validation extends BaseConfig
         FormatRules::class,
         FileRules::class,
         CreditCardRules::class,
+        \App\Validation\ValidationRules::class, // 등록된 커스텀 클래스
     ];
 
     /**

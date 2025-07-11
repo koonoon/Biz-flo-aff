@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class UserDetailsModel extends Model
+{
+    protected $table            = 'user_details';
+    protected $primaryKey       = 'id';
+    protected $useAutoIncrement = true;
+    protected $returnType       = 'array';
+    protected $useSoftDeletes   = false;
+    protected $protectFields    = true;
+    protected $allowedFields    = ['user_id', 'business_type', 'business_name', 'business_number', 'business_file', 
+        'representative_name', 'mobile_number', 'email', 'approval_status', 'reject_reason', 'approved_at', 'marketing_consent'];
+    protected bool $allowEmptyInserts = false;
+    protected bool $updateOnlyChanged = true;
+
+    protected array $casts = [];
+    protected array $castHandlers = [];
+
+    // Dates
+    protected $useTimestamps = false;
+    protected $dateFormat    = 'datetime';
+    protected $createdField  = '';
+    protected $updatedField  = '';
+    protected $deletedField  = '';
+
+    // Validation
+    // protected $validationRules      = [];
+    // protected $validationMessages   = [];
+    protected $skipValidation       = true;
+    protected $cleanValidationRules = true;
+
+    // Callbacks
+    protected $allowCallbacks = false;
+    // protected $beforeInsert   = [];
+    // protected $afterInsert    = [];
+    // protected $beforeUpdate   = [];
+    // protected $afterUpdate    = [];
+    // protected $beforeFind     = [];
+    // protected $afterFind      = [];
+    // protected $beforeDelete   = [];
+    // protected $afterDelete    = [];
+
+    protected $totalRows = 0;
+}

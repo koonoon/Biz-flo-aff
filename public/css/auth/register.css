@@ -28,3 +28,34 @@
     background-color: #17a2b8;
     color: #fff;
 }
+#addStaff {
+    cursor: pointer;
+}
+.removeStaff {
+    cursor: pointer;
+    color: #dc3545;
+}
+.termsview {
+    position: absolute;
+    top: 0px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    color: #17a2b8;
+    cursor: pointer;
+}
+.termsview.agreeService {
+    left: 190px;
+}
+.termsview.agreePrivacy {
+    left: 220px;
+}
+.termsview.agreeThirdParty {
+    left: 240px;
+}
+.termsview.agreeMarketing {
+    left: 290px;
+}
+.modal-sm {
+    max-width: 500px !important;
+}
