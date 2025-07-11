@@ -11,34 +11,19 @@
 
     <div class="login-wrapper wd-300 wd-xs-350 pd-25 pd-xs-40 bg-white rounded shadow-base">
 
-        <form action="<?= url_to('login') ?>" method="post" data-parsley-validate>
+        <form id="loginform" action="<?= url_to('login') ?>" method="post" data-parsley-validate>
         <?= csrf_field() ?>
-
-        <div class="tx-center"><img src="<?= base_url('img/logo.png'); ?>" alt="Bizflo Logo" class="wd-50"></div>
-        <div class="signin-logo tx-center tx-28 tx-bold tx-inverse mg-b-50">로그인</div>
-
-        <?php if (session('error') !== null) : ?>
-            <div class="alert alert-danger" role="alert"><?= session('error') ?></div>
-        <?php elseif (session('errors') !== null) : ?>
-            <div class="alert alert-danger" role="alert">
-                <?php if (is_array(session('errors'))) : ?>
-                    <?php foreach (session('errors') as $error) : ?>
-                        <?= $error ?>
-                        <br>
-                    <?php endforeach ?>
-                <?php else : ?>
-                    <?= session('errors') ?>
-                <?php endif ?>
-            </div>
-        <?php endif ?>
 
         <?php if (session('message') !== null) : ?>
             <div class="alert alert-success" role="alert"><?= session('message') ?></div>
         <?php endif ?>
 
+        <div class="tx-center"><img src="<?= base_url('img/logo.png'); ?>" alt="Bizflo Logo" class="wd-50"></div>
+        <div class="signin-logo tx-center tx-28 tx-bold tx-inverse mg-b-50">로그인</div>
+
         <div class="form-group">
             <label class="col-sm-4 form-control-label pd-l-0">아이디</label>
-            <input type="text" class="form-control" id="floatingUsernameInput" name="username" inputmode="text" autocomplete="username" placeholder="<?= lang('Auth.username') ?> 입력" value="<?= old('username') ?>" required data-parsley-required-message="아이디를 입력해 주세요.">
+            <input type="text" class="form-control" id="floatingUsernameInput" name="username" inputmode="text" autocomplete="username" placeholder="<?= lang('Auth.username') ?> 입력" value="<?= old('username') ?>" pattern="^[a-z][a-z0-9]{5,14}$" required data-parsley-required-message="아이디를 입력해 주세요." data-parsley-pattern-message="아이디를 정확하게 입력해 주세요.">
         </div>
         <div class="form-group overlay">
             <label class="col-sm-4 form-control-label pd-l-0">비밀번호</label>
@@ -47,7 +32,7 @@
                     <i class="fa fa-eye-slash fa-lg" aria-hidden="true"></i>
                 </span>
             </div>
-            <input type="password" class="form-control" id="floatingPasswordInput" name="password" inputmode="text" autocomplete="current-password" placeholder="<?= lang('Auth.password') ?> 입력" required data-parsley-required-message="비밀번호를 입력해 주세요.">
+            <input type="password" class="form-control" id="floatingPasswordInput" name="password" placeholder="<?= lang('Auth.password') ?> 입력" required data-parsley-required-message="비밀번호를 입력해 주세요.">
         </div>
         <button type="submit" class="btn btn-info btn-block"><?= lang('Auth.login') ?></button>
 
@@ -72,5 +57,11 @@
 <?= $this->section('script_add'); ?><!-- script_add 섹션을 시작 -->
 
 <script src="<?= base_url('js/auth/login.js'); ?>"></script>
+
+<?php if (session('error') !== null) : ?>
+    <script <?=csp_script_nonce()?>>
+        alertMsg('<?= session('error') ?>');
+    </script>
+<?php endif ?>
 
 <?= $this->endSection(); ?><!-- script_add 섹션을 종료 -->

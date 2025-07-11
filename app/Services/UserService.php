@@ -3,15 +3,18 @@
 namespace App\Services;
 
 use App\Models\UserModel;
+use App\Models\UserDetailsModel;
 
 class UserService
 {
     protected $userModel;
+    protected $userDetailsModel;
 
     public function __construct()
     {
         // UserModel 인스턴스를 생성
         $this->userModel = new UserModel();
+        $this->userDetailsModel = new UserDetailsModel();
     }
 
     // 아이디 중복 체크 메소드
@@ -36,5 +39,11 @@ class UserService
             'message' => '회원가입 신청 저장에 성공하였습니다.',
         ];
         return $ret_data;
+    }
+
+    // 승인된 아이디 체크 메소드
+    public function checkApproval($username): array
+    {
+        return $this->userDetailsModel->checkApproval($username);
     }
 }

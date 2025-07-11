@@ -45,4 +45,13 @@ class UserDetailsModel extends Model
     // protected $afterDelete    = [];
 
     protected $totalRows = 0;
+
+    // 승인된 아이디 체크
+    public function checkApproval($username): array
+    {
+        $cnt = $this->join('users', 'user_details.user_id = users.id', 'left')
+            ->where('username', $username)->where('approval_status', 1)->countAllResults(false);
+
+        return $cnt > 0 ? ['result' => true] : ['result' => false];
+    }
 }
