@@ -71,8 +71,14 @@ class LoginController extends BaseLoginController
 
         // 승인 여부 체크
         $result = $this->userService->checkApproval($username);
-        if ($result['result'] !== 'ok') {
+        if (!$result['result']) {
             return redirect()->route('login')->withInput()->with('error', '승인되지 않은 계정입니다.<br>승인이 완료된 후 다시 시도해 주세요.');
+        }
+
+        // 활성화 여부 체크
+        $result = $this->userService->checkActive($username);
+        if (!$result['result']) {
+            return redirect()->route('login')->withInput()->with('error', '로그인할 수 없는 계정입니다.');
         }
         
         $credentials['password'] = $this->request->getPost('password');

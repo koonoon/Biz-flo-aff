@@ -57,6 +57,12 @@ class UserService
         return $this->userDetailsModel->checkApproval($username);
     }
 
+    // 활성화된 아이디 체크 메소드
+    public function checkActive($username): array
+    {
+        return $this->userDetailsModel->checkActive($username);
+    }
+
     // 아이디 찾기 메소드
     public function getUsernameByInfo(string $representative_name, string $mobile_number): array
     {

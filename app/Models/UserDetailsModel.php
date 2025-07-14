@@ -13,7 +13,7 @@ class UserDetailsModel extends Model
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
     protected $allowedFields    = ['user_id', 'business_type', 'business_name', 'business_number', 'business_file', 
-        'representative_name', 'mobile_number', 'email', 'approval_status', 'reject_reason', 'approved_at', 'marketing_consent'];
+        'representative_name', 'mobile_number', 'email', 'approval_status', 'reject_reason', 'approved_at', 'marketing_consent', 'active_status'];
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
 
@@ -49,8 +49,17 @@ class UserDetailsModel extends Model
     // 승인된 아이디 체크
     public function checkApproval($username): array
     {
-        $cnt = $this->join('users', 'user_details.user_id = users.id', 'left')
-            ->where('username', $username)->where('approval_status', 1)->countAllResults(false);
+        $cnt = $this->join('users', 'users.id = user_details.user_id', 'left')
+            ->where('username', $username)->where('approval_status', 1)->countAllResults();
+
+        return $cnt > 0 ? ['result' => true] : ['result' => false];
+    }
+
+    // 활성화된 아이디 체크
+    public function checkActive($username): array
+    {
+        $cnt = $this->join('users', 'users.id = user_details.user_id', 'left')
+            ->where('username', $username)->where('active_status', 1)->countAllResults();
 
         return $cnt > 0 ? ['result' => true] : ['result' => false];
     }
@@ -58,9 +67,9 @@ class UserDetailsModel extends Model
     // 존재하는 계정인지 체크
     public function getCheckByInfo($username, $mobile_number): bool
     {
-        $cnt = $this->join('users', 'user_details.user_id = users.id', 'left')
+        $cnt = $this->join('users', 'users.id = user_details.user_id', 'left')
             ->where('username', $username)->where('mobile_number', $mobile_number)
-            ->where('approval_status', 1)->countAllResults(false);
+            ->where('approval_status', 1)->countAllResults();
 
         return $cnt > 0 ? true : false;
     }

@@ -50,7 +50,7 @@ class UserModel extends Model
     public function checkDuplicateUsername(string $username): array
     {
         $cnt = $this->join('user_details', 'user_details.user_id = users.id', 'left')
-            ->where('username', $username)->where('approval_status<>', 2)->countAllResults(false);
+            ->where('username', $username)->where('approval_status<>', 2)->countAllResults();
 
         return $cnt > 0 ? ['exists' => true] : ['exists' => false];
     }
