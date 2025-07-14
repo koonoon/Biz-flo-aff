@@ -45,4 +45,19 @@ class AuthIdentitiesModel extends Model
     // protected $afterDelete    = [];
 
     protected $totalRows = 0;
+
+    // 아이디 찾기 처리
+    public function getUsernameByInfo(string $representative_name, string $mobile_number)
+    {
+        $result = $this->select('secret as username')
+            ->join('user_details', 'user_details.user_id = auth_identities.user_id', 'left')
+            ->where('representative_name', $representative_name)
+            ->where('mobile_number', $mobile_number)
+            ->where('approval_status', 1)->first();
+        
+        if (isset($result['username'])) {
+            return $result['username'];
+        }
+        return null;
+    }
 }
