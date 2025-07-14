@@ -280,9 +280,16 @@ class FindController extends BaseController
             return redirect()->to(config('Auth')->loginRedirect());
         }
 
+        // 인증했는지 체크
+        $session = session();
+        if (!$session->get('is_verified') || !$session->get('user_id')) {
+            return redirect()->to('/findpassword');
+        }
+
         // 뷰에 데이터 전달
         $data = [
             'title' => '비밀번호 재설정',
+            'user_id' => $session->get('user_id'),
         ];
         return view('auth/resetpassword', $data);
     }
@@ -290,53 +297,57 @@ class FindController extends BaseController
     /**
      * 비밀번호 재설정 처리
      */
-    public function resetPasswordAction(): RedirectResponse
+    public function resetPasswordAction(): ResponseInterface
     {
-        $user_id = $this->request->getPost('user_id');
-        $is_partner = $this->request->getPost('is_partner');
-        $partner_type = $this->request->getPost('partner_type');
+        // 인증했는지 체크
+        $session = session();
+        if (!$session->get('is_verified') || !$session->get('user_id')) {
+            return redirect()->to('/findpassword');
+        }
+
+        $user_id = $this->request->getJSON()->user_id ?? $this->request->getPost('user_id');
+        $password = $this->request->getJSON()->password ?? $this->request->getPost('password');
 
         $check_data = [
             'user_id' => $user_id,
-            'is_partner' => $is_partner,
-            'partner_type' => $partner_type,
+            'password' => $password,
+        ];
+
+        $data = [
+            'error' => '비밀번호 변경에 실패했습니다.',
+            'csrf_token' => csrf_hash(),  // 새로운 CSRF 토큰
         ];
 
         // validation 체크
         $rules = [
             'user_id'     => 'required|greater_than[0]|integer',  // user_id는 필수, 0보다 큰 정수
-            'is_partner'   => 'required|in_list[0,1]',             // is_partner는 필수, 0 또는 1만 허용
-            'partner_type'   => 'permit_empty|in_list[B,P]',             // B 또는 P만 허용
+            'password' => [
+                'label' => 'Password',
+                'rules' => 'required|strong_password_check',
+            ],
         ];
         if (! $this->validateData($check_data, $rules)) {
             // 검증 실패 시 오류 메시지 반환
-            $validation_errors = $this->validator->getErrors();
-            $data = [
-                'error' => $validation_errors,
-                'csrf_token' => csrf_hash(),  // 새로운 CSRF 토큰
-            ];
+            // $validation_errors = $this->validator->getErrors();
             // JSON 형식으로 반환
             return $this->response->setJSON($data);
         }
 
-        if($is_partner == 1 && empty($partner_type)) {
-            // 파트너 타입이 비어있을 경우 오류 메시지 반환
-            $data = [
-                'error' => ['partner_type' => '파트너 타입을 선택해주세요.'],
-                'csrf_token' => csrf_hash(),  // 새로운 CSRF 토큰
-            ];
+        // 인증 체크
+        if ($session->get('user_id') == $user_id) {
+            // 비밀번호 변경
+            $result = $this->userService->updatePassword($user_id, $password);
+            unset($data['error']);
+            $data['result'] = $result;
+            if ($result) {
+                // 세션 삭제
+                $session->remove(['is_verified', 'user_id']);
+            }
+            // JSON 형식으로 반환
+            return $this->response->setJSON($data);
+        } else {
             // JSON 형식으로 반환
             return $this->response->setJSON($data);
         }
-        if($is_partner == 0) {
-            $partner_type = ''; // 파트너 타입을 비워줌
-        }
-
-        // 서비스에서 파트너 권한 설정
-        // $result = $this->userService->setUserPartnerPermission($user_id, $is_partner, $partner_type);
-        $result['csrf_token'] = csrf_hash();  // 새로운 CSRF 토큰
-
-        // JSON 형식으로 반환
-        return $this->response->setJSON($result);
     }
 }

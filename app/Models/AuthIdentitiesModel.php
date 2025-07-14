@@ -60,4 +60,25 @@ class AuthIdentitiesModel extends Model
         }
         return null;
     }
+
+    // 비밀번호 변경 처리
+    public function updatePassword($updateFields)
+    {
+        $user_id = $updateFields['user_id'];
+        $password = $updateFields['password'];
+
+        // 트랜잭션 시작
+        $this->db->transStart(); // 트랜잭션 시작
+
+        $updateFields = [
+            'secret2' => password_hash($password, PASSWORD_DEFAULT),
+        ];
+
+        // auth_identities 테이블 수정
+        $this->set($updateFields)->where('user_id', $user_id)->update();
+
+        $this->db->transComplete(); // 트랜잭션 완료
+
+        return $this->db->transStatus(); // 트랜잭션 상태 반환
+    }
 }

@@ -133,4 +133,19 @@ class UserService
             return 0;
         }
     }
+
+    // 비밀번호 변경 메소드
+    public function updatePassword(int $user_id, string $password): bool
+    {
+        $updateFields = [
+            'user_id' => $user_id,
+            'password' => $password,
+        ];
+
+        $res = $this->authIdentitiesModel->updatePassword($updateFields);
+        if($res === false) {
+            return false;
+        }
+        return true;
+    }
 }

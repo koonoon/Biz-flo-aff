@@ -11,7 +11,8 @@
 
     <div class="login-wrapper wd-300 wd-xs-350 pd-25 pd-xs-40 bg-white rounded shadow-base">
 
-        <form action="<?= url_to('resetpassword') ?>" method="post" data-parsley-validate>
+        <form id="resetpasswordform" action="<?= url_to('resetpassword') ?>" method="post" data-parsley-validate>
+        <input type="hidden" name="user_id" value="<?= $user_id ?>">
         <?= csrf_field() ?>
 
         <div class="tx-center"><img src="<?= base_url('img/logo.png'); ?>" alt="Bizflo Logo" class="wd-50"></div>
