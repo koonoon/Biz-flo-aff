@@ -54,4 +54,22 @@ class UserDetailsModel extends Model
 
         return $cnt > 0 ? ['result' => true] : ['result' => false];
     }
+
+    // 존재하는 계정인지 체크
+    public function getCheckByInfo($username, $mobile_number): bool
+    {
+        $cnt = $this->join('users', 'user_details.user_id = users.id', 'left')
+            ->where('username', $username)->where('mobile_number', $mobile_number)
+            ->where('approval_status', 1)->countAllResults(false);
+
+        return $cnt > 0 ? true : false;
+    }
+
+    // 회원정보 키 값 가져오기
+    public function getUserIDByInfo($username, $mobile_number): array
+    {
+        return $this->select('user_id')->join('users', 'user_details.user_id = users.id', 'left')
+            ->where('username', $username)->where('mobile_number', $mobile_number)
+            ->where('approval_status', 1)->first();
+    }
 }

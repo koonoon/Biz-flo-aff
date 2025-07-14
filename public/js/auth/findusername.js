@@ -1,7 +1,7 @@
 $(function(){
     'use strict';
 
-    $('#loginform input').on('keyup', function() {
+    $('#findusernameform input').on('keyup', function() {
         // 입력값이 변경될 때마다 기존 커스텀 메시지 제거
         $(this).nextAll('.custom-error').remove();
     });

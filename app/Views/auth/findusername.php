@@ -11,7 +11,7 @@
 
     <div class="login-wrapper wd-300 wd-xs-350 pd-25 pd-xs-40 bg-white rounded shadow-base">
 
-        <form action="<?= url_to('findusername') ?>" method="post" data-parsley-validate>
+        <form id="findusernameform" action="<?= url_to('findusername') ?>" method="post" data-parsley-validate>
         <?= csrf_field() ?>
 
         <div class="tx-center"><img src="<?= base_url('img/logo.png'); ?>" alt="Bizflo Logo" class="wd-50"></div>

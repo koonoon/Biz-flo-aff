@@ -119,6 +119,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 usernameInput.focus();
                 return;
             }
+            // CSRF 토큰 업데이트
+            if (data.csrfToken) {
+                document.querySelector('input[name="csrf_bizflo_name"]').setAttribute('value', data.csrfToken); // CSRF 토큰 업데이트
+            }
             if (data.error) {
                 parsleyMsg(usernameInput, data.error);
                 usernameInput.focus();
@@ -129,10 +133,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 usernameInput.focus();
             } else {
                 parsleyMsg(usernameInput, '사용 가능한 아이디입니다.', 'success');
-            }
-            // CSRF 토큰 업데이트
-            if (data.csrfToken) {
-                document.querySelector('input[name="csrf_bizflo_name"]').setAttribute('value', data.csrfToken); // CSRF 토큰 업데이트
             }
         })
         .catch(error => {

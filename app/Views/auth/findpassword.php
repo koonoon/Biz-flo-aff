@@ -11,7 +11,7 @@
 
     <div class="login-wrapper wd-300 wd-xs-350 pd-25 pd-xs-40 bg-white rounded shadow-base">
 
-        <form action="<?= url_to('findpassword') ?>" method="post" data-parsley-validate>
+        <form id="findpasswordform" action="<?= url_to('findpassword') ?>" method="post" data-parsley-validate>
         <?= csrf_field() ?>
 
         <div class="tx-center"><img src="<?= base_url('img/logo.png'); ?>" alt="Bizflo Logo" class="wd-50"></div>
@@ -38,20 +38,23 @@
 
         <div class="form-group">
             <label class="col-sm-4 form-control-label pd-l-0">아이디</label>
-            <input type="text" class="form-control" id="floatingUsernameInput" name="username" inputmode="text" placeholder="아이디 입력" value="<?= old('username') ?>" required data-parsley-required-message="아이디를 입력해 주세요.">
+            <input type="text" class="form-control" placeholder="아이디 입력" id="floatingUsernameInput" name="username" inputmode="text" autocomplete="username" value="<?= old('username') ?>" pattern="^[a-z][a-z0-9]{5,14}$" required data-parsley-required-message="아이디를 입력해 주세요." data-parsley-pattern-message="아이디를 정확하게 입력해 주세요.">
         </div>
         <div class="form-group">
             <label class="col-sm-4 form-control-label pd-l-0">휴대폰</label>
             <div class="mobile-area">
-                <input type="tel" class="form-control" id="floatingMobileNumberInput" name="mobile_number" inputmode="tel" placeholder="숫자만 입력해 주세요." required data-parsley-required-message="휴대폰 번호를 입력해 주세요.">
-                <button type="button" class="btn btn-info">인증번호 받기</button>
+                <input type="tel" class="form-control" id="floatingMobileNumberInput" placeholder="숫자만 입력해 주세요." name="mobile_number" inputmode="tel" value="<?= old('mobile_number') ?>" required data-parsley-required-message="휴대폰 번호를 입력해 주세요.">
+                <button type="button" id="btnReceiveVerifyNumber" class="btn btn-info disabled" disabled>인증번호 받기</button>
             </div>
         </div>
         <div class="form-group">
             <label class="col-sm-4 form-control-label pd-l-0">인증번호</label>
-            <input type="number" class="form-control" id="floatingVerificationNumberInput" name="verification_number" inputmode="numeric" placeholder="인증번호 입력" required data-parsley-required-message="인증번호를 입력해 주세요.">
+            <div class="verification-area">
+                <input type="number" class="form-control" disabled id="floatingVerificationNumberInput" name="verification_number" inputmode="numeric" placeholder="인증번호 입력">
+                <span id="count_area" class="d-none">3:00</span>
+            </div>
         </div>
-        <button type="submit" class="btn btn-info btn-block">확인</button>
+        <button type="submit" class="btn btn-info btn-block disabled" disabled>확인</button>
 
         </form>
 
@@ -61,5 +64,7 @@
 <?= $this->endSection(); ?><!-- content 섹션을 종료 -->
 
 <?= $this->section('script_add'); ?><!-- script_add 섹션을 시작 -->
+
+<script src="<?= base_url('js/auth/findpassword.js'); ?>"></script>
 
 <?= $this->endSection(); ?><!-- script_add 섹션을 종료 -->

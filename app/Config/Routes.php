@@ -29,6 +29,9 @@ $routes->post('findusername', '\App\Controllers\Auth\FindController::findUsernam
 // 비밀번호 찾기
 $routes->get('findpassword', '\App\Controllers\Auth\FindController::findPasswordView');
 $routes->post('findpassword', '\App\Controllers\Auth\FindController::findPasswordAction');
+$routes->post('auth/send-verify-number', '\App\Controllers\Auth\FindController::sendVerifyNumber'); // 인증번호 받기
+$routes->get('auth/clear-verify-number', '\App\Controllers\Auth\FindController::clearVerifyNumber'); // 인증번호 폐기
+$routes->post('auth/check-verify-number', '\App\Controllers\Auth\FindController::checkVerifyNumber'); // 인증번호 검증
 // 비밀번호 재설정
 $routes->get('resetpassword', '\App\Controllers\Auth\FindController::resetPasswordView');
 $routes->post('resetpassword', '\App\Controllers\Auth\FindController::resetPasswordAction');
