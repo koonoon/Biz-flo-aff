@@ -6,7 +6,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
 		<!-- Meta -->
-		<meta name="description" content="현명한 쇼핑! 쿠팡, 지마켓 쇼핑 리워드 받자!!">
+		<meta name="description" content="비즈플로는 공유오피스 운영 관리를 혁신적으로 관리할 수 있는 통합 ERP 솔루션입니다.">
 		<meta name="author" content="Bizflo">
 
 		<title><?= isset($title) ? $title : 'Bizflo' ?></title>

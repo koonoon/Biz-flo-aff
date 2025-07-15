@@ -35,7 +35,7 @@ return [
     'beforeValidJWT' => '토큰을 아직 사용할 수 없습니다.',
 
     'email' => '이메일 주소',
-    'username' => '사용자 이름',
+    'username' => '아이디',
     'password' => '비밀번호',
     'passwordConfirm' => '비밀번호(다시)',
     'haveAccount' => '이미 계정이 있습니까?',
