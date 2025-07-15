@@ -15,6 +15,7 @@ $routes->get('/', 'HomeController::index');
 // ----------------------------------------------------------------------------
 // Shield 패키지중 필요한 것만 정의(나머지 사용안할때)
 // ----------------------------------------------------------------------------
+// 로그인, 회원가입, 로그아웃
 $routes->get('login', '\App\Controllers\Auth\LoginController::loginView');
 $routes->post('login', '\App\Controllers\Auth\LoginController::loginAction');
 $routes->get('register', '\App\Controllers\Auth\RegisterController::registerView');
@@ -22,7 +23,30 @@ $routes->post('register', '\App\Controllers\Auth\RegisterController::registerAct
 $routes->get('logout', '\App\Controllers\Auth\LoginController::logoutAction');
 // ----------------------------------------------------------------------------
 
+// 아이디 찾기
+$routes->get('findusername', '\App\Controllers\Auth\FindController::findUsernameView');
+$routes->post('findusername', '\App\Controllers\Auth\FindController::findUsernameAction');
+// 비밀번호 찾기
+$routes->get('findpassword', '\App\Controllers\Auth\FindController::findPasswordView');
+$routes->post('findpassword', '\App\Controllers\Auth\FindController::findPasswordAction');
+$routes->post('auth/send-verify-number', '\App\Controllers\Auth\FindController::sendVerifyNumber'); // 인증번호 받기
+$routes->get('auth/clear-verify-number', '\App\Controllers\Auth\FindController::clearVerifyNumber'); // 인증번호 폐기
+$routes->post('auth/check-verify-number', '\App\Controllers\Auth\FindController::checkVerifyNumber'); // 인증번호 검증
+// 비밀번호 재설정
+$routes->get('resetpassword', '\App\Controllers\Auth\FindController::resetPasswordView');
+$routes->post('resetpassword', '\App\Controllers\Auth\FindController::resetPasswordAction');
+// 아이디 중복 확인
+$routes->post('auth/check-duplicate-username', '\App\Controllers\Auth\RegisterController::checkDuplicateUsername');
+// 이용약관, 개인정보 수집 및 이용, 개인정보 제3자 제공, 마케팅활용 내용 가져오기
+$routes->get('auth/terms/(:segment)', '\App\Controllers\Auth\RegisterController::getTerms/$1');
+
+$routes->get('register/complete', '\App\Controllers\Auth\RegisterController::RegisterComplete');
+// ----------------------------------------------------------------------------
+
+// ----------------------------------------------------------------------------
 // 404 페이지 설정
+// ----------------------------------------------------------------------------
 $routes->set404Override(function() {
     return view('errors/error_404');  // 404 페이지가 필요할 때 이 뷰를 사용
 });
+// ----------------------------------------------------------------------------

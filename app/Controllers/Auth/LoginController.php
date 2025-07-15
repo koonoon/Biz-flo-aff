@@ -5,8 +5,18 @@ namespace App\Controllers\Auth;
 use CodeIgniter\Shield\Controllers\LoginController as BaseLoginController;
 use CodeIgniter\HTTP\RedirectResponse;
 
+use App\Services\UserService;
+
 class LoginController extends BaseLoginController
 {
+    protected UserService $userService;
+
+    public function __construct()
+    {
+        // 사용자 서비스 인스턴스 생성
+        $this->userService = new UserService();
+    }
+
     /**
      * Displays the form the login to the site.
      *
@@ -34,19 +44,46 @@ class LoginController extends BaseLoginController
      */
     public function loginAction(): RedirectResponse
     {
-        // Validate here first, since some things,
-        // like the password, can only be validated properly here.
-        $rules = $this->getValidationRules();
+        $username = $this->request->getPost('username'); // 아이디
+        $password = $this->request->getPost('password'); // 비밀번호
 
-        if (! $this->validateData($this->request->getPost(), $rules, [], config('Auth')->DBGroup)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        $check_data = [
+            'username' => $username,
+            'password' => $password,
+        ];
+
+        // validation 체크
+        $rules = [
+            'username' => [
+                'label' => 'Username',
+                'rules' => 'required|regex_match[/^[a-z][a-z0-9]{5,14}$/]',
+            ],
+            'password' => [
+                'label' => 'Password',
+                'rules' => 'required|strong_password_check',
+            ],
+        ];
+
+        if (! $this->validateData($check_data, $rules)) {
+            // 검증 실패 시 오류 메시지 반환
+            return redirect()->route('login')->withInput()->with('error', '아이디 또는 비밀번호가 맞지 않습니다.<br>다시 확인해 주세요.');
         }
 
-        /** @var array $credentials */
-        $credentials             = $this->request->getPost(setting('Auth.validFields')) ?? [];
-        $credentials             = array_filter($credentials);
+        // 승인 여부 체크
+        $result = $this->userService->checkApproval($username);
+        if (!$result['result']) {
+            return redirect()->route('login')->withInput()->with('error', '승인되지 않은 계정입니다.<br>승인이 완료된 후 다시 시도해 주세요.');
+        }
+
+        // 활성화 여부 체크
+        $result = $this->userService->checkActive($username);
+        if (!$result['result']) {
+            return redirect()->route('login')->withInput()->with('error', '로그인할 수 없는 계정입니다.');
+        }
+        
         $credentials['password'] = $this->request->getPost('password');
-        $remember                = (bool) $this->request->getPost('remember');
+        $credentials['username'] = $this->request->getPost('username');
+        $remember                = false;
 
         /** @var Session $authenticator */
         $authenticator = auth('session')->getAuthenticator();
@@ -54,20 +91,15 @@ class LoginController extends BaseLoginController
         // Attempt to login
         $result = $authenticator->remember($remember)->attempt($credentials);
         if (! $result->isOK()) {
-            return redirect()->route('login')->withInput()->with('error', $result->reason());
+            return redirect()->route('login')->withInput()->with('error', '아이디 또는 비밀번호가 맞지 않습니다.<br>다시 확인해 주세요.');
         }
 
-        // Check if the user belongs to the 'admin' group
+        // Check if the user belongs to the 'user' group
         $user = $authenticator->getUser();
-        if (! $user->inGroup('admin')) {
+        if (! $user->inGroup('user')) {
             auth()->logout();
             return redirect()->route('login')->with('error', '접근할 수 있는 권한이 없습니다.');
         }
-
-        // // If an action has been defined for login, start it up.
-        // if ($authenticator->hasAction()) {
-        //     return redirect()->route('auth-action-show')->withCookies();
-        // }
 
         return redirect()->to(config('Auth')->loginRedirect())->withCookies();
     }
