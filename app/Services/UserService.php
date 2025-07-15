@@ -89,15 +89,14 @@ class UserService
             // 하이픈 제거
             $mobile_number = str_replace('-', '', $mobile_number);
             // 인증번호 생성
-            // $verify_number = $this->aligoSmsApi->generateRandomNumber();
-            $verify_number = 123456;
+            $verify_number = $this->aligoSmsApi->generateRandomNumber();
+            // $verify_number = 123456;
 
             $sms_message = "[Bizflo] 본인확인 인증번호는 {$verify_number} 입니다.";
 
             // 인증문자 발송
-            // $response = $this->aligoSmsApi->sendSMS('', $mobile_number, $sms_message);
-
-            $response = true;
+            $response = $this->aligoSmsApi->sendSMS('', $mobile_number, $sms_message);
+            // $response = true;
 
             // 발송성공
             if ($response) {

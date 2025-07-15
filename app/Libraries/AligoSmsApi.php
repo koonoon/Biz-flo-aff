@@ -22,8 +22,6 @@ class AligoSmsApi
             return false;
         }
 
-        $testmode_yn = "Y"; // 테스트모드(Y)
-
         // 단문
         $form_params = [
             'key' => $key,
@@ -32,8 +30,11 @@ class AligoSmsApi
             'receiver' => $receiver,
             'msg' => $msg,
             'msg_type' => 'SMS',
-            'testmode_yn' => $testmode_yn,
         ];
+        // 테스트모드(Y)
+        if (env('ALIGO_TESTMODE') == 'Y') {
+            $form_params['testmode_yn'] = env('ALIGO_TESTMODE');
+        }
 
         $client = \Config\Services::curlrequest();
         $response = $client->post($url.'/send/', [
