@@ -28,3 +28,43 @@ input::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
+
+.searchbtn {
+  float: right;
+}
+
+.searchtype {
+  max-width: 24%;
+}
+
+.searchstatus {
+  max-width: 23.6%;
+}
+
+.searchwave {
+  max-width: 2.333333%;
+}
+
+.searchtop {
+  border-radius: 10px;
+}
+
+.input_company {
+  margin-bottom: 20px;
+}
+
+.modalline {
+    border-top: 1px solid #000;
+}
+
+.section-content {
+  transition: all 0.2s ease-in-out;
+}
+
+.section-content.collapsed {
+  display: none;
+}
+
+.collapsed {
+  display: none !important;
+}

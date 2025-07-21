@@ -41,6 +41,11 @@ $routes->post('auth/check-duplicate-username', '\App\Controllers\Auth\RegisterCo
 $routes->get('auth/terms/(:segment)', '\App\Controllers\Auth\RegisterController::getTerms/$1');
 
 $routes->get('register/complete', '\App\Controllers\Auth\RegisterController::RegisterComplete');
+
+//비상주 업체 관리
+$routes->get('company/virtual', 'Company\CompanyController::virtual');
+//비상주 업체 등록 모달
+$routes->get('company/register-modal', 'Company\CompanyController::registerModal');
 // ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------

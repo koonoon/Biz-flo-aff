@@ -1,0 +1,18 @@
+document.addEventListener('DOMContentLoaded', function () {
+  const btn = document.getElementById('btnOpenRegisterModal');
+  const container = document.getElementById('modalContainer');
+  if (!btn || !container) return;
+
+  const modalUrl = btn.dataset.url;
+  if (!modalUrl) return;
+
+  btn.addEventListener('click', function () {
+    fetch(modalUrl)
+      .then(res => res.text())
+      .then(html => {
+        container.innerHTML = html;
+        $('#modalRegister').modal('show');
+      })
+      .catch(err => console.error('모달 로딩 실패:', err));
+  });
+});
