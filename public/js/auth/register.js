@@ -166,6 +166,10 @@ document.addEventListener('DOMContentLoaded', function() {
             parsleyMsg(passwordConfirmInput, '비밀번호 형식이 맞지 않습니다.');
             return;
         }
+        if (passwordInput.value !== passwordConfirmInput.value) {
+            parsleyMsg(passwordConfirmInput, '비밀번호가 일치하지 않습니다.');
+            return;
+        }
         parsleyMsg(passwordConfirmInput, '', 'success');
     });
 
