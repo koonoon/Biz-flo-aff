@@ -74,6 +74,100 @@
         </div><!-- modal-dialog -->
     </div><!-- modal -->
 
+    <!-- 확인/취소 모달 (취소 버튼용) -->
+    <div class="modal fade" id="modalCancelConfirm" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content text-center">
+            <div class="modal-header">
+                <h6 class="tx-bold">Bizflo</h6>
+            </div>
+            <div class="modal-body">
+                <p>지금까지 입력된 내용이 사라집니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">예</button>
+                <button type="button" class="btn btn-primary" id="confirmCancel">아니오</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 등록 완료 모달 -->
+    <div class="modal fade" id="modalRegisterSuccess" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content text-center">
+            <div class="modal-header">
+                <h6 class="tx-bold">Bizflo</h6>
+            </div>
+            <div class="modal-body">
+                <p>신규 업체 정보가 등록되었습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 계약일 오류 모달 -->
+    <div class="modal fade" id="modalInvalidContractDate" tabindex="-1" role="dialog" aria-labelledby="contractDateModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content tx-center">
+            <div class="modal-header">
+                <h6 class="modal-title">Bizflo</h6>
+            </div>
+            <div class="modal-body">
+                계약 만료일은 계약 시작일보다<br>이후 날짜여야 합니다.
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 컬럼 설정 모달 -->
+    <div class="modal fade" id="columnSettingsModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title">컬럼 설정</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="닫기">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                <?php
+                    $columns = [
+                    '호수','사업자명','계약 상태','계약 시작일','계약 만료일','업체 상태', '상세보기',
+                    '고유번호', '사업자 유형', '결제일', '결제금액', '결제수단', '계산서발행',
+                    '계약 기간(월)', '사업자명', '업종', '업태', '사업자등록번호', '법인등록번호', '대표자명',
+                    '대표자 연락처', '신규계약주소', '매출구분', '중개수수료','상세보기'
+                    ];
+                ?>
+                <?php foreach ($columns as $col): ?>
+                    <div class="custom-control custom-checkbox mb-2">
+                    <label class="ckbox" for="col_<?= md5($col) ?>">
+                    <input type="checkbox" class="custom-control-input column-toggle" id="col_<?= md5($col) ?>" data-column="<?= $col ?>" checked>
+                    <span><?= $col ?></span>
+                    </label>
+                    </div>
+                <?php endforeach; ?>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-secondary" id="resetColumns">기본값으로 재설정</button>
+                <div>
+                <button type="button" class="btn btn-light" data-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-primary" id="applyColumns">적용</button>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+
     
     <script src="<?= base_url('assets/lib/jquery/jquery.js'); ?>"></script>
     <script src="<?= base_url('assets/lib/popper.js/popper.js'); ?>"></script>

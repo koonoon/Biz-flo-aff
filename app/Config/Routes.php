@@ -46,6 +46,8 @@ $routes->get('register/complete', '\App\Controllers\Auth\RegisterController::Reg
 $routes->get('company/virtual', 'Company\CompanyController::virtual');
 //비상주 업체 등록 모달
 $routes->get('company/register-modal', 'Company\CompanyController::registerModal');
+//비상주 업체 신규 등록
+$routes->post('/company/store', 'Company\CompanyController::store');
 // ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------

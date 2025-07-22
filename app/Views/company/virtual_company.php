@@ -17,11 +17,9 @@
     <div class="form-group">
       <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10">
         <select name="search_type" class="form-control wd-150 ht-40">
+          <option value="">이름</option>
           <option value="">사업자명</option>
-          <option value="">담당자명</option>
-          <option value="">대표자명</option>
-          <option value="">전화번호</option>
-          <option value="">사업자등록번호</option>
+          <option value="">룸호수</option>
         </select>
 
         <input type="text" name="keyword" class="form-control mg-l-10 ht-40" placeholder="사업자명을 입력해주세요.">
@@ -100,6 +98,9 @@
           <option value="">자동이체</option>
           <option value="">카드</option>
           <option value="">계좌이체</option>
+          <option value="">방문카드</option>
+          <option value="">스마트스토어</option>
+          <option value="">자사몰</option>
         </select>
       </div>
       <div class="col-md-3 mg-b-10 searchstatus">
@@ -122,7 +123,7 @@
 
 <div class="br-section-wrapper">
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <button class="btn btn-secondary btn-sm"><i class="icon ion-gear-a"></i> 컬럼 설정</button>
+    <button class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#columnSettingsModal"><i class="icon ion-gear-a"></i> 컬럼 설정</button>
 
     <div>
       <button class="btn btn-success btn-sm">+ 엑셀 대량 등록</button>
@@ -134,19 +135,128 @@
     <table class="table table-bordered table-hover tx-center">
       <thead class="bg-gray-100">
         <tr>
-          <th>호수</th>
-          <th>상태</th>
-          <th>결제금액</th>
-          <th>계약 만료일</th>
-          <th>사업자명</th>
-          <th>연장관리</th>
-          <th>상세보기</th>
+          <th data-col="company_room">호수</th>
+          <th data-col="company_name">사업자명</th>
+          <th data-col="contract_type">계약상태</th>
+          <th data-col="start_contract">계약 시작일</th>
+          <th data-col="end_contract">계약 만료일</th>
+          <th data-col="company_status">업체상태</th>
+          <th data-col="company_number">고유번호</th>
+          <th data-col="company_type">사업자유형</th>
+          <th data-col="payment_day">결제일</th>
+          <th data-col="contract_money">결제금액</th>
+          <th data-col="payment_method">결제수단</th>
+          <th data-col="payment_receipt">계산서발행</th>
+          <th data-col="contract_month">계약기간(월)</th>
+          <th data-col="company_item">업종</th>
+          <th data-col="company_industry">업태</th>
+          <th data-col="company_businessnum">사업자등록번호</th>
+          <th data-col="corporation_number">법인등록번호</th>
+          <th data-col="ceo_name">대표자명</th>
+          <th data-col="ceo_number">대표자연락처</th>
+          <th data-col="company_address">신규계약주소</th>
+          <th data-col="sales_type">매출구분</th>
+          <th data-col="intro_money">중개수수료</th>
+          <th data-col="detail">상세보기</th>
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td colspan="7">검색 결과가 없습니다.</td>
-        </tr>
+        <?php if (!empty($companies)): ?>
+          <?php foreach ($companies as $company): ?>
+            <tr>
+              <td data-col="company_room"><?= esc($company['company_room']) ?></td>
+              <td data-col="company_name"><?= esc($company['company_name']) ?></td>
+              <td data-col="contract_type">
+                <?php
+                    $contractTypes = [
+                      1 => '신규',
+                      2 => '이전',
+                      3 => '연장',
+                      4 => '재계약'
+                    ];
+                    echo esc($contractTypes[$company['contract_type']] ?? '-');
+                  ?>
+                </td>
+              <td data-col="start_contract"><?= esc($company['start_contract']) ?></td>  
+              <td data-col="end_contract"><?= esc($company['end_contract']) ?></td>
+              <td data-col="company_status"> 
+                <?php
+                    $companystauts = [
+                      1 => '정상',
+                      2 => '종료',
+                      3 => '연장대상',
+                      4 => '미수업체'
+                    ];
+                    echo esc($companystauts[$company['company_status']] ?? '-');
+                  ?>
+              </td>
+              <td data-col="company_number"><?= esc($company['company_number']) ?></td>
+              <td data-col="company_type">
+                <?php
+                    $companyTypes = [
+                      'P' => '개인사업자',
+                      'C' => '법인사업자',
+                      'F' => '프리랜서',
+                      'E' => '기타'
+                    ];
+                    echo esc($companyTypes[$company['company_type']] ?? '-');
+                  ?>
+              </td>
+              <td data-col="payment_day"><?= esc($company['payment_day']) ?></td>
+              <td data-col="contract_money"><?= esc($company['contract_money']) ?></td>
+              <td data-col="payment_method">
+                <?php
+                    $paymentMethod = [
+                      'A' => '자동이체',
+                      'C' => '카드',
+                      'B' => '계좌이체',
+                      'V' => '방문카드',
+                      'S' => '스마트스토어',
+                      'J' => '자사몰'
+                    ];
+                    echo esc($paymentMethod[$company['payment_method']] ?? '-');
+                  ?>
+              </td>
+              <td data-col="payment_receipt">
+                <?php
+                    $paymentReceipt = [
+                      1 => '미발행',
+                      2 => '세금계산서발행',
+                      3 => '현금영수증발행'
+                    ];
+                    echo esc($paymentReceipt[$company['payment_receipt']] ?? '-');
+                  ?>
+              </td>
+              <td data-col="contract_month"><?= esc($company['contract_month']) ?></td>
+              <td data-col="company_item"><?= esc($company['company_item']) ?></td>
+              <td data-col="company_industry"><?= esc($company['company_industry']) ?></td>
+              <td data-col="company_businessnum"><?= esc($company['company_businessnum']) ?></td>
+              <td data-col="corporation_number"><?= esc($company['corporation_number']) ?></td>
+              <td data-col="ceo_name"><?= esc($company['ceo_name']) ?></td>
+              <td data-col="ceo_number"><?= esc($company['ceo_number']) ?></td>
+              <td data-col="company_address"><?= esc($company['company_address']) ?></td>
+              <td data-col="sales_type">
+                <?php
+                    $salesTypes = [
+                      'IP' => '외부로소개(개인)',
+                      'IC' => '외부로소개(법인)',
+                      'RP' => '외부소개(개인)',
+                      'RC' => '외부소개(법인)',
+                      'SF' => '자체',
+                      'SE' => '부가서비스'
+                    ];
+                    echo esc($paymentReceipt[$company['sales_type']] ?? '-');
+                  ?>
+              </td>
+              <td data-col="intro_money"><?= esc($company['intro_money']) ?></td>
+              <td data-col="detail">
+                <a href="#" class="btn btn-info btn-sm">상세보기</a>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <tr><td colspan="7">검색 결과가 없습니다.</td></tr>
+        <?php endif; ?>
       </tbody>
     </table>
   </div>
@@ -171,6 +281,10 @@
 <?= $this->section('script_add'); ?>
 <script src="<?= base_url('js/company/company_search.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_input.js'); ?>"></script>
+<script src="<?= base_url('js/company/contract_day.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
+<script src="<?= base_url('js/company/company_staff.js'); ?>"></script>
+<script src="<?= base_url('js/company/company_column_setting.js'); ?>"></script>
+
 
 <?= $this->endSection(); ?>

@@ -11,8 +11,8 @@
       </div>
 
       <div class="modal-body pd-20">
-        <form id="formRegisterCompany">
-
+        <form id="formRegisterCompany" action="<?= site_url('/company/store') ?>" method="post">
+        <?= csrf_field() ?>
         <h5 class="tx-gray-800 tx-bold mb-3 d-flex justify-content-between align-items-center section-toggle" data-target="#section-basic">
           기본 정보
           <i class="fa fa-angle-up toggle-icon"></i> 
@@ -30,7 +30,8 @@
                 <!-- 입주구분 (비상주) -->
                 <div class="col-md-6 mb-3">
                 <label for="company_occupancy" class="tx-bold">입주구분</label>
-                <input type="text" class="form-control bg-gray-200" name="company_occupancy" value="비상주" disabled>
+                <input type="text" class="form-control bg-gray-200" value="비상주" disabled>
+                <input type="hidden" name="company_occupancy" value="N">
                 </div>
 
                 <!-- 사업자 유형 -->
@@ -67,10 +68,10 @@
                 <input type="date" class="form-control" name="contract_day" required>
                 </div>
 
-                <!-- 계약 기간 -->
+                <!-- 계약 기간(일) -->
                 <div class="col-md-6 mb-3">
-                <label for="contract_day" class="tx-bold">계약 기간(일)</label>
-                <input type="text" class="form-control bg-gray-200" value="" name="contract_day" disabled>
+                <label for="contract_period" class="tx-bold">계약 기간(일)</label>
+                <input type="text" class="form-control bg-gray-200" id="contract_period" name="contract_period" readonly>
                 </div>
 
                 <!-- 계약 시작일 -->
@@ -89,6 +90,12 @@
                 <div class="col-md-6 mb-3">
                 <label for="contract_money" class="tx-bold">결제금액<span class="tx-danger">*</span></label>
                 <input type="text" class="form-control" name="contract_money" placeholder="예 : 1,500,000원">
+                </div>
+
+                <!-- 계약 기간(월) -->
+                <div class="col-md-6 mb-3">
+                <label for="contract_month" class="tx-bold">계약 기간(월)</label>
+                <input type="text" class="form-control" name="contract_month" placeholder="숫자만 입력: 예: 3">
                 </div>
                 
                 <!-- 결제수단 -->
@@ -111,7 +118,7 @@
                 <!-- 계산서/현금영수증 발행 -->
                 <div class="col-md-6 mb-3">
                 <label for="payment_receipt" class="tx-bold">계산서/현금영수증 발행</label>
-                <select class="form-control" name="payment_receipt" required>
+                <select class="form-control" name="payment_receipt">
                     <option value="">선택</option>
                     <option value="2">세금계산서발행</option>
                     <option value="3">현금영수증발행</option>
@@ -223,7 +230,7 @@
                 <!-- 주민등록번호 -->
                 <div class="col-md-6 mb-3">
                     <label for="resident_number" class="tx-bold">주민등록번호</label>
-                    <input type="text" class="form-control" name="room_number" placeholder="예 : 0000000000000">
+                    <input type="text" class="form-control" name="resident_number" placeholder="예 : 0000000000000">
                 </div>
             </div>
             </div>
@@ -240,42 +247,44 @@
                     <div class="form-group row mb-2">
                     <label for="costaff_name" class="col-sm-2 col-form-label tx-bold">담당자명</label>
                     <div class="col-sm-10">
-                        <input type="text" name="costaff_name" class="form-control" placeholder="담당자명을 입력해주세요.">
+                        <input type="text" name="costaff_name_0" class="form-control" placeholder="담당자명을 입력해주세요.">
                     </div>
                     </div>
 
                     <div class="form-group row mb-2">
                     <label for="costaff_email" class="col-sm-2 col-form-label tx-bold">이메일</label>
                     <div class="col-sm-10">
-                        <input type="email" name="costaff_email" class="form-control" placeholder="이메일을 입력해주세요.">
+                        <input type="email" name="costaff_email_0" class="form-control" placeholder="이메일을 입력해주세요.">
                     </div>
                     </div>
 
                     <div class="form-group row mb-2">
                     <label for="costaff_mobile" class="col-sm-2 col-form-label tx-bold">휴대폰</label>
                     <div class="col-sm-10 d-flex justify-content-between align-items-center">
-                        <input type="text" name="costaff_mobile" class="form-control" placeholder="휴대폰 번호를 입력해주세요.">
+                        <input type="text" name="costaff_mobile_0" class="form-control" placeholder="휴대폰 번호를 입력해주세요.">
                         
                     </div>
                     </div>
                     <span class="tx-danger tx-13 remove-manager ms-3" role="button" style="cursor:pointer;">담당자 삭제</span>
 
-                    <div class="form-group mt-4">
+                    
+                </div>
+            </div>
+            <div class="form-group mt-4">
                     <label for="memo" class="tx-bold">메모</label>
                     <textarea name="memo" rows="4" class="form-control" placeholder="업체 관련 특이사항이나 추가 정보를 입력하세요."></textarea>
                     </div>
-                </div>
-            </div>
             </div>
           
 
 
           <div class="text-right mt-4">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">취소</button>
-            <button type="submit" class="btn btn-primary">등록</button>
+            <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancel">취소</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmit">등록</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 </div>
+
