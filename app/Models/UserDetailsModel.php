@@ -50,7 +50,7 @@ class UserDetailsModel extends Model
     public function checkApproval($username): array
     {
         $cnt = $this->join('users', 'users.id = user_details.user_id', 'left')
-            ->where('username', $username)->where('approval_status', 1)->countAllResults();
+            ->where('username', $username)->countAllResults();
 
         return $cnt > 0 ? ['result' => true] : ['result' => false];
     }
@@ -68,8 +68,7 @@ class UserDetailsModel extends Model
     public function getCheckByInfo($username, $mobile_number): bool
     {
         $cnt = $this->join('users', 'users.id = user_details.user_id', 'left')
-            ->where('username', $username)->where('mobile_number', $mobile_number)
-            ->where('approval_status', 1)->countAllResults();
+            ->where('username', $username)->where('mobile_number', $mobile_number)->countAllResults();
 
         return $cnt > 0 ? true : false;
     }
@@ -78,7 +77,6 @@ class UserDetailsModel extends Model
     public function getUserIDByInfo($username, $mobile_number): array
     {
         return $this->select('user_id')->join('users', 'user_details.user_id = users.id', 'left')
-            ->where('username', $username)->where('mobile_number', $mobile_number)
-            ->where('approval_status', 1)->first();
+            ->where('username', $username)->where('mobile_number', $mobile_number)->first();
     }
 }
