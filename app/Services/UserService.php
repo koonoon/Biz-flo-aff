@@ -51,6 +51,12 @@ class UserService
         return $ret_data;
     }
 
+    // 등록된 아이디 체크 메소드
+    public function checkRegistration($username): array
+    {
+        return $this->userDetailsModel->checkRegistration($username);
+    }
+
     // 승인된 아이디 체크 메소드
     public function checkApproval($username): array
     {

@@ -46,6 +46,15 @@ class UserDetailsModel extends Model
 
     protected $totalRows = 0;
 
+    // 등록된 아이디 체크
+    public function checkRegistration($username): array
+    {
+        $cnt = $this->join('users', 'users.id = user_details.user_id', 'left')
+            ->where('username', $username)->countAllResults();
+
+        return $cnt > 0 ? ['result' => true] : ['result' => false];
+    }
+
     // 승인된 아이디 체크
     public function checkApproval($username): array
     {
