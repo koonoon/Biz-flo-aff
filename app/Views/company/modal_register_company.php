@@ -106,6 +106,9 @@
                     <option value="A">자동이체</option>
                     <option value="C">카드</option>
                     <option value="B">계좌이체</option>
+                    <option value="V">방문카드</option>
+                    <option value="S">스마트스토어</option>
+                    <option value="J">자사몰</option>
                 </select>
                 </div>
 

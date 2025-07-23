@@ -48,6 +48,19 @@ $routes->get('company/virtual', 'Company\CompanyController::virtual');
 $routes->get('company/register-modal', 'Company\CompanyController::registerModal');
 //비상주 업체 신규 등록
 $routes->post('/company/store', 'Company\CompanyController::store');
+//비상주 업체 상세보기
+$routes->get('company/detail/(:num)', 'Company\CompanyController::detail/$1');
+//비상주 업체 수정
+$routes->get('company/edit/(:num)', 'Company\CompanyController::edit/$1');
+$routes->post('company/update/(:num)', 'Company\CompanyController::update/$1');
+
+//계약서 수정
+$routes->post('contract/update/(:any)', 'Contract\ContractController::update/$1');
+
+//계약서 등록 (비상주상세페이지 계약연장버튼)
+$routes->post('/contract/register', 'Contract\ContractController::register');
+
+
 // ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------

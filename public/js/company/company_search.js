@@ -14,4 +14,14 @@ document.addEventListener('DOMContentLoaded', function () {
         icon.classList.add('fa-chevron-down');
       }
     });
+
+     const resetBtn = document.getElementById('btnResetFilters');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          const resetUrl = resetBtn.dataset.resetUrl;
+          if (resetUrl) {
+            window.location.href = resetUrl;
+          }
+        });
+      }
   });

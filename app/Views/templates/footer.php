@@ -138,24 +138,61 @@
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                <?php
-                    $columns = [
-                    '호수','사업자명','계약 상태','계약 시작일','계약 만료일','업체 상태', '상세보기',
-                    '고유번호', '사업자 유형', '결제일', '결제금액', '결제수단', '계산서발행',
-                    '계약 기간(월)', '사업자명', '업종', '업태', '사업자등록번호', '법인등록번호', '대표자명',
-                    '대표자 연락처', '신규계약주소', '매출구분', '중개수수료','상세보기'
-                    ];
-                ?>
-                <?php foreach ($columns as $col): ?>
-                    <div class="custom-control custom-checkbox mb-2">
-                    <label class="ckbox" for="col_<?= md5($col) ?>">
-                    <input type="checkbox" class="custom-control-input column-toggle" id="col_<?= md5($col) ?>" data-column="<?= $col ?>" checked>
-                    <span><?= $col ?></span>
-                    </label>
-                    </div>
-                <?php endforeach; ?>
-                </div>
-            </div>
+                    <div class="row">
+                    <?php
+                            $columns = [
+                            'company_room' => '호수',
+                            'company_name' => '사업자명',
+                            'contract_type' => '계약 상태',
+                            'start_contract' => '계약 시작일',
+                            'end_contract' => '계약 만료일',
+                            'company_status' => '업체 상태',
+                            'company_number' => '고유번호',
+                            'company_type' => '사업자 유형',
+                            'payment_day' => '결제일',
+                            'contract_money' => '결제금액',
+                            'payment_method' => '결제수단',
+                            'payment_receipt' => '계산서발행',
+                            'contract_month' => '계약 기간(월)',
+                            'company_item' => '업종',
+                            'company_industry' => '업태',
+                            'company_businessnum' => '사업자등록번호',
+                            'corporation_number' => '법인등록번호',
+                            'ceo_name' => '대표자명',
+                            'ceo_number' => '대표자 연락처',
+                            'company_address' => '신규계약주소',
+                            'sales_type' => '매출구분',
+                            'intro_money' => '중개수수료',
+                            'detail' => '상세보기'
+                            ];
+
+                            $defaultChecked = ['company_room', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'company_status', 'detail'];
+
+                            // 2열 분할
+                            $chunks = array_chunk($columns, ceil(count($columns) / 2), true);
+                            ?>
+
+
+                                <?php foreach ($chunks as $chunk): ?>
+                            <div class="col-md-6">
+                                <?php foreach ($chunk as $colKey => $label): ?>
+                                <div class="custom-control custom-checkbox columndiv">
+                                    <label class="custom-control-label ckbox" for="col_<?= $colKey ?>">
+                                    <input type="checkbox"
+                                        class="custom-control-input column-toggle"
+                                        id="col_<?= $colKey ?>"
+                                        data-column="<?= $colKey ?>"
+                                        <?= in_array($colKey, $defaultChecked) ? 'checked' : '' ?>>
+                                        <span><?= $label ?></span>
+                                    </label>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <?php endforeach; ?>
+                                </div>
+                            </div>
+                        </div>
+
             <div class="modal-footer justify-content-between">
                 <button type="button" class="btn btn-secondary" id="resetColumns">기본값으로 재설정</button>
                 <div>
@@ -167,6 +204,152 @@
         </div>
     </div>
 
+    <!-- 상태 변경 확인 모달 -->
+    <div id="statusChangeModal" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content">
+            <div class="modal-header">
+                <h6 class="modal-title">확인</h6>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p id="statusChangeMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="statusConfirmBtn" class="btn btn-primary btn-sm">확인</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">취소</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 알림용 모달 (정상 / 연장 대상) -->
+    <div class="modal fade" id="statusAlertModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bd-0 tx-14">
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 tx-uppercase tx-inverse tx-bold">알림</h6>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body pd-20">
+                <p id="statusAlertMessage" class="mg-b-0"></p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 저장 성공 모달 -->
+    <div class="modal fade" id="saveSuccessModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content bd-0">
+            <div class="modal-header">
+                <h6 class="tx-14 tx-bold">Bizflo</h6>
+            </div>
+            <div class="modal-body tx-center">
+                <p>업체 정보가 저장되었습니다.</p>
+                <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 저장 실패 모달 -->
+    <div class="modal fade" id="saveFailModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content bd-0">
+            <div class="modal-header">
+                <h6 class="tx-14 tx-bold">Bizflo</h6>
+            </div>
+            <div class="modal-body tx-center">
+                <p>입력되지 않은 필수 항목이 있거나 유효하지 않은 값이 있습니다. 다시 확인해주세요.</p>
+                <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 취소 확인 모달 -->
+    <div class="modal fade" id="cancelConfirmModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content bd-0">
+            <div class="modal-header">
+                <h6 class="tx-14 tx-bold">Bizflo</h6>
+            </div>
+            <div class="modal-body tx-center">
+                <p>입력된 내용은 저장되지 않습니다.<br>정말 취소하시겠습니까?</p>
+                <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn btn-primary" id="btnConfirmCancel">확인</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">취소</button>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 취소 확인 모달 -->
+    <div class="modal fade" id="modalConfirmCancel" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bd-0 tx-14 text-center">
+            <div class="modal-header"><h6 class="tx-bold">Bizflo</h6></div>
+            <div class="modal-body">
+                <p>입력된 내용은 저장되지 않습니다.<br>정말 취소하시겠습니까?</p>
+                <button type="button" class="btn btn-primary btn-sm mr-2" id="btnCancelConfirm">확인</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">취소</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 필수항목 누락 경고 모달 -->
+    <div class="modal fade" id="modalValidationError" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bd-0 tx-14 text-center">
+            <div class="modal-header"><h6 class="tx-bold">Bizflo</h6></div>
+            <div class="modal-body">
+                <p>입력되지 않은 필수 항목이 있거나<br>유효하지 않은 값이 있습니다. 다시 확인해주세요.</p>
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 성공 모달 -->
+    <div class="modal fade" id="modalUpdateSuccess" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bd-0 tx-14 text-center">
+            <div class="modal-header"><h6 class="tx-bold">Bizflo</h6></div>
+            <div class="modal-body">
+                <p>계약 정보가 수정되었습니다.</p>
+                <button type="button" class="btn btn-primary btn-sm" id="btnSuccessConfirm">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 계약 연장 확인 모달 -->
+    <div class="modal fade" id="modalContractExtendConfirm" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content bd-0 tx-14">
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 mg-b-0 tx-bold">계약 연장 확인</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body pd-20">
+                <p class="mg-b-0">새로운 계약을 추가하여 연장 처리하시겠습니까?</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmExtend">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
 
     
     <script src="<?= base_url('assets/lib/jquery/jquery.js'); ?>"></script>

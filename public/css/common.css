@@ -68,3 +68,22 @@ input[type="number"] {
 .collapsed {
   display: none !important;
 }
+
+.ckbox span {
+  margin-left: 15px;
+}
+
+.columndiv {
+  padding-left: 0;
+  width: 100%;
+}
+
+.companytop {
+  display: flex;  
+}
+
+.statuslabel {
+  padding: 0;
+  line-height: 1.55;
+  width: 25%;
+}
