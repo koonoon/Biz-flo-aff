@@ -84,7 +84,27 @@ class UserService
     // 인증번호 받기 메소드
     public function sendVerifyNumber(string $username, string $mobile_number): array
     {
-        $result = $this->userDetailsModel->getCheckByInfo($username, $mobile_number);
+        // username / mobile 개별 판별
+        $result = $this->userDetailsModel->checkUsernameAndMobile($username, $mobile_number);
+
+        // username 없으면 바로 return
+            if (!$result['usernameMatched']) {
+                return [
+                    'exists'          => false,
+                    'usernameMatched' => false,
+                    'mobileMatched'   => false,
+                ];
+            }
+
+            // username은 존재하나 휴대폰 번호가 다르면
+            if (!$result['mobileMatched']) {
+                return [
+                    'exists'          => false,
+                    'usernameMatched' => true,
+                    'mobileMatched'   => false,
+                ];
+            }
+
         if($result) {
             // 하이픈 제거
             $mobile_number = str_replace('-', '', $mobile_number);
@@ -106,22 +126,21 @@ class UserService
                 $session->set('sms_auth_expire', time() + 180); // 3분 유효시간
 
                 return [
-                    'exists' => true,
-                    'sendsms' => true,
+                    'exists'          => true,
+                    'usernameMatched' => true,
+                    'mobileMatched'   => true,
+                    'sendsms'         => true,
                 ];
             } else {
                 return [
-                    'exists' => true,
-                    'sendsms' => false,
+                    'exists'          => true,
+                    'usernameMatched' => true,
+                    'mobileMatched'   => true,
+                    'sendsms'         => false,
                 ];
             }
-        } else {
-            return [
-                'exists' => false,
-            ];
         }
     }
-
     // 회원정보 키 값 가져오기
     public function getUserIDByInfo(string $username, string $mobile_number): int
     {

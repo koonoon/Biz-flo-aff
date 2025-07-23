@@ -50,7 +50,7 @@ class UserDetailsModel extends Model
     public function checkApproval($username): array
     {
         $cnt = $this->join('users', 'users.id = user_details.user_id', 'left')
-            ->where('username', $username)->countAllResults();
+            ->where('username', $username)->where('active_status', 1)->countAllResults();
 
         return $cnt > 0 ? ['result' => true] : ['result' => false];
     }
@@ -78,5 +78,23 @@ class UserDetailsModel extends Model
     {
         return $this->select('user_id')->join('users', 'user_details.user_id = users.id', 'left')
             ->where('username', $username)->where('mobile_number', $mobile_number)->first();
+    }
+
+    public function checkUsernameAndMobile(string $username, string $mobile_number): array
+    {
+        // 먼저 username 으로 조인된 user + user_details 정보 가져오기
+        $row = $this->select('user_details.mobile_number')
+            ->join('users', 'users.id = user_details.user_id', 'left')
+            ->where('users.username', $username)
+            ->get()
+            ->getRowArray();
+
+        $usernameMatched = $row !== null;
+        $mobileMatched = $usernameMatched && ($row['mobile_number'] === $mobile_number);
+
+        return [
+            'usernameMatched' => $usernameMatched,
+            'mobileMatched'   => $mobileMatched,
+        ];
     }
 }
