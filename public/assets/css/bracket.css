@@ -9025,7 +9025,6 @@ a:active {
 .ckbox {
   font-weight: normal;
   position: relative;
-  display: block;
   line-height: 18px;
 }
 .ckbox span {
@@ -9129,7 +9128,8 @@ a:active {
   line-height: 18px;
 }
 .rdiobox span {
-  padding-left: 6px;
+  padding-left: 0px;
+  white-space: nowrap;
 }
 .rdiobox span:before, .rdiobox span:after {
   line-height: 18px;
@@ -9142,7 +9142,7 @@ a:active {
   background-color: #fff;
   border: 1px solid #adb5bd;
   border-radius: 50px;
-  top: 2px;
+  top: 0px;
   left: 0;
 }
 .rdiobox span:after {
