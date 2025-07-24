@@ -160,8 +160,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
             if (!data.exists) {
-                parsleyMsg(mobileNumberInput, '등록된 정보와 일치하지 않습니다.');
-                mobileNumberInput.focus();
+                if (!data.usernameMatched) {
+                    parsleyMsg(usernameInput, '아이디가 등록된 정보와 일치하지 않습니다.');
+                    usernameInput.focus();
+                } else if (!data.mobileMatched) {
+                    parsleyMsg(mobileNumberInput, '휴대폰 번호가 등록된 정보와 일치하지 않습니다.');
+                    mobileNumberInput.focus();
+                }
             } else {
                 if (!data.sendsms) {
                     parsleyMsg(mobileNumberInput, '인증번호 문자발송에 실패하였습니다.');

@@ -3011,6 +3011,7 @@ tbody.collapse.show {
   background-color: #fff;
   border: 1px solid rgba(0, 0, 0, 0.15);
   border-radius: 3px;
+  font-size: 0.6rem;
 }
 .custom-file-control:lang(en):empty::after {
   content: "Choose file...";
