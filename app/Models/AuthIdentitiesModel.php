@@ -53,7 +53,9 @@ class AuthIdentitiesModel extends Model
             ->join('user_details', 'user_details.user_id = auth_identities.user_id', 'left')
             ->where('representative_name', $representative_name)
             ->where('mobile_number', $mobile_number)
-            ->where('approval_status', 1)->first();
+            //->where('approval_status', 1)
+            ->first();
+            
         
         if (isset($result['username'])) {
             return $result['username'];
