@@ -15,4 +15,21 @@ class ContractModel extends Model
         'coalition_company', 'created_at', 'updated_at'
     ];
     public $timestamps = false;
+
+
+public function getNextContractSequenceForCompany(string $companyNumber): string
+{
+    $builder = $this->builder();
+    $builder->select("MAX(CAST(SUBSTRING_INDEX(contract_id, '-', -1) AS UNSIGNED)) AS max_seq");
+    $builder->where("contract_id LIKE", $companyNumber . "-%");
+
+    // ✅ 정규식은 where()로 못 씀 → whereRaw() 써야 함
+    $regex = "^" . preg_quote($companyNumber, '/') . "-[0-9]{3}$";
+    $builder->where("contract_id REGEXP '{$regex}'");
+
+    $row = $builder->get()->getRow();
+
+    $next = isset($row->max_seq) ? (int)$row->max_seq + 1 : 1;
+    return str_pad((string) $next, 3, '0', STR_PAD_LEFT);
+}
 }

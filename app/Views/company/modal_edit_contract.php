@@ -13,8 +13,10 @@
         <form id="formEditContract" method="post" enctype="multipart/form-data" data-contract-id="<?= $company['contract_id'] ?>" data-company-id="<?= $company['company_id'] ?>">
         <?= csrf_field() ?>
           <p class="tx-bold mb-3">
-            <a href="#" class="tx-primary"><?= esc($company['company_name']) ?></a>
-            <?= esc($company['company_name']) ?>(<?= esc($company['contract_id']) ?>) 에 대한 계약 정보를 수정합니다.
+            <a href="#" id="contractCompanyName" class="tx-primary"><?= esc($company['company_name']) ?></a>
+            <span id="contractInfoText">
+              (<?= esc($company['contract_id']) ?>)
+            </span> 에 대한 계약 정보를 수정합니다.
           </p>
 
           <div class="row row-sm">
@@ -52,7 +54,7 @@
             <div class="col-md-6">
               <div class="form-group">
                 <label>계약 기간(월) <span class="tx-danger">*</span></label>
-                <input type="number" name="contract_months" class="form-control" value="<?= esc($company['contract_months'] ?? 12) ?>" required>
+                <input type="number" name="contract_month" class="form-control" value="<?= esc($company['contract_month'] ?? 12) ?>" required>
               </div>
             </div>
             <div class="col-md-6">
@@ -66,9 +68,12 @@
               <div class="form-group">
                 <label>결제수단 <span class="tx-danger">*</span></label>
                 <select name="payment_method" class="form-control" required>
-                  <option value="카드">카드</option>
-                  <option value="현금">현금</option>
-                  <option value="계좌이체">계좌이체</option>
+                  <option value="A" <?= ($company['payment_method'] ?? '') === 'A' ? 'selected' : '' ?>>자동이체</option>
+                  <option value="C" <?= ($company['payment_method'] ?? '') === 'C' ? 'selected' : '' ?>>카드</option>
+                  <option value="B" <?= ($company['payment_method'] ?? '') === 'B' ? 'selected' : '' ?>>계좌이체</option>
+                  <option value="V" <?= ($company['payment_method'] ?? '') === 'V' ? 'selected' : '' ?>>방문카드</option>
+                  <option value="S" <?= ($company['payment_method'] ?? '') === 'S' ? 'selected' : '' ?>>스마트스토어</option>
+                  <option value="J" <?= ($company['payment_method'] ?? '') === 'J' ? 'selected' : '' ?>>자사몰</option>
                 </select>
               </div>
             </div>
@@ -83,16 +88,16 @@
               <div class="form-group">
                 <label>계산서/현금영수증 발행</label>
                 <select name="payment_receipt" class="form-control">
-                  <option value="세금계산서발행">세금계산서발행</option>
-                  <option value="현금영수증">현금영수증</option>
-                  <option value="">없음</option>
+                  <option value="2" <?= ($company['payment_receipt'] ?? '') == '2' ? 'selected' : '' ?>>세금계산서발행</option>
+                  <option value="3" <?= ($company['payment_receipt'] ?? '') == '3' ? 'selected' : '' ?>>현금영수증</option>
+                  <option value="1" <?= ($company['payment_receipt'] ?? '') == '1' ? 'selected' : '' ?>>없음</option>
                 </select>
               </div>
             </div>
             <div class="col-md-6">
                 <div class="form-group">
                     <label>계약서 (계약방식)</label>
-                    <select name="document_type" class="form-control" required>
+                    <select name="document_type" class="form-control">
                     <option value="">선택</option>
                     <option value="E" <?= ($company['document_type'] ?? '') === 'E' ? 'selected' : '' ?>>전자계약</option>
                     <option value="P" <?= ($company['document_type'] ?? '') === 'P' ? 'selected' : '' ?>>서면계약</option>
@@ -100,8 +105,13 @@
                     </select>
                     <input type="file" name="document_file" class="form-control-file">
                     
-                    <?php if (!empty($company['document_file'])): ?>
-                    <a href="<?= base_url('uploads/contracts/' . $company['document_file']) ?>" target="_blank" class="btn btn-outline-secondary btn-sm mt-2">
+                    <?php
+                      $documentFile = $company['document_file'] ?? '';
+                      $hasDocument = !empty($documentFile);
+                      $documentUrl = $hasDocument ? rtrim(env('BASE_UPLOAD_URL'), '/') . '/' . esc($documentFile) : '';
+                    ?>
+                    <?php if ($hasDocument): ?>
+                    <a href="<?= $documentUrl ?>" target="_blank" class="btn btn-outline-secondary btn-sm mt-2">
                         기존 파일 보기
                     </a>
                     <?php endif; ?>

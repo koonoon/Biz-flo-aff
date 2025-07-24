@@ -7,6 +7,7 @@ use App\Services\CompanyService;
 use App\Models\CompanyModel;
 use App\Models\ContractModel;
 use App\Models\CompanyStaffModel;
+use App\Libraries\FileHandler;
 
 class CompanyController extends BaseController
 {
@@ -28,6 +29,7 @@ class CompanyController extends BaseController
 
         $model = new CompanyModel();
         $data['companies'] = $model->getVirtualCompanyList($search);
+        $data['pager']     = $model->pager;
 
         // ✅ 모든 검색값을 View에 자동 전달
         foreach ($search as $key => $value) {
@@ -47,6 +49,8 @@ class CompanyController extends BaseController
 
     public function store()
     {
+        $fileHandler = new FileHandler();
+
         $post = $this->request->getPost();
 
         $service = new CompanyService();
@@ -54,6 +58,24 @@ class CompanyController extends BaseController
         $companyNumber = $service->generateNextCompanyNumber();
         $contractSequence = '001';
         $contractId = $companyNumber . '-' . $contractSequence;
+
+        $documentFile = $this->request->getFile('document_file');
+
+        if ($documentFile && $documentFile->isValid() && !$documentFile->hasMoved()) {
+            $uploadedPath = $fileHandler->uploadFile(
+                $documentFile,
+                'biz_no',                          // ✅ 회원가입과 동일 경로
+                ['jpg', 'jpeg', 'png', 'pdf'],     // ✅ 허용 확장자
+                1024                               // ✅ 최대 용량 (KB)
+            );
+
+            if ($uploadedPath === false) {
+                return redirect()->back()->withInput()->with('error', '파일 업로드 실패');
+            }
+
+            // 경로 저장 (파일명만 저장하고 싶다면 basename 처리도 가능)
+            $data['contract']['document_file'] = $uploadedPath;
+        }
 
         $data = [
             'company' => [
@@ -85,6 +107,7 @@ class CompanyController extends BaseController
                 'payment_receipt'    => $post['payment_receipt'],
                 'contract_type'      => $post['contract_type'],
                 'document_type'      => $post['document_type'],
+                'document_file'      => $uploadedPath,
                 'sales_type'         => $post['sales_type'],
                 'contract_id'       => $contractId,
                 'intro_money'        => preg_replace('/[^0-9]/', '', $post['intro_money']),
@@ -112,7 +135,6 @@ class CompanyController extends BaseController
             $index++;
         }
 
-
         if ($service->register($data)) {
             return redirect()->to('/company/virtual')->with('success', '등록 완료');
         } else {
@@ -122,16 +144,27 @@ class CompanyController extends BaseController
 
     //비상주 업체 상세보기
     public function detail($id)
-    {
-        $model = new \App\Models\CompanyModel();
-        $company = $model->getDetailById($id);
+{
+    $companyModel  = new CompanyModel();
+    $contractModel = new ContractModel();
 
-        if (!$company) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("해당 업체를 찾을 수 없습니다.");
-        }
-
-        return view('company/company_info', ['company' => $company]);
+    // 회사 정보
+    $company = $companyModel->getDetailById($id);
+    if (!$company) {
+        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("해당 업체를 찾을 수 없습니다.");
     }
+
+    // ✅ 해당 회사의 모든 계약 가져오기
+    $contracts = $contractModel
+        ->where('company_id', $id)
+        ->orderBy('contract_id', 'desc')
+        ->findAll();
+
+    return view('company/company_info', [
+        'company'   => $company,
+        'contracts' => $contracts,
+    ]);
+}
 
     // 비상주 업체 수정 폼
     public function edit($id)
@@ -178,9 +211,9 @@ class CompanyController extends BaseController
                 //'company_name'        => $post['company_name'],
                 'company_type'        => $post['company_type'],
                 //'company_occupancy'   => $post['company_occupancy'],
-                'company_room'        => $post['company_room'],
+                //'company_room'        => $post['company_room'],
                 'company_businessnum' => $post['company_businessnum'],
-                'company_status'      => $post['company_status'],
+                //'company_status'      => $post['company_status'],
                 'corporation_number'  => $post['corporation_number'],
                 'ceo_name'            => $post['ceo_name'],
                 'ceo_number'          => $post['ceo_number'],

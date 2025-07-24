@@ -149,8 +149,8 @@
         </form>
       </div>
       <div class="modal-footer justify-content-between">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">취소</button>
-        <button type="submit" class="btn btn-primary" id="btnSubmitContract">계약 등록</button>
+        <button type="button" class="btn btn-secondary" id="btnRegisterCancel">취소</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitContract">계약 등록</button>
       </div>
     </div>
   </div>

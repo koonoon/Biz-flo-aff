@@ -30,10 +30,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 기본값 재설정
   document.getElementById('resetColumns').addEventListener('click', function () {
-    checkboxes.forEach(cb => cb.checked = true);
-    applyColumns(); // 즉시 적용
-  });
+    const defaultChecked = [
+      'company_room', 'company_name', 'contract_type',
+      'start_contract', 'end_contract', 'company_status', 'detail'
+    ];
 
+    checkboxes.forEach(cb => {
+      cb.checked = defaultChecked.includes(cb.dataset.column);
+    });
+
+    applyColumns(); // 즉시 반영
+  });
   // ✅ 초기 페이지 로드시 한 번 실행
   applyColumns();
 });

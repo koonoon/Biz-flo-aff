@@ -5,6 +5,7 @@ namespace App\Controllers\Contract;
 use App\Controllers\BaseController;
 use App\Services\ContractService;
 use App\Models\ContractModel;
+use App\Libraries\FileHandler;
 
 class ContractController extends BaseController
 {
@@ -18,6 +19,7 @@ class ContractController extends BaseController
     public function update($id)
     {
         $request = $this->request;
+        $fileHandler = new FileHandler();
 
         $data = [
             'contract_type'     => $request->getPost('contract_type'),
@@ -39,9 +41,18 @@ class ContractController extends BaseController
         // 파일 업로드 처리
         $file = $request->getFile('document_file');
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $newName = $file->getRandomName();
-            $file->move(WRITEPATH . 'uploads/contracts', $newName);
-            $data['document_file'] = $newName;
+            $uploadedPath = $fileHandler->uploadFile(
+                $file,
+                'biz_no',
+                ['jpg', 'jpeg', 'png', 'pdf'],
+                2048
+            );
+
+            if ($uploadedPath === false) {
+                return $this->response->setJSON(['success' => false, 'message' => '파일 업로드 실패']);
+            }
+
+           $data['document_file'] = $uploadedPath; 
         }
 
         $success = $this->contractService->updateContract($id, $data);
@@ -52,11 +63,24 @@ class ContractController extends BaseController
     public function register()
     {
         $request = $this->request;
+        $fileHandler = new FileHandler();
 
         $model = new ContractModel();
+        $contractModel = new ContractModel();
+        $companyModel = new \App\Models\CompanyModel();
+
+        $companyId = $request->getPost('company_id');
+        $company = $companyModel->find($companyId);
+        $companyNumber = $company['company_number'];
+
+        // ✅ 기존 contract_id에서 뒤 숫자 +1
+        $nextSeq = $contractModel->getNextContractSequenceForCompany($companyNumber);
+        $contractId = $companyNumber . '-' . $nextSeq;
+
 
         $data = [
-            'company_id'        => $request->getPost('company_id'),  // 필요시 hidden 필드로 넘겨야 함
+            'company_id'        => $request->getPost('company_id'), 
+            'contract_id'       => $contractId,
             'contract_day'      => $request->getPost('contract_day'),
             'start_contract'    => $request->getPost('start_contract'),
             'end_contract'      => $request->getPost('end_contract'),
@@ -74,11 +98,20 @@ class ContractController extends BaseController
         ];
 
         // 파일 업로드 처리
-        $file = $this->request->getFile('contract_file');
+         $file = $request->getFile('contract_file');
         if ($file && $file->isValid() && !$file->hasMoved()) {
-            $newName = $file->getRandomName();
-            $file->move(WRITEPATH . 'uploads/contracts', $newName);
-            $data['document_file'] = $newName;
+            $uploadedPath = $fileHandler->uploadFile(
+                $file,
+                'biz_no', // ✅ 회원가입과 동일한 업로드 경로
+                ['jpg', 'jpeg', 'png', 'pdf'],
+                2048
+            );
+
+            if ($uploadedPath === false) {
+                return $this->response->setJSON(['success' => false, 'message' => '파일 업로드 실패']);
+            }
+
+            $data['document_file'] = $uploadedPath; 
         }
 
         if ($model->insert($data)) {
@@ -87,4 +120,23 @@ class ContractController extends BaseController
 
         return $this->response->setJSON(['success' => false, 'errors' => $model->errors()]);
     }
+
+   public function get($contractId)
+{
+    $model = new \App\Models\ContractModel();
+    $data = $model->where('contract_id', $contractId)->first(); // ← 이 방식 권장
+
+    if ($data) {
+        return $this->response->setJSON([
+            'status' => 'success',
+            'data' => $data,
+        ]);
+    } else {
+        return $this->response->setJSON([
+            'status' => 'error',
+            'message' => '계약 정보 없음',
+        ]);
+    }
+}
+
 }

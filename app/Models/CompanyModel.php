@@ -16,12 +16,44 @@ class CompanyModel extends Model
     ];
     public $timestamps = false;
 
-   public function getVirtualCompanyList(array $filters = [])
+    public function getVirtualCompanyList(array $filters = [], int $perPage = 10)
     {
         $builder = $this->select('
-                company_info.*,
-                company_info.id AS company_id, 
-                contract_info.*,
+                company_info.id AS company_id,
+                company_info.company_name,
+                company_info.company_type,
+                company_info.company_occupancy,
+                company_info.company_room,
+                company_info.company_status,
+                company_info.company_businessnum,
+                company_info.corporation_number,
+                company_info.ceo_name,
+                company_info.company_number,
+                company_info.ceo_number,
+                company_info.company_item,
+                company_info.company_industry,
+                company_info.company_address,
+                company_info.memo,
+                company_info.created_at,
+                company_info.updated_at,
+
+                contract_info.id AS contract_row_id,
+                contract_info.contract_id AS contract_identifier,
+                contract_info.contract_day,
+                contract_info.start_contract,
+                contract_info.end_contract,
+                contract_info.contract_month,
+                contract_info.contract_money,
+                contract_info.payment_method,
+                contract_info.payment_day,
+                contract_info.payment_receipt,
+                contract_info.contract_type,
+                contract_info.document_type,
+                contract_info.document_file,
+                contract_info.sales_type,
+                contract_info.intro_money,
+                contract_info.coalition_company,
+
                 GROUP_CONCAT(company_staff.costaff_name SEPARATOR ", ") AS costaff_names
             ')
             ->join('contract_info', 'contract_info.company_id = company_info.id', 'left')
@@ -89,7 +121,7 @@ class CompanyModel extends Model
             }
         }
 
-        return $builder->findAll();
+        return $builder->paginate($perPage);
     }
 
     //비상주 업체 상세보기

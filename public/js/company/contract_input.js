@@ -65,8 +65,17 @@ document.addEventListener('DOMContentLoaded', function () {
     .then(data => {
       if (data.success) {
         $('#modalRegisterContract').modal('hide');
-        // 성공 후 상세 페이지 이동
-        window.location.href = `/company/detail/${data.company_id}`;
+        $('#modalSuccessRegisterContract').modal('show'); // ✅ 등록 성공 모달 띄우기
+
+        // 확인 버튼 클릭 시 이동
+        // 버튼에 중복 등록 방지 → 먼저 제거하고 다시 등록
+        const confirmBtn = document.getElementById('btnSuccessRegConfirm');
+        const newBtn = confirmBtn.cloneNode(true); // 복사
+        confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+
+        newBtn.addEventListener('click', function () {
+          window.location.href = `/company/detail/${data.company_id}`;
+        });
       } else {
         alert('등록에 실패했습니다.');
       }
@@ -75,5 +84,21 @@ document.addEventListener('DOMContentLoaded', function () {
       console.error('등록 오류:', err);
       alert('오류가 발생했습니다.');
     });
+  });
+  // [5] 계약 등록 모달 → 취소 클릭 시 확인 모달 열기
+  document.getElementById('btnRegisterCancel')?.addEventListener('click', function () {
+    $('#modalConfirmRegisterCancel').modal('show');
+  });
+
+  // [6] 확인 클릭 → 등록 모달 닫기
+  document.getElementById('btnRegisterCancelConfirm')?.addEventListener('click', function () {
+    $('#modalConfirmRegisterCancel').modal('hide');
+    $('#modalRegisterContract').modal('hide');
+  });
+
+  // [7] 취소 클릭 → 등록 모달 유지
+  document.getElementById('btnRegisterCancelDismiss')?.addEventListener('click', function () {
+    $('#modalConfirmRegisterCancel').modal('hide');
+    $('#modalRegisterContract').modal('show');
   });
 });

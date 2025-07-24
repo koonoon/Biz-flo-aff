@@ -263,20 +263,11 @@
         <?php endif; ?>
       </tbody>
     </table>
+    <div class="dataTables_paginate paging_simple_numbers">
+        <?= $pager->links('default', 'pagenation') ?>
+    </div>
   </div>
 
-  <!-- Pagination -->
-  <div class="d-flex justify-content-center mt-3">
-    <ul class="pagination pagination-sm mg-b-0">
-      <li class="page-item disabled"><a class="page-link" href="#">◀</a></li>
-      <li class="page-item active"><a class="page-link" href="#">1</a></li>
-      <li class="page-item"><a class="page-link" href="#">2</a></li>
-      <li class="page-item disabled"><a class="page-link" href="#">...</a></li>
-      <li class="page-item"><a class="page-link" href="#">10</a></li>
-      <li class="page-item"><a class="page-link" href="#">▶</a></li>
-    </ul>
-  </div>
-</div>
 
 <div id="modalContainer"></div>
 

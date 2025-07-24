@@ -179,10 +179,10 @@
                                 <div class="custom-control custom-checkbox columndiv">
                                     <label class="custom-control-label ckbox" for="col_<?= $colKey ?>">
                                     <input type="checkbox"
-                                        class="custom-control-input column-toggle"
-                                        id="col_<?= $colKey ?>"
-                                        data-column="<?= $colKey ?>"
-                                        <?= in_array($colKey, $defaultChecked) ? 'checked' : '' ?>>
+                                    class="custom-control-input column-toggle"
+                                    id="col_<?= $colKey ?>"
+                                    data-column="<?= $colKey ?>"
+                                    <?= in_array($colKey, $defaultChecked) ? 'checked disabled' : '' ?>>
                                         <span><?= $label ?></span>
                                     </label>
                                 </div>
@@ -298,7 +298,7 @@
             <div class="modal-body">
                 <p>입력된 내용은 저장되지 않습니다.<br>정말 취소하시겠습니까?</p>
                 <button type="button" class="btn btn-primary btn-sm mr-2" id="btnCancelConfirm">확인</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal" id="btnCancelDismiss">취소</button>
             </div>
             </div>
         </div>
@@ -346,6 +346,81 @@
             <div class="modal-footer justify-content-center">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">취소</button>
                 <button type="button" class="btn btn-primary" id="btnConfirmExtend">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 계약서 미등록 알림 모달 -->
+    <div id="modalNoContractFile" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bd-0 tx-14">
+            <div class="modal-body pd-20 text-center">
+                <p class="mg-b-0">계약서가 등록되어 있지 않습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 계약서 등록 취소버튼 알림 모달 -->
+    <div class="modal fade" id="modalConfirmRegisterCancel" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bd-0 tx-14">
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 tx-bold">Bizflo</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="닫기">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body pd-20">
+                <p class="mg-b-5">입력된 내용은 저장되지 않습니다.<br>정말 취소하시겠습니까?</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary tx-13" id="btnRegisterCancelConfirm">확인</button>
+                <button type="button" class="btn btn-secondary tx-13" id="btnRegisterCancelDismiss">취소</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 계약서 등록 유효성 오류 모달 -->
+    <div class="modal fade" id="modalValidationError" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bd-0 tx-14">
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 tx-bold">Bizflo</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="닫기">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body pd-20">
+                <p class="mg-b-5">입력되지 않은 필수 항목이 있거나 유효하지 않은 값이 있습니다. 다시 확인해주세요.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary tx-13" data-dismiss="modal">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 등록 성공 모달 -->
+    <div class="modal fade" id="modalSuccessRegisterContract" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bd-0 tx-14">
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 tx-bold">SOMS</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="닫기">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body pd-20">
+                <p class="mg-b-5">계약 정보가 등록되었습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary tx-13" id="btnSuccessRegConfirm">확인</button>
             </div>
             </div>
         </div>

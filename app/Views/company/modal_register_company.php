@@ -11,7 +11,7 @@
       </div>
 
       <div class="modal-body pd-20">
-        <form id="formRegisterCompany" action="<?= site_url('/company/store') ?>" method="post">
+        <form id="formRegisterCompany" action="<?= site_url('/company/store') ?>" method="post" enctype="multipart/form-data">
         <?= csrf_field() ?>
         <h5 class="tx-gray-800 tx-bold mb-3 d-flex justify-content-between align-items-center section-toggle" data-target="#section-basic">
           기본 정보
@@ -149,7 +149,7 @@
                     <option value="P">서면계약</option>
                     <option value="N">미작성</option>
                 </select>
-                <input type="file" name="document_file" value="document_file">
+                <input type="file" name="document_file">
                 </div>
 
                 <!-- 매출 구분 -->
