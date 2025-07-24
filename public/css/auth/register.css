@@ -54,11 +54,34 @@
     left: 220px;
 }
 .termsview.agreeThirdParty {
-    left: 240px;
+    left: 245px;
 }
 .termsview.agreeMarketing {
-    left: 290px;
+    left: 300px;
 }
 .modal-sm {
     max-width: 500px !important;
+}
+
+.ckbox {
+  font-weight: normal;
+  position: relative;
+  line-height: 18px;
+  display: inline-block;
+}
+
+.rdiobox span {
+    padding-left: 0px;
+    white-space: nowrap;
+}
+
+.rdiobox span:before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background-color: #fff;
+  border: 1px solid #adb5bd;
+  border-radius: 50px;
+  top: 0px;
+  left: 0;
 }
