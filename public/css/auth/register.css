@@ -19,11 +19,14 @@
     width: 100%;
 }
 .custom-file-control:lang(en):empty::after {
-    content: "사업자 등록증 업로드";
+    content: "";
 }
+
 .custom-file-control:lang(en)::before {
-    content: "찾아보기";
+    content: "upload";
+    font-size: 0.875rem;
 }
+    
 .custom-file-control-info::before {
     background-color: #17a2b8;
     color: #fff;

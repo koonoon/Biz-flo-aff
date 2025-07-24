@@ -166,9 +166,13 @@ document.addEventListener('DOMContentLoaded', function() {
             parsleyMsg(passwordConfirmInput, '비밀번호 형식이 맞지 않습니다.');
             return;
         }
+        if (passwordInput.value !== passwordConfirmInput.value) {
+            parsleyMsg(passwordConfirmInput, '비밀번호가 일치하지 않습니다.');
+            return;
+        }
         parsleyMsg(passwordConfirmInput, '', 'success');
     });
-
+    
     // 상호/법인명
     businessNameInput.addEventListener('keyup', function() {
         const allowedPattern = /^[가-힣a-zA-Z]$/;
@@ -183,6 +187,19 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    // 사업자등록번호
+    businessNumberInput.addEventListener('keyup', function() {
+        // 입력값에서 숫자만 남기고 제거
+        let businessnumber = businessNumberInput.value.replace(/[^0-9]/g, '');
+
+        // 10자리 숫자만 허용
+        if (businessnumber.length > 10) {
+            businessnumber = businessnumber.slice(0, 10);
+        }
+
+         // 입력란에 다시 설정
+        businessNumberInput.value = businessnumber;
+    });
     // 대표자명
     representativeNameInput.addEventListener('keyup', function() {
         const allowedPattern = /^[가-힣a-zA-Z]$/;

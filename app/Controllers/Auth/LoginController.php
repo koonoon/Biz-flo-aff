@@ -69,6 +69,12 @@ class LoginController extends BaseLoginController
             return redirect()->route('login')->withInput()->with('error', '아이디 또는 비밀번호가 맞지 않습니다.<br>다시 확인해 주세요.');
         }
 
+        // 등록 여부 체크
+        $result = $this->userService->checkRegistration($username);
+        if (!$result['result']) {
+            return redirect()->route('login')->withInput()->with('error', '아이디 및 비밀번호가 맞지 않습니다.<br>다시 확인해 주세요.');
+        }
+
         // 승인 여부 체크
         $result = $this->userService->checkApproval($username);
         if (!$result['result']) {
