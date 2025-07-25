@@ -1,8 +1,8 @@
 document.addEventListener('DOMContentLoaded', function () {
   const checkboxes = document.querySelectorAll('.column-toggle');
-  const table = document.querySelector('table');
 
-  function applyColumns() {
+  // ✅ 컬럼 적용 함수 (table 요소를 인자로 받음)
+  function applyColumns(table) {
     const activeColumns = Array.from(checkboxes)
       .filter(cb => cb.checked)
       .map(cb => cb.dataset.column);
@@ -12,6 +12,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     ths.forEach((th, i) => {
       const colKey = th.getAttribute('data-col');
+
+      if (colKey === 'column_setting') {
+        th.style.display = '';
+        rows.forEach(row => {
+          const td = row.children[i];
+          if (td) td.style.display = '';
+        });
+        return;
+      }
+
       const visible = activeColumns.includes(colKey);
       th.style.display = visible ? '' : 'none';
 
@@ -22,25 +32,66 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // 버튼 클릭 시 적용
+  // ✅ 적용 버튼 클릭 시
   document.getElementById('applyColumns').addEventListener('click', function () {
-    applyColumns();
+    const table = document.querySelector('table');
+    if (table) applyColumns(table);
     $('#columnSettingsModal').modal('hide');
   });
 
-  // 기본값 재설정
+  // ✅ 기본값으로 재설정
   document.getElementById('resetColumns').addEventListener('click', function () {
     const defaultChecked = [
-      'company_room', 'company_name', 'contract_type',
-      'start_contract', 'end_contract', 'company_status', 'detail'
+      'column_setting', 'company_room', 'company_name', 'contract_type',
+      'start_contract', 'end_contract', 'contract_month', 'company_status', 'memo'
     ];
 
     checkboxes.forEach(cb => {
       cb.checked = defaultChecked.includes(cb.dataset.column);
     });
 
-    applyColumns(); // 즉시 반영
+    const table = document.querySelector('table');
+    if (table) applyColumns(table);
   });
-  // ✅ 초기 페이지 로드시 한 번 실행
-  applyColumns();
+
+  // ✅ 초기 적용
+  const initTable = document.querySelector('table');
+  if (initTable) applyColumns(initTable);
+
+  // 🔄 AJAX 검색 결과에도 적용
+  const form = document.getElementById('virtualSearchForm');
+  const searchBtn = document.getElementById('btnSearchCompany');
+  const tableWrapper = document.getElementById('companyTableWrapper');
+
+  if (form && searchBtn && tableWrapper) {
+    searchBtn.addEventListener('click', function () {
+      const formData = new FormData(form);
+      const params = new URLSearchParams(formData).toString();
+      const url = form.getAttribute('action') + '?' + params;
+
+      fetch(url, {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(response => {
+          if (!response.ok) throw new Error('네트워크 오류');
+          return response.text();
+        })
+        .then(html => {
+          const parser = new DOMParser();
+          const newDoc = parser.parseFromString(html, 'text/html');
+          const newTable = newDoc.querySelector('#companyTableWrapper');
+
+          if (newTable) {
+            tableWrapper.innerHTML = newTable.innerHTML;
+
+            const updatedTable = tableWrapper.querySelector('table');
+            if (updatedTable) applyColumns(updatedTable); // ✅ 새 테이블에 컬럼 적용
+          }
+        })
+        .catch(error => {
+          console.error('AJAX 검색 실패:', error);
+        });
+    });
+  }
 });

@@ -11,26 +11,35 @@
   </div>
 
   <div id="searchFilterArea" class="mg-t-20">
-  <form method="get" action="<?= site_url('company/virtual') ?>">
+  <form id="virtualSearchForm" method="get" action="<?= site_url('company/virtual') ?>">
 
     <!-- ✅ 검색박스 줄 -->
     <div class="form-group">
       <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10">
-        <select name="search_type" class="form-control wd-150 ht-40">
+        <select id="searchTypeSelect" name="search_type" class="form-control wd-150 ht-40">
           <option value="name_all" <?= ($search_type ?? '') === 'name_all' ? 'selected' : '' ?>>이름</option>
           <option value="company_name" <?= ($search_type ?? '') === 'company_name' ? 'selected' : '' ?>>사업자명</option>
           <option value="company_room" <?= ($search_type ?? '') === 'company_room' ? 'selected' : '' ?>>룸호수</option>
         </select>
 
-        <input type="text" name="keyword" class="form-control mg-l-10 ht-40" placeholder="사업자명을 입력해주세요." value="<?= esc($keyword ?? '') ?>">
-
+        <input type="text" id="keywordInput" class="vir_keyword" name="keyword" class="form-control mg-l-10 ht-40" placeholder="사업자명을 입력해주세요." value="<?= esc($keyword ?? '') ?>">
+        <!--
         <button type="button" class="btn btn-light ht-40 d-flex align-items-center justify-content-center mg-l-10 px-3" id="clearKeyword">
           <i class="fa fa-times tx-16"></i>
         </button>
+        -->
+        <button type="button" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
+        <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters" data-reset-url="<?= site_url('company/virtual') ?>">초기화</button>
+
+        <div class="d-flex ml-auto gap-2">
+        <button class="btn btn-success btn-sm vir_excel">+ 엑셀 대량 등록</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnOpenRegisterModal" data-url="<?= site_url('company/register-modal') ?>">+ 비상주 업체 신규 등록</button>
+        </div>
       </div>
     </div>
 
     <!-- ✅ 필터 첫째 줄 -->
+     <!--
     <div class="row row-sm">
       <div class="col-md-3 mg-b-10">
         <label>사업자 유형</label>
@@ -74,8 +83,9 @@
         </select>
       </div>
     </div>
-
+    -->
     <!-- ✅ 필터 둘째 줄 -->
+     <!--
     <div class="row row-sm align-items-end">
       <div class="col-md-2 mg-b-10">
         <select class="form-control searchtop" name="date_filter_type">
@@ -117,33 +127,42 @@
         </select>
       </div>    
     </div>
-
         <div class="col-md-1 d-flex justify-content-end mg-b-10 searchbtn">
-            <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters" data-reset-url="<?= site_url('company/virtual') ?>">초기화</button>
-            <button type="submit" class="btn btn-primary">적용</button>
         </div>
+  -->
   </form>
 </div>
 
 <div class="br-section-wrapper">
+  <!--
   <div class="d-flex justify-content-between align-items-center mb-3">
-    <button class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#columnSettingsModal"><i class="icon ion-gear-a"></i> 컬럼 설정</button>
-
-    <div>
-      <button class="btn btn-success btn-sm">+ 엑셀 대량 등록</button>
-      <button type="button" class="btn btn-primary btn-sm" id="btnOpenRegisterModal" data-url="<?= site_url('company/register-modal') ?>">+ 비상주 업체 신규 등록</button>
-    </div>
+    <button class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#columnSettingsModal"> 컬럼 설정</button>
   </div>
+  -->
 
-  <div class="table-responsive">
-    <table class="table table-bordered table-hover tx-center">
+  <div class="table-responsive" id="companyTableWrapper">
+    <table class="table table-bordered table-hover tx-center vir-table">
       <thead class="bg-gray-100">
         <tr>
+          <!--<th data-col="column_setting" ><i class="fa fa-gear" data-toggle="modal" data-target="#columnSettingsModal"></i></th>-->
+          <th data-col="column_setting" class="columnth">
+            <button class="btn btn-light btn-sm" data-toggle="modal" data-target="#columnSettingsModal">
+              <i class="fa fa-gear"></i>
+            </button>
+          </th>
           <th data-col="company_room">호수</th>
           <th data-col="company_name">사업자명</th>
           <th data-col="contract_type">계약상태</th>
-          <th data-col="start_contract">계약 시작일</th>
-          <th data-col="end_contract">계약 만료일</th>
+          <th data-col="start_contract" class="sortable <?= ($sort === 'start_contract') ? ($order === 'asc' ? 'sorted-asc' : 'sorted-desc') : '' ?>">
+            <a href="<?= site_url('company/virtual') . '?' . http_build_query(array_merge($_GET, ['sort' => 'start_contract', 'order' => ($sort === 'start_contract' && $order === 'asc') ? 'desc' : 'asc'])) ?>">
+              계약 시작일
+            </a>
+          </th>
+          <th data-col="end_contract" class="sortable <?= ($sort === 'end_contract') ? ($order === 'asc' ? 'sorted-asc' : 'sorted-desc') : '' ?>">
+            <a href="<?= site_url('company/virtual') . '?' . http_build_query(array_merge($_GET, ['sort' => 'end_contract', 'order' => ($sort === 'end_contract' && $order === 'asc') ? 'desc' : 'asc'])) ?>">
+              계약 만료일
+            </a>
+          </th>
           <th data-col="company_status">업체상태</th>
           <th data-col="company_number">고유번호</th>
           <th data-col="company_type">사업자유형</th>
@@ -161,15 +180,17 @@
           <th data-col="company_address">신규계약주소</th>
           <th data-col="sales_type">매출구분</th>
           <th data-col="intro_money">중개수수료</th>
-          <th data-col="detail">상세보기</th>
+          <th data-col="memo">메모</th>
+          <!--<th data-col="detail">상세보기</th>-->
         </tr>
       </thead>
       <tbody>
         <?php if (!empty($companies)): ?>
           <?php foreach ($companies as $company): ?>
             <tr>
+              <td data-col="column_setting"></td>
               <td data-col="company_room"><?= esc($company['company_room']) ?></td>
-              <td data-col="company_name"><?= esc($company['company_name']) ?></td>
+              <td data-col="company_name"><a href="<?= site_url('company/detail/' . $company['company_id']) ?>"><?= esc($company['company_name']) ?></a></td>
               <td data-col="contract_type">
                 <?php
                     $contractTypes = [
@@ -231,7 +252,7 @@
                     echo esc($paymentReceipt[$company['payment_receipt']] ?? '-');
                   ?>
               </td>
-              <td data-col="contract_month"><?= esc($company['contract_month']) ?></td>
+              <td data-col="contract_month"><?= esc($company['contract_month']) ?>개월</td>
               <td data-col="company_item"><?= esc($company['company_item']) ?></td>
               <td data-col="company_industry"><?= esc($company['company_industry']) ?></td>
               <td data-col="company_businessnum"><?= esc($company['company_businessnum']) ?></td>
@@ -253,9 +274,12 @@
                   ?>
               </td>
               <td data-col="intro_money"><?= esc($company['intro_money']) ?></td>
+              <td data-col="memo"><?= esc($company['memo']) ?></td>
+              <!--
               <td data-col="detail">
                 <a href="<?= site_url('company/detail/' . $company['company_id']) ?>" class="btn btn-info btn-sm">상세보기</a>
               </td>
+                  -->
             </tr>
           <?php endforeach; ?>
         <?php else: ?>

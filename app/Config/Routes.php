@@ -60,6 +60,9 @@ $routes->post('contract/update/(:any)', 'Contract\ContractController::update/$1'
 $routes->post('/contract/register', 'Contract\ContractController::register');
 
 $routes->get('contract/get/(:segment)', 'Contract\ContractController::get/$1');
+
+//업체상세 계약부분 필터
+$routes->get('company/getFilteredContracts/(:num)', 'Company\CompanyController::getFilteredContracts/$1');
 // ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------

@@ -141,32 +141,29 @@
                     <div class="row">
                     <?php
                             $columns = [
+                            //'column_setting' => '컬럼설정',
                             'company_room' => '호수',
                             'company_name' => '사업자명',
                             'contract_type' => '계약 상태',
                             'start_contract' => '계약 시작일',
                             'end_contract' => '계약 만료일',
-                            'company_status' => '업체 상태',
-                            'company_number' => '고유번호',
-                            'company_type' => '사업자 유형',
-                            'payment_day' => '결제일',
+                            'contract_month' => '계약 기간(월)',
+                            'memo' => '메모',
                             'contract_money' => '결제금액',
+                            'payment_day' => '결제일',
                             'payment_method' => '결제수단',
                             'payment_receipt' => '계산서발행',
-                            'contract_month' => '계약 기간(월)',
                             'company_item' => '업종',
                             'company_industry' => '업태',
                             'company_businessnum' => '사업자등록번호',
-                            'corporation_number' => '법인등록번호',
                             'ceo_name' => '대표자명',
                             'ceo_number' => '대표자 연락처',
                             'company_address' => '신규계약주소',
                             'sales_type' => '매출구분',
                             'intro_money' => '중개수수료',
-                            'detail' => '상세보기'
                             ];
 
-                            $defaultChecked = ['company_room', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'company_status', 'detail'];
+                            $defaultChecked = ['column_setting', 'company_room', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'company_status', 'memo'];
 
                             // 2열 분할
                             $chunks = array_chunk($columns, ceil(count($columns) / 2), true);
@@ -196,7 +193,7 @@
             <div class="modal-footer justify-content-between">
                 <button type="button" class="btn btn-secondary" id="resetColumns">기본값으로 재설정</button>
                 <div>
-                <button type="button" class="btn btn-light" data-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">취소</button>
                 <button type="button" class="btn btn-primary" id="applyColumns">적용</button>
                 </div>
             </div>

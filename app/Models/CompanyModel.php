@@ -16,8 +16,33 @@ class CompanyModel extends Model
     ];
     public $timestamps = false;
 
-    public function getVirtualCompanyList(array $filters = [], int $perPage = 10)
+    public function getVirtualCompanyList(array $filters = [], string $sort = 'company_info.id', string $order = 'DESC', int $perPage = 10)
     {
+        // 1. 정렬 허용 필드 정의
+        $allowedSortFields = [
+            'start_contract'     => 'contract.start_contract',
+            'end_contract'       => 'contract.end_contract',
+            'contract_day'       => 'contract.contract_day',
+            'company_name'       => 'company_info.company_name',
+            'company_room'       => 'company_info.company_room',
+            'company_status'     => 'company_info.company_status',
+            'created_at'         => 'company_info.created_at',
+            'company_id'         => 'company_info.id',
+        ];
+        $sortField = $allowedSortFields[$sort] ?? 'company_info.created_at';
+        $order = strtolower($order) === 'desc' ? 'ASC' : 'DESC';
+
+        // 2. 담당자 서브쿼리
+        $staffSub = $this->db->table('company_staff')
+            ->select('company_id, GROUP_CONCAT(costaff_name SEPARATOR ", ") AS costaff_names')
+            ->groupBy('company_id');
+
+        // 3. 최신 계약 1건만 서브쿼리 구성
+        $contractSub = $this->db->table('contract_info ci1')
+            ->select('*')
+            ->where('ci1.id = (SELECT MAX(id) FROM contract_info ci2 WHERE ci2.company_id = ci1.company_id)');
+
+        // 4. 메인 쿼리
         $builder = $this->select('
                 company_info.id AS company_id,
                 company_info.company_name,
@@ -37,40 +62,37 @@ class CompanyModel extends Model
                 company_info.created_at,
                 company_info.updated_at,
 
-                contract_info.id AS contract_row_id,
-                contract_info.contract_id AS contract_identifier,
-                contract_info.contract_day,
-                contract_info.start_contract,
-                contract_info.end_contract,
-                contract_info.contract_month,
-                contract_info.contract_money,
-                contract_info.payment_method,
-                contract_info.payment_day,
-                contract_info.payment_receipt,
-                contract_info.contract_type,
-                contract_info.document_type,
-                contract_info.document_file,
-                contract_info.sales_type,
-                contract_info.intro_money,
-                contract_info.coalition_company,
+                contract.contract_id AS contract_identifier,
+                contract.contract_day,
+                contract.start_contract,
+                contract.end_contract,
+                contract.contract_month,
+                contract.contract_money,
+                contract.payment_method,
+                contract.payment_day,
+                contract.payment_receipt,
+                contract.contract_type,
+                contract.document_type,
+                contract.document_file,
+                contract.sales_type,
+                contract.intro_money,
+                contract.coalition_company,
 
-                GROUP_CONCAT(company_staff.costaff_name SEPARATOR ", ") AS costaff_names
+                staff.costaff_names
             ')
-            ->join('contract_info', 'contract_info.company_id = company_info.id', 'left')
-            ->join('company_staff', 'company_staff.company_id = company_info.id', 'left')
+            ->join("({$contractSub->getCompiledSelect()}) contract", 'contract.company_id = company_info.id', 'left')
+            ->join("({$staffSub->getCompiledSelect()}) staff", 'staff.company_id = company_info.id', 'left')
             ->where('company_info.company_occupancy', 'N')
-            ->groupBy('company_info.id')
-            ->orderBy('company_info.id', 'DESC');
+            ->orderBy($sortField, $order);
 
-        // 🔍 검색어 필터 (이름)
+        // 5. 검색/필터 조건
         if (!empty($filters['search_type']) && $filters['search_type'] === 'name_all' && !empty($filters['keyword'])) {
             $builder->groupStart()
-                    ->like('company_info.ceo_name', $filters['keyword'])
-                    ->orLike('company_staff.costaff_name', $filters['keyword'])
-                    ->groupEnd();
+                ->like('company_info.ceo_name', $filters['keyword'])
+                ->orLike('staff.costaff_names', $filters['keyword'])
+                ->groupEnd();
         }
 
-        // 🔍 검색어 필터 (회사명, 룸호수 등)
         if (!empty($filters['search_type']) && $filters['search_type'] !== 'name_all' && !empty($filters['keyword'])) {
             $field = match($filters['search_type']) {
                 'company_name' => 'company_info.company_name',
@@ -82,47 +104,42 @@ class CompanyModel extends Model
             }
         }
 
-        // 🔍 사업자 유형
         if (!empty($filters['company_type'])) {
             $builder->where('company_info.company_type', $filters['company_type']);
         }
 
-        // 🔍 계약 상태
         if (!empty($filters['contract_type'])) {
-            $builder->where('contract_info.contract_type', $filters['contract_type']);
+            $builder->where('contract.contract_type', $filters['contract_type']);
         }
 
-        // 🔍 매출 구분
         if (!empty($filters['sales_type'])) {
-            $builder->where('contract_info.sales_type', $filters['sales_type']);
+            $builder->where('contract.sales_type', $filters['sales_type']);
         }
 
-        // 🔍 계산서 발행 여부
         if (!empty($filters['payment_receipt'])) {
-            $builder->where('contract_info.payment_receipt', $filters['payment_receipt']);
+            $builder->where('contract.payment_receipt', $filters['payment_receipt']);
         }
 
-        // 🔍 결제 수단
         if (!empty($filters['payment_method'])) {
-            $builder->where('contract_info.payment_method', $filters['payment_method']);
+            $builder->where('contract.payment_method', $filters['payment_method']);
         }
 
-        // 🔍 업체 상태
         if (!empty($filters['company_status'])) {
             $builder->where('company_info.company_status', $filters['company_status']);
         }
 
-        // 🔍 계약 날짜 필터
         if (!empty($filters['date_filter_type']) && !empty($filters['date_start']) && !empty($filters['date_end'])) {
             $allowedDateFields = ['contract_day', 'start_contract', 'end_contract'];
             if (in_array($filters['date_filter_type'], $allowedDateFields)) {
-                $builder->where("contract_info.{$filters['date_filter_type']} >=", $filters['date_start']);
-                $builder->where("contract_info.{$filters['date_filter_type']} <=", $filters['date_end']);
+                $builder->where("contract.{$filters['date_filter_type']} >=", $filters['date_start']);
+                $builder->where("contract.{$filters['date_filter_type']} <=", $filters['date_end']);
             }
         }
 
+        // 6. 페이징
         return $builder->paginate($perPage);
     }
+
 
     //비상주 업체 상세보기
     public function getDetailById(int $id)
@@ -142,4 +159,5 @@ class CompanyModel extends Model
             ->groupBy('company_info.id')
             ->first();
     }
+    
 }

@@ -19,7 +19,7 @@ class CompanyController extends BaseController
             'company_type'    => $this->request->getGet('company_type'),
             'contract_type'   => $this->request->getGet('contract_type'),
             'sales_type'      => $this->request->getGet('sales_type'),
-            'payment_receipt'    => $this->request->getGet('payment_receipt'),
+            'payment_receipt' => $this->request->getGet('payment_receipt'),
             'payment_method'  => $this->request->getGet('payment_method'),
             'company_status'  => $this->request->getGet('company_status'),
             'date_filter_type'=> $this->request->getGet('date_filter_type'),
@@ -27,16 +27,24 @@ class CompanyController extends BaseController
             'date_end'        => $this->request->getGet('date_end'),
         ];
 
+        $sort  = $this->request->getGet('sort') ?? 'company_id';
+        $order = $this->request->getGet('order') === 'desc' ? 'desc' : 'asc';
+
         $model = new CompanyModel();
-        $data['companies'] = $model->getVirtualCompanyList($search);
+        $data['companies'] = $model->getVirtualCompanyList($search, $sort, $order);
         $data['pager']     = $model->pager;
 
-        // ✅ 모든 검색값을 View에 자동 전달
         foreach ($search as $key => $value) {
             $data[$key] = $value;
         }
 
+        $data['sort'] = $sort;
+        $data['order'] = $order;
         $data['success'] = session()->getFlashdata('success');
+
+         if ($this->request->isAJAX()) {
+            return view('company/virtual_partial', $data);
+        }
 
         return view('company/virtual_company', $data);
     }
@@ -144,27 +152,37 @@ class CompanyController extends BaseController
 
     //비상주 업체 상세보기
     public function detail($id)
-{
-    $companyModel  = new CompanyModel();
-    $contractModel = new ContractModel();
+    {
+        $companyModel  = new CompanyModel();
+        $contractModel = new ContractModel();
 
-    // 회사 정보
-    $company = $companyModel->getDetailById($id);
-    if (!$company) {
-        throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("해당 업체를 찾을 수 없습니다.");
+        // 회사 정보
+        $company = $companyModel->getDetailById($id);
+        if (!$company) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("해당 업체를 찾을 수 없습니다.");
+        }
+
+        // ✅ GET으로 받은 계약 상태 필터 값
+        $filterStatus = $this->request->getGet('contract_status');
+
+        // ✅ 해당 회사의 계약 리스트 조건에 따라 조회
+        $contractQuery = $contractModel
+            ->where('company_id', $id)
+            ->orderBy('contract_id', 'desc');
+
+        if (!empty($filterStatus)) {
+            $contractQuery->where('contract_type', $filterStatus);
+        }
+
+        $contracts = $contractQuery->findAll();
+
+        return view('company/company_info', [
+            'company'       => $company,
+            'contracts'     => $contracts,
+            'filterStatus'  => $filterStatus, // 뷰에 선택 상태 전달용
+        ]);
     }
 
-    // ✅ 해당 회사의 모든 계약 가져오기
-    $contracts = $contractModel
-        ->where('company_id', $id)
-        ->orderBy('contract_id', 'desc')
-        ->findAll();
-
-    return view('company/company_info', [
-        'company'   => $company,
-        'contracts' => $contracts,
-    ]);
-}
 
     // 비상주 업체 수정 폼
     public function edit($id)
@@ -213,7 +231,7 @@ class CompanyController extends BaseController
                 //'company_occupancy'   => $post['company_occupancy'],
                 //'company_room'        => $post['company_room'],
                 'company_businessnum' => $post['company_businessnum'],
-                //'company_status'      => $post['company_status'],
+                'company_status'      => $post['company_status'],
                 'corporation_number'  => $post['corporation_number'],
                 'ceo_name'            => $post['ceo_name'],
                 'ceo_number'          => $post['ceo_number'],
@@ -232,6 +250,23 @@ class CompanyController extends BaseController
         }
         return redirect()->back()->withInput()->with('save_result', 'fail');
 
+    }
+
+    //상세페이지 계약부분 필터링
+    public function getFilteredContracts($companyId)
+    {
+        $status = $this->request->getGet('contract_status');
+
+        $contractModel = new \App\Models\ContractModel();
+        $query = $contractModel->where('company_id', $companyId);
+
+        if (!empty($status)) {
+            $query->where('contract_type', $status);
+        }
+
+        $contracts = $query->orderBy('contract_id', 'desc')->findAll();
+
+        return view('company/contract_rows', ['contracts' => $contracts]);
     }
 
 }

@@ -135,7 +135,7 @@
                 <select class="form-control" name="contract_type" required>
                     <option value="1">신규</option>
                     <option value="2">이전</option>
-                    <option value="3">연장</option>
+                    <!--<option value="3">연장</option>-->
                     <option value="4">재계약</option>
                 </select>
                 </div>
