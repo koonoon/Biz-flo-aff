@@ -84,7 +84,7 @@ class LoginController extends BaseLoginController
         // 활성화 여부 체크
         $result = $this->userService->checkActive($username);
         if (!$result['result']) {
-            return redirect()->route('login')->withInput()->with('error', '로그인할 수 없는 계정입니다.');
+            return redirect()->route('login')->withInput()->with('error', '계정이 비활성화되었습니다.<br>자세한 내용은 고객센터에 문의해 주세요.');
         }
         
         $credentials['password'] = $this->request->getPost('password');

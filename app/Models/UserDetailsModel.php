@@ -59,7 +59,7 @@ class UserDetailsModel extends Model
     public function checkApproval($username): array
     {
         $cnt = $this->join('users', 'users.id = user_details.user_id', 'left')
-            ->where('username', $username)->where('active_status', 1)->countAllResults();
+            ->where('username', $username)->where('approval_status', 1)->countAllResults();
 
         return $cnt > 0 ? ['result' => true] : ['result' => false];
     }
