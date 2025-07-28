@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const alertMsg = {
     '1': '업체 상태가 “정상”으로 변경되었습니다.',
-    '3': '업체 상태가 “연장 대상”으로 변경되었습니다.'
+    //'3': '업체 상태가 “연장 대상”으로 변경되었습니다.'
   };
 
   const select = document.getElementById('companyStatusSelect');

@@ -32,11 +32,28 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // ✅ 저장된 항목 있으면 체크박스 상태 반영
+  const savedColumns = JSON.parse(localStorage.getItem('visibleColumns') || '[]');
+  if (savedColumns.length) {
+    checkboxes.forEach(cb => {
+      if (!cb.disabled) {
+        cb.checked = savedColumns.includes(cb.dataset.column);
+      }
+    });
+  }
+
   // ✅ 적용 버튼 클릭 시
   document.getElementById('applyColumns').addEventListener('click', function () {
     const table = document.querySelector('table');
     if (table) applyColumns(table);
     $('#columnSettingsModal').modal('hide');
+
+    // ✅ 선택된 컬럼을 저장
+    const visibleColumns = Array.from(checkboxes)
+      .filter(cb => cb.checked)
+      .map(cb => cb.dataset.column);
+
+    localStorage.setItem('visibleColumns', JSON.stringify(visibleColumns));
   });
 
   // ✅ 기본값으로 재설정
@@ -46,15 +63,20 @@ document.addEventListener('DOMContentLoaded', function () {
       'start_contract', 'end_contract', 'contract_month', 'company_status', 'memo'
     ];
 
+    // 기본값으로 체크 박스 재설정
     checkboxes.forEach(cb => {
-      cb.checked = defaultChecked.includes(cb.dataset.column);
+      if (!cb.disabled) {
+        cb.checked = defaultChecked.includes(cb.dataset.column);
+      }
     });
+
+    localStorage.removeItem('visibleColumns'); // ✅ 저장된 설정 제거
 
     const table = document.querySelector('table');
     if (table) applyColumns(table);
   });
 
-  // ✅ 초기 적용
+  // ✅ 초기 테이블 컬럼 적용
   const initTable = document.querySelector('table');
   if (initTable) applyColumns(initTable);
 

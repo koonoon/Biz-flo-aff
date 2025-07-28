@@ -9,7 +9,6 @@
     <div class="d-flex justify-content-between align-items-start mb-4">
       <a href="<?= site_url('company/virtual') ?>" class="btn btn-secondary btn-sm">목록 보기</a>
       <div>
-        
         <!--
         <p class="mg-b-0 tx-gray-600">고유번호: <?= esc($company['company_number']) ?> | 호수: <?= esc($company['company_room']) ?></p>
         <p class="mg-b-0">최신 계약 기간: <?= esc($company['start_contract']) ?> ~ <?= esc($company['end_contract']) ?> 
@@ -29,28 +28,35 @@
     </div>
 
     <!-- 2. 상세 정보 섹션 -->
-    <div class="row row-sm mb-4">
+    <div class="row row-sm mb-4" >
       <!-- 업체 정보 -->
       <div class="col-sm-4">
         <div class="card pd-20">
         <div class="companytop"><h5 class="tx-bold"><?= esc($company['company_name']) ?></h5> 
         <?php
-          $statusLabels = [
-            '1' => '정상',
-            '2' => '종료',
-            '3' => '연장대상',
-            '4' => '미수업체',
-          ];
+            $statusLabels = [
+              '1' => '신규',
+              '2' => '이전',
+              '3' => '연장',
+              '4' => '재계약',
+              '5' => '종료',
+              '6' => '미수',
+            ];
 
-          $statusClasses = [
-            '1' => 'status-normal',
-            '2' => 'status-ended',
-            '3' => 'status-extension',
-            '4' => 'status-debt',
-          ];
-          $statusKey   = $company['company_status'];
-          $statusText  = $statusLabels[$statusKey] ?? '-';
-          $statusClass = $statusClasses[$statusKey] ?? '';
+            $statusClasses = [
+              '1' => 'contract-newtop',
+              '2' => 'contract-extendtop',
+              '3' => 'contract-prevtop',
+              '4' => 'contract-renewtop',
+              '5' => 'contract-endtop',
+              '6' => 'contract-nometop',
+            ];
+
+            $contractTypeKey = $latestContractType ?? $company['contract_type'] ?? '';
+            $statusText  = $statusLabels[$contractTypeKey] ?? '-';
+            $statusClass = $statusClasses[$contractTypeKey] ?? '';
+
+            $contractTypeSelected = $latestContractType ?? $company['contract_type'] ?? '';
         ?>
            <!-- ✅ 보기 모드 라벨 -->
           <span class="status-badge view-mode <?= esc($statusClass) ?>">
@@ -59,11 +65,13 @@
 
           <!-- ✅ 편집 모드 셀렉트 -->
           <div class="edit-mode d-none">
-            <select name="company_status" class="form-control form-control-sm wd-120" id="companyStatusSelect">
-              <option value="1" <?= $company['company_status'] == '1' ? 'selected' : '' ?>>정상</option>
-              <option value="2" <?= $company['company_status'] == '2' ? 'selected' : '' ?>>종료</option>
-              <option value="3" <?= $company['company_status'] == '3' ? 'selected' : '' ?>>연장대상</option>
-              <option value="4" <?= $company['company_status'] == '4' ? 'selected' : '' ?>>미수업체</option>
+            <select name="contract_type" class="form-control">
+              <option value="1" <?= $contractTypeSelected == '1' ? 'selected' : '' ?>>신규</option>
+              <option value="2" <?= $contractTypeSelected == '2' ? 'selected' : '' ?>>이전</option>
+              <option value="3" <?= $contractTypeSelected == '3' ? 'selected' : '' ?>>연장</option>
+              <option value="4" <?= $contractTypeSelected == '4' ? 'selected' : '' ?>>재계약</option>
+              <option value="5" <?= $contractTypeSelected == '5' ? 'selected' : '' ?>>종료</option>
+              <option value="6" <?= $contractTypeSelected == '6' ? 'selected' : '' ?>>미수</option>
             </select>
           </div>
         </div>
@@ -141,14 +149,14 @@
       <div class="col-sm-4">
         <div class="card pd-20">
           <h6 class="tx-bold mb-3">담당자 정보</h6>
-
+          
           <!-- 보기 모드 -->
           <div class="view-mode">
-            <?php if (!empty($company['costaff_names'])): ?>
-              <?php foreach (explode(',', $company['costaff_names']) as $name): ?>
-                <p><?= trim($name) ?>
-                  <br>
-                  (<?= esc($company['costaff_email']) ?>, <?= esc($company['costaff_mobile']) ?>)
+            <?php if (!empty($staffs)): ?>
+              <?php foreach ($staffs as $staff): ?>
+                <p>
+                  <?= esc($staff['costaff_name']) ?><br>
+                  (<?= esc($staff['costaff_email']) ?>, <?= esc($staff['costaff_mobile']) ?>)
                 </p>
               <?php endforeach; ?>
             <?php else: ?>
@@ -156,34 +164,29 @@
             <?php endif; ?>
           </div>
 
-          <!-- ✅ 편집 모드 -->
+      <!-- 편집 모드 -->
       <div class="edit-mode d-none">
         <div id="managerArea">
-          <?php
-            $names = explode(',', $company['costaff_names']);
-            $emails = explode(',', $company['costaff_email']);
-            $mobiles = explode(',', $company['costaff_mobile']);
-          ?>
-          <?php foreach ($names as $i => $name): ?>
+          <?php foreach ($staffs as $i => $staff): ?>
             <div class="manager-item mb-4">
               <div class="form-group row mb-2">
                 <label class="col-sm-3 col-form-label tx-bold">담당자명</label>
                 <div class="col-sm-9">
-                  <input type="text" name="costaff_name_<?= $i ?>" class="form-control" value="<?= esc(trim($name)) ?>">
+                  <input type="text" name="costaff_name_<?= $i ?>" class="form-control" value="<?= esc($staff['costaff_name']) ?>">
                 </div>
               </div>
 
               <div class="form-group row mb-2">
                 <label class="col-sm-3 col-form-label tx-bold">이메일</label>
                 <div class="col-sm-9">
-                  <input type="email" name="costaff_email_<?= $i ?>" class="form-control" value="<?= esc($emails[$i] ?? '') ?>">
+                  <input type="email" name="costaff_email_<?= $i ?>" class="form-control" value="<?= esc($staff['costaff_email']) ?>">
                 </div>
               </div>
 
               <div class="form-group row mb-2">
                 <label class="col-sm-3 col-form-label tx-bold">휴대폰</label>
                 <div class="col-sm-9">
-                  <input type="text" name="costaff_mobile_<?= $i ?>" class="form-control" value="<?= esc($mobiles[$i] ?? '') ?>">
+                  <input type="text" name="costaff_mobile_<?= $i ?>" class="form-control" value="<?= esc($staff['costaff_mobile']) ?>">
                 </div>
               </div>
 
@@ -194,6 +197,7 @@
 
         <span class="tx-primary tx-bold add-manager" role="button" style="cursor:pointer;">담당자 추가하기 +</span>
       </div>
+
 
         </div>
       </div>
@@ -350,14 +354,17 @@
 
 <?= $this->include('company/modal_edit_contract'); ?>
 <?= $this->include('company/modal_register_contract'); ?>
+<?= $this->include('company/modal_end_contract'); ?>
 <?= $this->endSection(); ?>
 
 
 <?= $this->section('script_add'); ?>
 <script src="<?= base_url('js/company/company_detail.js'); ?>"></script>
 <script src="<?= base_url('js/company/contract_detail.js'); ?>"></script>
-<script src="<?= base_url('js/company/contract_input.js'); ?>"></script>
+<!--<script src="<?= base_url('js/company/contract_input.js'); ?>"></script>-->
 <script src="<?= base_url('js/company/company_update.js'); ?>"></script>
 <script src="<?= base_url('js/company/contract_filter.js'); ?>"></script>
+<script src="<?= base_url('js/company/contract_update.js'); ?>"></script>
+<script src="<?= base_url('js/company/contract_end.js'); ?>"></script>
 
 <?= $this->endSection(); ?>

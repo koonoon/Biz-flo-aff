@@ -195,40 +195,46 @@ th.sorted-desc::after {
   background-color: #ffdbdb;
 }
 
-.status-badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 15px;
-  font-size: 13px;
-  font-weight: 500;
+.contract-nome{
+  color: #000000;
+  border: 1px solid #5b5b5b;
+  background-color: #d0d0d0;
 }
 
-.status-normal {
+.contract-newtop {
+  color: #005eff;
+  border: 1px solid #005eff;
+  background-color: #eef4ff;
+}
+
+.contract-extendtop {
+  color: #ff6c18;
+  border: 1px solid #ffcc91;
+  background-color: #fff3c2;
+}
+
+.contract-prevtop {
   color: #0d9120;
+  border: 1px solid #a4e8a9;
   background-color: #c9f3c4;
-  margin-left: 10px;
-  height: 10%;
 }
 
-.status-ended {
-  color: #a83938;
-  background-color: #fee2e1;
-  margin-left: 10px;
-  height: 10%;
+.contract-renewtop {
+  color: #800080;
+  border: 1px solid #bc89cf;
+  background-color: #e0dbff;
 }
 
-.status-extension {
-  color: #2244b0;
-  background-color: #dbe9fe;
-  margin-left: 10px;
-  height: 10%;
+.contract-endtop {
+  color: #ff0000;
+  border: 1px solid #fa7a7a;
+  background-color: #ffdbdb;
 }
 
-.status-debt {
-  color: #854d0f;
-  background-color: #fef9c3;
-  margin-left: 10px;
-  height: 10%;
+.contract-nometop {
+  color: #000000;
+  border: 1px solid #5b5b5b;
+  background-color: #d0d0d0;
 }
 
 .constatus {
@@ -241,4 +247,14 @@ th.sorted-desc::after {
 
 .columnth {
   width: 4%;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 10px;
+  height: 100%;
 }

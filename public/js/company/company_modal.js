@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
       initContractDateEvents();
     }
 
-    // ✅ "취소" 버튼 클릭 시 확인 모달
+    // ✅ "취소" 버튼 클릭 시 확인 모달 표시
     const cancelBtn = document.getElementById('btnCancel');
     if (cancelBtn) {
       cancelBtn.addEventListener('click', function () {
@@ -43,4 +43,15 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }
   });
+
+  // ✅ "아니오" 클릭 시 등록 모달 다시 열기
+  const btnCancelNo = document.getElementById('confirmCancel'); // "아니오" 버튼 ID
+  if (btnCancelNo) {
+    btnCancelNo.addEventListener('click', function () {
+      $('#modalCancelConfirm').modal('hide');
+      setTimeout(() => {
+        $('#modalRegister').modal('show');
+      }, 300); // 모달 전환 자연스럽게
+    });
+  }
 });

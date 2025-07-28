@@ -5,9 +5,11 @@
 <div class="br-section-wrapper">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h6 class="tx-gray-800 tx-uppercase tx-bold mg-b-0">검색 및 필터</h6>
+    <!--
     <button type="button" class="btn btn-light btn-sm" id="toggleSearchFilter">
       <i class="fa fa-chevron-up"></i>
     </button>
+    -->
   </div>
 
   <div id="searchFilterArea" class="mg-t-20">
@@ -191,28 +193,32 @@
               <td data-col="column_setting"></td>
               <td data-col="company_room"><?= esc($company['company_room']) ?></td>
               <td data-col="company_name"><a href="<?= site_url('company/detail/' . $company['company_id']) ?>"><?= esc($company['company_name']) ?></a></td>
-              <td data-col="contract_type">
+              <td data-col="company_status">
                 <?php
-                    $contractTypes = [
-                      1 => '신규',
-                      2 => '이전',
-                      3 => '연장',
-                      4 => '재계약'
-                    ];
-                    echo esc($contractTypes[$company['contract_type']] ?? '-');
-                  ?>
-                </td>
+                  $contractTypes = [
+                    1 => '신규',
+                    2 => '이전',
+                    3 => '연장',
+                    4 => '재계약',
+                    5 => '종료',
+                    6 => '미수',
+                  ];
+                  echo esc($contractTypes[$company['contract_type']] ?? '-');
+                ?>
+              </td>
               <td data-col="start_contract"><?= esc($company['start_contract']) ?></td>  
               <td data-col="end_contract"><?= esc($company['end_contract']) ?></td>
-              <td data-col="company_status"> 
+              <td data-col="contract_type"> 
                 <?php
-                    $companystauts = [
+                    $contracttypes = [
                       1 => '정상',
-                      2 => '종료',
-                      3 => '연장대상',
-                      4 => '미수업체'
+                      2 => '이전',
+                      3 => '연장',
+                      4 => '재계약',
+                      5 => '종료',
+                      6 => '미수'
                     ];
-                    echo esc($companystauts[$company['company_status']] ?? '-');
+                    echo esc($contracttypes[$company['contract_type']] ?? '-');
                   ?>
               </td>
               <td data-col="company_number"><?= esc($company['company_number']) ?></td>

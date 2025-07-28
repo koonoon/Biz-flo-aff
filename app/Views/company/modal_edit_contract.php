@@ -108,7 +108,7 @@
                     <?php
                       $documentFile = $company['document_file'] ?? '';
                       $hasDocument = !empty($documentFile);
-                      $documentUrl = $hasDocument ? rtrim(env('BASE_UPLOAD_URL'), '/') . '/' . esc($documentFile) : '';
+                      $documentUrl = $hasDocument ? rtrim(env('BASE_UPLOAD_URL') ?? '', '/') . '/' . esc($documentFile) : '';
                     ?>
                     <?php if ($hasDocument): ?>
                     <a href="<?= $documentUrl ?>" target="_blank" class="btn btn-outline-secondary btn-sm mt-2">

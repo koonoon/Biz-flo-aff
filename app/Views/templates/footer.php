@@ -126,80 +126,86 @@
         </div>
     </div>
 
-    <!-- 컬럼 설정 모달 -->
-    <div class="modal fade" id="columnSettingsModal" tabindex="-1" role="dialog">
-        <div class="modal-dialog modal-sm" role="document">
-            <div class="modal-content">
-            <div class="modal-header">
-                <h6 class="modal-title">컬럼 설정</h6>
-                <button type="button" class="close" data-dismiss="modal" aria-label="닫기">
-                <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <div class="row">
-                    <?php
-                            $columns = [
-                            //'column_setting' => '컬럼설정',
-                            'company_room' => '호수',
-                            'company_name' => '사업자명',
-                            'contract_type' => '계약 상태',
-                            'start_contract' => '계약 시작일',
-                            'end_contract' => '계약 만료일',
-                            'contract_month' => '계약 기간(월)',
-                            'memo' => '메모',
-                            'contract_money' => '결제금액',
-                            'payment_day' => '결제일',
-                            'payment_method' => '결제수단',
-                            'payment_receipt' => '계산서발행',
-                            'company_item' => '업종',
-                            'company_industry' => '업태',
-                            'company_businessnum' => '사업자등록번호',
-                            'ceo_name' => '대표자명',
-                            'ceo_number' => '대표자 연락처',
-                            'company_address' => '신규계약주소',
-                            'sales_type' => '매출구분',
-                            'intro_money' => '중개수수료',
-                            ];
+   <!-- 컬럼 설정 모달 -->
+<div class="modal fade" id="columnSettingsModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title">컬럼 설정</h6>
+        <button type="button" class="close" data-dismiss="modal" aria-label="닫기">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
 
-                            $defaultChecked = ['column_setting', 'company_room', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'company_status', 'memo'];
+      <div class="modal-body">
+        <div class="form-group">
+          <div class="row">
+            <?php
+              $columns = [
+                //'column_setting' => '컬럼설정',
+                'company_room'       => '호수',
+                'company_name'       => '사업자명',
+                'contract_type'      => '계약 상태',
+                'start_contract'     => '계약 시작일',
+                'end_contract'       => '계약 만료일',
+                'contract_month'     => '계약 기간(월)',
+                'memo'               => '메모',
+                'contract_money'     => '결제금액',
+                'payment_day'        => '결제일',
+                'payment_method'     => '결제수단',
+                'payment_receipt'    => '계산서발행',
+                'company_item'       => '업종',
+                'company_industry'   => '업태',
+                'company_businessnum'=> '사업자등록번호',
+                'ceo_name'           => '대표자명',
+                'ceo_number'         => '대표자 연락처',
+                'company_address'    => '신규계약주소',
+                'sales_type'         => '매출구분',
+                'intro_money'        => '중개수수료',
+              ];
 
-                            // 2열 분할
-                            $chunks = array_chunk($columns, ceil(count($columns) / 2), true);
-                            ?>
+              // 기본적으로 체크 + 수정 불가 항목
+              $defaultChecked = [
+                'column_setting', 'company_room', 'company_name',
+                'contract_type', 'start_contract', 'end_contract',
+                'contract_month', 'company_status', 'memo'
+              ];
 
+              // 2열로 분할
+              $chunks = array_chunk($columns, ceil(count($columns) / 2), true);
+            ?>
 
-                                <?php foreach ($chunks as $chunk): ?>
-                            <div class="col-md-6">
-                                <?php foreach ($chunk as $colKey => $label): ?>
-                                <div class="custom-control custom-checkbox columndiv">
-                                    <label class="custom-control-label ckbox" for="col_<?= $colKey ?>">
-                                    <input type="checkbox"
-                                    class="custom-control-input column-toggle"
-                                    id="col_<?= $colKey ?>"
-                                    data-column="<?= $colKey ?>"
-                                    <?= in_array($colKey, $defaultChecked) ? 'checked disabled' : '' ?>>
-                                        <span><?= $label ?></span>
-                                    </label>
-                                </div>
-                                <?php endforeach; ?>
-                            </div>
-                            <?php endforeach; ?>
-                                </div>
-                            </div>
-                        </div>
-
-            <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-secondary" id="resetColumns">기본값으로 재설정</button>
-                <div>
-                <button type="button" class="btn btn-danger" data-dismiss="modal">취소</button>
-                <button type="button" class="btn btn-primary" id="applyColumns">적용</button>
-                </div>
-            </div>
-            </div>
+            <?php foreach ($chunks as $chunk): ?>
+              <div class="col-md-6">
+                <?php foreach ($chunk as $colKey => $label): ?>
+                  <div class="custom-control custom-checkbox columndiv">
+                    <label class="custom-control-label ckbox" for="col_<?= $colKey ?>">
+                      <input type="checkbox"
+                             class="custom-control-input column-toggle"
+                             id="col_<?= $colKey ?>"
+                             data-column="<?= $colKey ?>"
+                             <?= in_array($colKey, $defaultChecked) ? 'checked disabled' : '' ?>>
+                      <span><?= $label ?></span>
+                    </label>
+                  </div>
+                <?php endforeach; ?>
+              </div>
+            <?php endforeach; ?>
+          </div>
         </div>
+      </div>
+
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-secondary" id="resetColumns">기본값으로 재설정</button>
+        <div>
+          <button type="button" class="btn btn-danger" data-dismiss="modal">취소</button>
+          <button type="button" class="btn btn-primary" id="applyColumns">적용</button>
+        </div>
+      </div>
     </div>
+  </div>
+</div>
+
 
     <!-- 상태 변경 확인 모달 -->
     <div id="statusChangeModal" class="modal fade" tabindex="-1" role="dialog">
@@ -232,7 +238,7 @@
                 <p id="statusAlertMessage" class="mg-b-0"></p>
             </div>
             <div class="modal-footer justify-content-center">
-                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">확인</button>
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">확11인</button>
             </div>
             </div>
         </div>
@@ -422,6 +428,9 @@
             </div>
         </div>
     </div>
+
+   
+
 
     
     <script src="<?= base_url('assets/lib/jquery/jquery.js'); ?>"></script>

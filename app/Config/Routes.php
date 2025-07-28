@@ -63,6 +63,9 @@ $routes->get('contract/get/(:segment)', 'Contract\ContractController::get/$1');
 
 //업체상세 계약부분 필터
 $routes->get('company/getFilteredContracts/(:num)', 'Company\CompanyController::getFilteredContracts/$1');
+
+//계약 종료
+$routes->post('contract/end', 'Contract\ContractController::end');
 // ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------
