@@ -37,7 +37,11 @@
 		<?= $this->renderSection('style_add'); ?>
 	</head>
 
-	<body <?php if(!auth()->loggedIn()) : ?>class="bg-br-primary"<?php endif; ?>>
+	<?php
+  $bodyClass = auth()->loggedIn() ? 'bg-br-primary' : '';
+  $registerSuccess = session()->getFlashdata('success') ? 'data-register-success="1"' : '';
+?>
+<body class="<?= $bodyClass ?>" <?= $registerSuccess ?>>
 		<div class="loading" id="loading">	
 			<div class="d-flex">
 				<div class="sk-circle">

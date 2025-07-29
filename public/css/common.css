@@ -28,3 +28,233 @@ input::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
+
+.searchbtn {
+  float: right;
+}
+
+.searchtype {
+  max-width: 24%;
+}
+
+.searchstatus {
+  max-width: 23.6%;
+}
+
+.searchwave {
+  max-width: 2.333333%;
+}
+
+.searchtop {
+  border-radius: 10px;
+}
+
+.input_company {
+  margin-bottom: 20px;
+}
+
+.modalline {
+    border-top: 1px solid #000;
+}
+
+.section-content {
+  transition: all 0.2s ease-in-out;
+}
+
+.section-content.collapsed {
+  display: none;
+}
+
+.collapsed {
+  display: none !important;
+}
+
+.ckbox span {
+  margin-left: 15px;
+}
+
+.columndiv {
+  padding-left: 0;
+  width: 100%;
+}
+
+.companytop {
+  display: flex;  
+}
+
+.statuslabel {
+  padding: 0;
+  line-height: 1.55;
+  width: 25%;
+}
+
+.vir_keyword {
+  width: 15%;
+  display: block;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  color: #495057;
+  background-color: #fff;
+  background-image: none;
+  background-clip: padding-box;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 3px;
+  transition: border-color ease-in-out 0.15s, box-shadow ease-in-out 0.15;
+  margin-left: 10px;
+}
+
+.vir_search {
+  margin-right: 5px;
+}
+
+.vir_excel {
+  margin-right: 10px;
+}
+
+.vir-table th {
+  text-align: center;
+  border: none;
+  font-size: 14px !important;
+}
+
+.vir-table td {
+  border: none;
+}
+
+th.sortable a {
+  color: inherit;
+  text-decoration: none;
+}
+
+th.sorted-asc::after {
+  content: ' ▲';
+  font-size: 12px;
+}
+
+th.sorted-desc::after {
+  content: ' ▼';
+  font-size: 12px;
+}
+
+.active .page-link  {
+  background-color: #0866c6 !important;
+}
+
+.verstatus {
+  margin-left: 10px;
+  line-height: 0;
+  width: 20%;
+}
+
+.contable th {
+  color:#000 !important;
+  text-align: center;
+}
+
+.contable td {
+  border: none;
+  text-align: center;
+}
+
+.contract-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.contract-new {
+  color: #005eff;
+  border: 1px solid #005eff;
+  background-color: #eef4ff;
+}
+
+.contract-extend {
+  color: #ff6c18;
+  border: 1px solid #ffcc91;
+  background-color: #fff3c2;
+}
+
+.contract-prev {
+  color: #0d9120;
+  border: 1px solid #a4e8a9;
+  background-color: #c9f3c4;
+}
+
+.contract-renew {
+  color: #800080;
+  border: 1px solid #bc89cf;
+  background-color: #e0dbff;
+}
+
+.contract-end {
+  color: #ff0000;
+  border: 1px solid #fa7a7a;
+  background-color: #ffdbdb;
+}
+
+.contract-nome{
+  color: #000000;
+  border: 1px solid #5b5b5b;
+  background-color: #d0d0d0;
+}
+
+.contract-newtop {
+  color: #005eff;
+  border: 1px solid #005eff;
+  background-color: #eef4ff;
+}
+
+.contract-extendtop {
+  color: #ff6c18;
+  border: 1px solid #ffcc91;
+  background-color: #fff3c2;
+}
+
+.contract-prevtop {
+  color: #0d9120;
+  border: 1px solid #a4e8a9;
+  background-color: #c9f3c4;
+}
+
+.contract-renewtop {
+  color: #800080;
+  border: 1px solid #bc89cf;
+  background-color: #e0dbff;
+}
+
+.contract-endtop {
+  color: #ff0000;
+  border: 1px solid #fa7a7a;
+  background-color: #ffdbdb;
+}
+
+.contract-nometop {
+  color: #000000;
+  border: 1px solid #5b5b5b;
+  background-color: #d0d0d0;
+}
+
+.constatus {
+  width: 10%;  
+}
+
+.br-section-wrapper {
+  padding: 30px 20px;
+}
+
+.columnth {
+  width: 4%;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 10px;
+  height: 100%;
+}
