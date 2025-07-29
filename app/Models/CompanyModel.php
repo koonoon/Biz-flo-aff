@@ -82,7 +82,7 @@ class CompanyModel extends Model
             ')
             ->join("({$contractSub->getCompiledSelect()}) contract", 'contract.company_id = company_info.id', 'left')
             ->join("({$staffSub->getCompiledSelect()}) staff", 'staff.company_id = company_info.id', 'left')
-            ->where('company_info.company_occupancy', 'N')
+            //->where('company_info.company_occupancy', 'N')
             ->orderBy($sortField, $order);
 
         // 5. 검색/필터 조건
@@ -91,6 +91,10 @@ class CompanyModel extends Model
                 ->like('company_info.ceo_name', $filters['keyword'])
                 ->orLike('staff.costaff_names', $filters['keyword'])
                 ->groupEnd();
+        }
+
+        if (!empty($filters['company_occupancy'])) {
+            $builder->where('company_info.company_occupancy', $filters['company_occupancy']);
         }
 
         if (!empty($filters['search_type']) && $filters['search_type'] !== 'name_all' && !empty($filters['keyword'])) {
@@ -159,5 +163,9 @@ class CompanyModel extends Model
             ->groupBy('company_info.id')
             ->first();
     }
+
+    
+
+
     
 }
