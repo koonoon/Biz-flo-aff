@@ -1,22 +1,26 @@
 .loading {
-    display: none;
-    position: absolute;
-    top: 35%;
-    left: 50%;
-    z-index: 9999;
+  display: none;
+  position: absolute;
+  top: 35%;
+  left: 50%;
+  z-index: 9999;
 }
+
 .br-menu-sub2 {
-    padding-top: 5px;
-    padding-bottom: 5px;
-    padding-left: 27px;
-    background-color: #1a2432;
-    /* display: none; */
-    border-bottom-right-radius: 3px;
-    border-bottom-left-radius: 3px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  padding-left: 27px;
+  background-color: #1a2432;
+  /* display: none; */
+  border-bottom-right-radius: 3px;
+  border-bottom-left-radius: 3px;
 }
+
 td {
-    vertical-align: middle !important; /* 텍스트 수직 가운데 정렬 */
+  vertical-align: middle !important;
+  /* 텍스트 수직 가운데 정렬 */
 }
+
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
@@ -54,7 +58,7 @@ input[type="number"] {
 }
 
 .modalline {
-    border-top: 1px solid #000;
+  border-top: 1px solid #000;
 }
 
 .section-content {
@@ -79,7 +83,7 @@ input[type="number"] {
 }
 
 .companytop {
-  display: flex;  
+  display: flex;
 }
 
 .statuslabel {
@@ -137,7 +141,7 @@ th.sorted-desc::after {
   font-size: 12px;
 }
 
-.active .page-link  {
+.active .page-link {
   background-color: #0866c6 !important;
 }
 
@@ -148,7 +152,7 @@ th.sorted-desc::after {
 }
 
 .contable th {
-  color:#000 !important;
+  color: #000 !important;
   text-align: center;
 }
 
@@ -195,7 +199,7 @@ th.sorted-desc::after {
   background-color: #ffdbdb;
 }
 
-.contract-nome{
+.contract-nome {
   color: #000000;
   border: 1px solid #5b5b5b;
   background-color: #d0d0d0;
@@ -238,7 +242,7 @@ th.sorted-desc::after {
 }
 
 .constatus {
-  width: 10%;  
+  width: 10%;
 }
 
 .br-section-wrapper {
@@ -257,4 +261,92 @@ th.sorted-desc::after {
   font-weight: 500;
   margin-left: 10px;
   height: 100%;
+}
+
+/* 모달 배경 */
+.custom-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: none;
+  /* 숨김 상태 */
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* 모달 보이기 */
+.custom-modal.show {
+  display: flex;
+}
+
+/* 모달 박스 */
+.custom-modal-dialog {
+  background: white;
+  border-radius: 6px;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* 모달 헤더 */
+.custom-modal-header {
+  padding: 1rem;
+  border-bottom: 1px solid #ddd;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 닫기 버튼 */
+.custom-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+/* 모달 바디 */
+.custom-modal-body {
+  padding: 1rem;
+}
+
+/* 모달 푸터 */
+.custom-modal-footer {
+  padding: 1rem;
+  border-top: 1px solid #ddd;
+  text-align: right;
+}
+
+.custom-modal-footer button {
+  margin-left: 0.5rem;
+}
+
+.open-memo-cell {
+  color: #007bff;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.company_name {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.clearBtn {
+  width: 12px;
+  height: 12px;
+  position: relative;
+  right: 25px;
+  cursor: pointer;
+}
+
+td.open-memo-cell {
+  font-family: 'Arial', sans-serif;
+  font-weight: normal;
+  letter-spacing: 0;
 }

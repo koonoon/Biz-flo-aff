@@ -9,6 +9,8 @@ use CodeIgniter\Database\Exceptions\DatabaseException;
 
 class CompanyService
 {
+    protected $companyModel;
+
     public function generateNextCompanyNumber(): string
     {
         $model = new \App\Models\CompanyModel();
@@ -83,53 +85,100 @@ class CompanyService
     }
 
     //비상주 업체 정보 수정
-   public function update(int $companyId, array $data): bool
-{
-    $db = \Config\Database::connect();
-    $db->transStart();
+    public function update(int $companyId, array $data): bool
+    {
+        $db = \Config\Database::connect();
+        $db->transStart();
 
-    try {
-        // 회사 정보 업데이트
-        $companyModel = new CompanyModel();
-        $companyModel->update($companyId, $data['company']);
+        try {
+            // 회사 정보 업데이트
+            $companyModel = new CompanyModel();
+            $companyModel->update($companyId, $data['company']);
 
-        // 기존 담당자 삭제 후 재삽입
-        $staffModel = new CompanyStaffModel();
-        $staffModel->where('company_id', $companyId)->delete();
+            // 기존 담당자 삭제 후 재삽입
+            $staffModel = new CompanyStaffModel();
+            $staffModel->where('company_id', $companyId)->delete();
 
-        if (!empty($data['staffs'])) {
-            foreach ($data['staffs'] as $staff) {
-                if (!empty($staff['costaff_name'])) {
-                    $staff['company_id'] = $companyId;
-                    $staffModel->insert($staff);
+            if (!empty($data['staffs'])) {
+                foreach ($data['staffs'] as $staff) {
+                    if (!empty($staff['costaff_name'])) {
+                        $staff['company_id'] = $companyId;
+                        $staffModel->insert($staff);
+                    }
                 }
             }
-        }
 
-        // ✅ contract_type 변경 (가장 최신 계약 1건)
-        if (!empty($data['contract']['contract_type'])) {
-            $contractModel = new \App\Models\ContractModel();
-            $latestContract = $contractModel
-                ->where('company_id', $companyId)
-                ->orderBy('id', 'desc')
-                ->first();
+            // ✅ contract_type 변경 (가장 최신 계약 1건)
+            if (!empty($data['contract']['contract_type'])) {
+                $contractModel = new \App\Models\ContractModel();
+                $latestContract = $contractModel
+                    ->where('company_id', $companyId)
+                    ->orderBy('id', 'desc')
+                    ->first();
 
-            if ($latestContract) {
-                $contractModel->update($latestContract['id'], [
-                    'contract_type' => $data['contract']['contract_type'],
-                    'updated_at'    => date('Y-m-d H:i:s'),
-                ]);
+                if ($latestContract) {
+                    $contractModel->update($latestContract['id'], [
+                        'contract_type' => $data['contract']['contract_type'],
+                        'updated_at'    => date('Y-m-d H:i:s'),
+                    ]);
+                }
             }
+
+            $db->transComplete();
+            return $db->transStatus();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', '업체 수정 실패: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // 종료 업체 관리 - 생성자 서비스 인스턴스 생성
+    public function __construct()
+    {
+        $this->companyModel = new CompanyModel();
+    }
+
+    // 종료 업체 관리
+    public function getTerminatedCompanies(?string $searchType = null, ?string $keyword = null)
+    {
+        $model = $this->companyModel;
+        $companies = $model->getTerminatedList(10, $searchType, $keyword);
+
+        return [
+            'companies' => $companies,
+            'pager' => $model->pager // ✅ 같이 리턴
+        ];
+    }
+
+    // 종료 업체 관리 - 메모
+    public function getCompanyById($id)
+    {
+        return $this->companyModel
+            ->select('id, memo')
+            ->where('id', $id)
+            ->first();
+    }
+
+    // 종료 업체 관리 - 메모 수정
+    public function updateMemo($companyId, $memo)
+    {
+        if (empty($companyId)) {
+            log_message('error', 'updateMemo: companyId is empty');
+            return false;
         }
 
-        $db->transComplete();
-        return $db->transStatus();
-    } catch (\Throwable $e) {
-        $db->transRollback();
-        log_message('error', '업체 수정 실패: ' . $e->getMessage());
-        return false;
+        $updateData = ['memo' => $memo];
+        $result = $this->companyModel->update($companyId, $updateData);
+
+        if ($result === false) {
+            $db = \Config\Database::connect();
+            $error = $db->error();
+            log_message('error', 'updateMemo DB error: ' . print_r($error, true));
+        } else {
+            log_message('debug', "updateMemo success: companyId={$companyId}");
+        }
+
+        return $result;
     }
-}
-
-
 }
