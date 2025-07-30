@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use CodeIgniter\Model;
+
+class RoomModel extends Model
+{
+    protected $table = 'room_info';
+    protected $primaryKey = 'id';
+    protected $allowedFields = [
+        'room_number', 'room_type', 'room_capacity', 'room_status',
+        'created_at', 'updated_at', 'deleted_at'
+    ];
+    protected $useTimestamps = false; 
+
+    public function getResideCompanyList(string $sort = 'room_info.id', string $order = 'desc', int $perPage = 10, array $filters = [])
+{
+    $builder = $this->select([
+            'room_info.*',
+            'ci.id AS company_id',
+            'ci.company_name', 'ci.company_status', 'ci.company_occupancy', 'ci.company_number', 'ci.company_type',
+            'ci.company_item', 'ci.company_industry', 'ci.company_businessnum', 'ci.corporation_number',
+            'ci.ceo_name', 'ci.ceo_number', 'ci.company_address', 'ci.memo',
+            'ct.contract_type', 'ct.start_contract', 'ct.end_contract',
+            'ct.contract_money', 'ct.contract_month', 'ct.payment_method',
+            'ct.payment_receipt', 'ct.payment_day', 'ct.sales_type', 'ct.intro_money'
+        ])
+        ->join('company_info ci', 'ci.room_id = room_info.id AND ci.company_occupancy = "Y"', 'left')
+        ->join('contract_info ct', 'ct.company_id = ci.id', 'left');
+
+    // 🔍 검색 조건 처리
+    if (!empty($filters['search_type']) && !empty($filters['keyword'])) {
+        $type = $filters['search_type'];
+        $keyword = $filters['keyword'];
+
+        if ($type === 'name_all') {
+            $builder->groupStart()
+                ->like('ci.company_name', $keyword)
+                ->orLike('ci.ceo_name', $keyword)
+                ->groupEnd();
+        } elseif ($type === 'company_name') {
+            $builder->like('ci.company_name', $keyword);
+        } elseif ($type === 'company_room') {
+            $builder->like('room_info.room_number', $keyword);
+        }
+    }
+
+    $builder->orderBy($sort, $order);
+    return $builder->paginate($perPage);
+}
+
+}
