@@ -54,14 +54,14 @@ class ContentSecurityPolicy extends BaseConfig
      *
      * @var list<string>|string
      */
-    public $scriptSrc = ['self', 'https://static.cloudflareinsights.com'];
+    public $scriptSrc = ['self', 'http://static.cloudflareinsights.com'];
 
     /**
      * Lists allowed stylesheets' URLs.
      *
      * @var list<string>|string
      */
-    public $styleSrc = ['self', 'https://cdn.jsdelivr.net/', 'https://fonts.googleapis.com/'];
+    public $styleSrc = ['self', 'http://cdn.jsdelivr.net/', 'http://fonts.googleapis.com/'];
 
     /**
      * Defines the origins from which images can be loaded.

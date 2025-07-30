@@ -55,3 +55,75 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.open-memo-cell').forEach(cell => {
+    cell.addEventListener('click', function () {
+      const id = this.dataset.id;
+
+      fetch(`/company/getMemoModal?id=${encodeURIComponent(id)}`)
+        .then(res => res.text())
+        .then(html => {
+          const container = document.getElementById('modalContainer');
+          container.innerHTML = html;
+
+          const memoModal = document.getElementById('memoModal');
+          if (!memoModal) return;
+
+          memoModal.classList.add('show');
+
+          // 🔸 모달 닫기 함수 정의
+          function closeModal() {
+            memoModal.classList.remove('show');
+            container.innerHTML = '';
+          }
+
+          // 🔹 취소 버튼 바인딩
+          const CancelBtn = memoModal.querySelector('#cancelMemoBtn');
+          if (CancelBtn) {
+              CancelBtn.addEventListener('click', closeModal);
+          }
+
+          // 🔹 메모 폼 바인딩
+          const MemoForm = memoModal.querySelector('#memoForm');
+          if (MemoForm) {
+            MemoForm.addEventListener('submit', function (e) {
+              e.preventDefault();
+
+              const memo = MemoForm.querySelector('#memoText')?.value;
+              const companyId = MemoForm.querySelector('#memoCompanyId')?.value;
+              const csrfInput = document.querySelector('input[name^="csrf_"]');
+
+              fetch('/company/updateMemo', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/x-www-form-urlencoded',
+                  'X-CSRF-TOKEN': csrfInput.value,
+                },
+                body: `id=${encodeURIComponent(companyId)}&memo=${encodeURIComponent(memo)}`
+              })
+                .then(res => res.json())
+                .then(data => {
+                  if (data.success) {
+                    alert('메모가 저장되었습니다.');
+
+                    const targetCell = document.querySelector(`.open-memo-cell[data-id="${companyId}"]`);
+                    if (targetCell) {
+                      let displayText = memo.length > 20 ? memo.substring(0, 20) + '...' : memo;
+                      targetCell.textContent = displayText;
+                    }
+
+                    closeModal();
+                  } else {
+                    alert('저장 실패');
+                  }
+                })
+                .catch(() => alert('서버 오류가 발생했습니다.'));
+            });
+          } else {
+            console.warn('memoForm 요소를 찾을 수 없습니다.');
+          }
+        });
+    });
+  });
+});

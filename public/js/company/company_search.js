@@ -38,6 +38,11 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   }
+  
+  // ✅ AJAX 검색 기능 추가
+  const form = document.getElementById('virtualSearchForm');
+  const searchBtn = document.getElementById('btnSearchCompany');
+  const tableWrapper = document.getElementById('companyTableWrapper');
 
   // 🔍 검색 버튼 클릭 이벤트
   if (form && searchBtn && tableWrapper) {
@@ -76,4 +81,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 🔁 페이지 로드시 컬럼 설정 초기 적용
   applyColumnSettings();
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  const input = document.getElementById('keywordInput');
+  const clearBtn = document.getElementById('clearBtn');
+  const select = document.getElementById('searchTypeSelect');
+
+  const placeholders = {
+    'name_all': '이름을 입력해주세요.',
+    'company_name': '사업자명을 입력해주세요.',
+    'company_room': '룸호수를 입력해주세요.'
+  };
+
+  // ✅ 선택된 셀렉트 값에 따라 placeholder 변경
+  function updatePlaceholder() {
+    const selected = select?.value;
+    if (input && selected) {
+      input.placeholder = placeholders[selected] || '';
+    }
+  }
+
+  // ✅ X 버튼 클릭 시 input 비우고 placeholder 재설정
+  clearBtn.addEventListener('click', function () {
+    input.value = '';
+    updatePlaceholder();
+    input.focus(); // UX: 커서 다시 인풋에 넣어줌
+  });
+
+  // ✅ 셀렉트가 변경되면 placeholder도 바로 반영
+  select?.addEventListener('change', updatePlaceholder);
+
+  // ✅ 페이지 처음 로드 시에도 placeholder 반영
+  updatePlaceholder();
 });
