@@ -6,6 +6,7 @@
   </div><!-- br-header-left -->
   <div class="br-header-right">
     <nav class="nav">
+      <span id="currentTime" class="mg-l-10 tx-gray-600 currentTime"></span>
       <div class="dropdown">
         <a href="" class="nav-link nav-link-profile" data-toggle="dropdown">
           <span class="logged-name hidden-md-down"><?= auth()->user()->username ?></span>

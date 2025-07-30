@@ -124,6 +124,7 @@ input[type="number"] {
 
 .vir-table td {
   border: none;
+  text-align: center;
 }
 
 th.sortable a {
@@ -375,4 +376,56 @@ td.open-memo-cell {
   color: #000000;
   border: 1px solid #5b5b5b;
   background-color: #d0d0d0;
+}
+
+.statusbadge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.inr {
+  color: #0f30df;
+  border: 1px solid #d4daf9;
+  background-color: #ebeeff;
+}
+
+.outr {
+  color: #0d9120;
+  border: 1px solid #a4e8a9;
+  background-color: #c9f3c4;
+}
+
+.nav-link.active {
+  background-color: #f1f1f1;
+  color: #1a1a1a;
+  border-bottom: 2px solid #007bff;
+  font-weight: bold;
+}
+
+.currentTime {
+  font-size: 15px;
+  margin-right: 100px;
+  margin-top: 9px;  
+}
+
+.clickable {
+  max-width: 150px;
+  cursor: pointer;
+}
+
+.columnicon {
+  background-color: #e9ecef;
+  border-color: #e9ecef;
+}
+
+.search-filter-area {
+  gap: 8px;
+}
+
+/*추후 삭제*/
+.leftmen {
+  display: block;
 }

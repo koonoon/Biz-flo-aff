@@ -9,12 +9,13 @@ use App\Models\ContractModel;
 use App\Models\RoomModel;
 use App\Models\CompanyStaffModel;
 use App\Libraries\FileHandler;
+use CodeIgniter\Shield\Models\UserModel;
+use function auth;
 
 class CompanyController extends BaseController
 {
     protected $companyService;
     protected $companyModel;
-
     public function virtual()
     {
         $search = [
@@ -36,7 +37,9 @@ class CompanyController extends BaseController
         $order = $this->request->getGet('order') === 'desc' ? 'desc' : 'asc';
 
         $model = new CompanyModel();
-        $data['companies'] = $model->getVirtualCompanyList($search, $sort, $order);
+
+        $userId = auth()->user()->id ?? null;
+        $data['companies'] = $model->getVirtualCompanyList($search, $sort, $order, 10, $userId);
         $data['pager']     = $model->pager;
 
         foreach ($search as $key => $value) {
@@ -111,6 +114,7 @@ class CompanyController extends BaseController
 
         $data = [
             'company' => [
+                'user_id' => auth()->user()->id,
                 'company_name'        => $post['company_name'],
                 'company_type'        => $post['company_type'],
                 'company_occupancy'   => $post['company_occupancy'],
@@ -158,7 +162,7 @@ class CompanyController extends BaseController
     {
         $companyModel  = new CompanyModel();
         $contractModel = new ContractModel();
-        $staffModel    = new CompanyStaffModel(); // ✅ 추가
+        $staffModel    = new CompanyStaffModel(); // 추가
 
         // 회사 정보
         $company = $companyModel->getDetailById($id);
@@ -166,16 +170,16 @@ class CompanyController extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("해당 업체를 찾을 수 없습니다.");
         }
 
-        // ✅ 담당자 정보 가져오기
+        // 담당자 정보 가져오기
         $staffs = $staffModel
             ->where('company_id', $id)
             ->orderBy('id', 'asc')
             ->findAll();
 
-        // ✅ GET으로 받은 계약 상태 필터 값
+        // GET으로 받은 계약 상태 필터 값
         $filterStatus = $this->request->getGet('contract_status');
 
-        // ✅ 해당 회사의 계약 리스트 조건에 따라 조회
+        // 해당 회사의 계약 리스트 조건에 따라 조회
         $contractQuery = $contractModel
             ->where('company_id', $id)
             ->orderBy('contract_id', 'ASC');
@@ -197,7 +201,7 @@ class CompanyController extends BaseController
             'filterStatus'        => $filterStatus,
             'latestContractType'  => $latestContract['contract_type'] ?? null,
             'latestContract'      => $latestContract,
-            'staffs'              => $staffs, // ✅ 뷰로 전달
+            'staffs'              => $staffs, 
         ]);
     }
 
@@ -368,8 +372,8 @@ class CompanyController extends BaseController
             $filters['keyword']     = $keyword;
         }
 
-        $roomModel = new \App\Models\RoomModel();
-        $resideCompanies = $roomModel->getResideCompanyList($sort, $order, 10, $filters); // ✅ filters 전달해야 함
+    $roomModel = new \App\Models\RoomModel();
+    $resideCompanies = $roomModel->getResideCompanyList($sort, $order, 10, $filters); // ✅ filters 전달해야 함
 
         $data = [
             'resideCompanies' => $resideCompanies,
@@ -380,10 +384,10 @@ class CompanyController extends BaseController
             'keyword'         => $keyword,
         ];
 
-        // ✅ AJAX 요청이면 partial 뷰만 반환
-        if ($this->request->isAJAX()) {
-            return view('company/reside_partial', $data);
-        }
+    // ✅ AJAX 요청이면 partial 뷰만 반환
+    if ($this->request->isAJAX()) {
+        return view('company/reside_partial', $data);
+    }
 
         return view('company/reside_company', $data);
     }
@@ -392,8 +396,10 @@ class CompanyController extends BaseController
     public function resideModal()
     {
         $db = \Config\Database::connect();
+        $userId = auth()->user()->id ?? null;
         $rooms = $db->table('room_info')
                     ->where('room_status', 'E') // 사용 가능한 룸만
+                    ->where('user_id', $userId)
                     ->get()
                     ->getResultArray();
 
@@ -427,6 +433,7 @@ class CompanyController extends BaseController
 
         $data = [
             'company' => [
+                'user_id' => auth()->user()->id,
                 'company_name'      => $post['company_name'],
                 'company_type'      => $post['company_type'],
                 'company_occupancy' => 'Y',
@@ -484,7 +491,7 @@ class CompanyController extends BaseController
         }
 
         if ($service->registerResideCompany($data)) {
-            // ✅ 입주한 방 상태를 'F'(사용중)으로 업데이트
+            // 입주한 방 상태를 'F'(사용중)으로 업데이트
             $roomModel = new \App\Models\RoomModel();
             $roomModel->update($roomId, ['room_status' => 'F']);
 
@@ -594,10 +601,10 @@ class CompanyController extends BaseController
             'memo'               => $request->getPost('memo'),
         ];
 
-        // ✅ 업체 정보 업데이트
+        // 업체 정보 업데이트
         $companyModel->update($id, $companyData);
 
-        // ✅ 기존 담당자 삭제 후 다시 삽입
+        // 기존 담당자 삭제 후 다시 삽입
         $staffModel->where('company_id', $id)->delete();
 
         $staffs = [];
@@ -623,8 +630,8 @@ class CompanyController extends BaseController
                             ->with('open_extend_modal', true);
         }
 
-        // ✅ 완료 후 리다이렉트
         return redirect()->to(site_url('company/reside-detail/' . $id))
                         ->with('save_result', 'success');
     }
+
 }

@@ -17,10 +17,11 @@
                 <i class="menu-item-arrow fa fa-angle-down"></i>
             </div><!-- menu-item -->
         </a><!-- br-menu-link -->
-        <ul class="br-menu-sub nav flex-column">
+        <ul class="br-menu-sub nav flex-column leftmen">
             <li class="nav-item">
                 <a href="<?= site_url('company/reside'); ?>" class="nav-link">상주 업체 관리</a>
                 <a href="<?= site_url('company/virtual'); ?>" class="nav-link">비상주 업체 관리</a>
+                <a href="<?= site_url('company/extension'); ?>" class="nav-link">연장 업체 관리</a>
                 <a href="<?= site_url('company/terminated'); ?>" class="nav-link">종료 업체 관리</a>
             </li>
         </ul>

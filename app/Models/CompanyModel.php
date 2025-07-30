@@ -9,29 +9,14 @@ class CompanyModel extends Model
     protected $table = 'company_info';
     protected $primaryKey = 'id';
     protected $allowedFields = [
-        'room_id',
-        'company_name',
-        'company_type',
-        'company_occupancy',
-        'company_room',
-        'company_status',
-        'company_businessnum',
-        'corporation_number',
-        'ceo_name',
-        'company_number',
-        'ceo_number',
-        'company_item',
-        'company_industry',
-        'company_address',
-        'room_number',
-        'resident_back',
-        'memo',
-        'created_at',
-        'updated_at'
+        'room_id', 'user_id', 'company_name', 'company_type', 'company_occupancy', 'company_room',
+        'company_status', 'company_businessnum', 'corporation_number', 'ceo_name', 'company_number',
+        'ceo_number', 'company_item', 'company_industry', 'company_address',
+        'room_number', 'resident_back', 'memo', 'created_at', 'updated_at'
     ];
     public $timestamps = false;
 
-    public function getVirtualCompanyList(array $filters = [], string $sort = 'company_info.id', string $order = 'DESC', int $perPage = 10)
+    public function getVirtualCompanyList(array $filters = [], string $sort = 'company_info.id', string $order = 'DESC', int $perPage = 10, ?int $userId = null)
     {
         // 1. 정렬 허용 필드 정의
         $allowedSortFields = [
@@ -99,6 +84,14 @@ class CompanyModel extends Model
             ->join("({$staffSub->getCompiledSelect()}) staff", 'staff.company_id = company_info.id', 'left')
             //->where('company_info.company_occupancy', 'N')
             ->orderBy($sortField, $order);
+            if ($userId) {
+                $builder->where('company_info.user_id', $userId);
+            }
+
+            $builder->groupStart()
+            ->where('contract.contract_type IS NULL')
+            ->orWhereNotIn('contract.contract_type', ['5', '6'])
+            ->groupEnd();
 
         // 5. 검색/필터 조건
         if (!empty($filters['search_type']) && $filters['search_type'] === 'name_all' && !empty($filters['keyword'])) {
@@ -179,6 +172,90 @@ class CompanyModel extends Model
             ->first();
     }
 
+    
+    //연장 업체 관리 목록
+    public function getExtensionCompanyList(array $filters, int $perPage = 10, ?int $userId = null)
+    {
+        // 최신 계약 서브쿼리 
+        $subQuery = $this->db->table('contract_info ci1')
+            ->select('ci1.*')
+            ->join(
+                '(SELECT company_id, MAX(id) AS latest_id FROM contract_info WHERE end_contract IS NOT NULL GROUP BY company_id) ci2',
+                'ci1.company_id = ci2.company_id AND ci1.id = ci2.latest_id'
+            );
+
+        $builder = $this->select([
+                'company_info.*',
+                'contract_info.contract_type',
+                'contract_info.end_contract',
+                'contract_info.contract_month',
+                'contract_info.contract_money',
+                'contract_info.payment_method',
+                'contract_info.payment_receipt',
+                'contract_info.sales_type',
+                'room_info.room_number',   
+                'room_info.room_type',
+                'room_info.room_status',
+            ])
+            ->join('(' . $subQuery->getCompiledSelect() . ') AS contract_info', 'contract_info.company_id = company_info.id', 'left')
+            ->join('company_staff', 'company_staff.company_id = company_info.id', 'left') 
+            ->join('room_info', 'room_info.id = company_info.room_id', 'left')
+            ->where('company_info.company_occupancy IS NOT NULL')
+            ->whereNotIn('contract_info.contract_type', ['5', '6']);
+
+            if ($userId) {
+                $builder->where('company_info.user_id', $userId);
+            }
+
+        // 전체 만료 기간 (extend_months 기준)
+        $extendMonths = (int) ($filters['extend_months'] ?? 1);
+        $today = date('Y-m-d');
+        $endDate = date('Y-m-d', strtotime("+{$extendMonths} months"));
+
+        $builder->where("contract_info.end_contract >=", $today)
+                ->where("contract_info.end_contract <=", $endDate);
+
+        // n주차 필터
+        if (!empty($filters['start_range']) && !empty($filters['end_range'])) {
+            $builder->where("contract_info.end_contract >=", $filters['start_range'])
+                    ->where("contract_info.end_contract <", $filters['end_range']);
+        }
+        
+
+        // 검색 필터
+        if (!empty($filters['company_occupancy'])) {
+            $builder->where('company_info.company_occupancy', $filters['company_occupancy']);
+        }
+
+        if (!empty($filters['search_type']) && !empty($filters['keyword'])) {
+            $keyword = $filters['keyword'];
+            $searchType = $filters['search_type'];
+
+            if ($searchType === 'name_all') {
+                $builder->groupStart()
+                    ->like('company_info.ceo_name', $keyword)
+                    ->orLike('company_staff.costaff_name', $keyword)
+                ->groupEnd();
+            } else {
+                $field = match($searchType) {
+                    'company_name'  => 'company_info.company_name',
+                    'ceo_name'      => 'company_info.ceo_name',
+                    'company_room'  => 'company_info.company_room',
+                    default         => null,
+                };
+
+                if ($field) {
+                    $builder->like($field, $keyword);
+                }
+            }
+        }
+
+        $builder->groupBy('company_info.id');
+        $builder->orderBy('contract_info.end_contract', 'ASC');
+
+        return $builder->paginate($perPage);
+    }
+
     // 종료 업체 관리    
     public function getTerminatedList($perPage = 10, ?string $searchType = null, ?string $keyword = null)
     {
@@ -235,6 +312,6 @@ class CompanyModel extends Model
 
         return $builder->orderBy('company_info.id', 'desc')->paginate($perPage);
     }
-} 
 
-
+    
+}
