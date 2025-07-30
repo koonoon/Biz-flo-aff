@@ -170,3 +170,10 @@ function validateEmail(email) {
     const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     return regex.test(email);
 }
+
+function formatPhone($phone) {
+    $phone = preg_replace('/\D/', '', $phone); // 숫자만 남기기
+    return preg_match('/^01[016789][0-9]{3,4}[0-9]{4}$/', $phone)
+        ? preg_replace('/^(\d{3})(\d{3,4})(\d{4})$/', '$1-$2-$3', $phone)
+        : '-';
+}

@@ -67,6 +67,12 @@ $routes->get('company/getFilteredContracts/(:num)', 'Company\CompanyController::
 //계약 종료
 $routes->post('contract/end', 'Contract\ContractController::end');
 
+// 종료 업체 관리
+$routes->get('company/terminated', 'company\CompanyController::terminatedList');
+
+// 종료 업체 관리 - 메모 수정
+$routes->get('company/getMemoModal', 'Company\CompanyController::getMemoModal');
+$routes->post('company/updateMemo', 'Company\CompanyController::updateMemo');
 
 //상주 업체 목록
 $routes->get('company/reside', 'Company\CompanyController::reside');
@@ -95,7 +101,7 @@ $routes->get('company/reside', 'Company\CompanyController::reside');
 // ----------------------------------------------------------------------------
 // 404 페이지 설정
 // ----------------------------------------------------------------------------
-$routes->set404Override(function() {
+$routes->set404Override(function () {
     return view('errors/error_404');  // 404 페이지가 필요할 때 이 뷰를 사용
 });
 // ----------------------------------------------------------------------------
