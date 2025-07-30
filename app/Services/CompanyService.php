@@ -131,5 +131,33 @@ class CompanyService
     }
 }
 
+    public function registerResideCompany(array $data): bool
+    {
+        $companyModel = new \App\Models\CompanyModel();
+        $contractModel = new \App\Models\ContractModel();
+        $staffModel = new \App\Models\CompanyStaffModel();
+
+        $db = \Config\Database::connect();
+        $db->transBegin();
+
+        try {
+            $companyId = $companyModel->insert($data['company']);
+            $data['contract']['company_id'] = $companyId;
+
+            $contractModel->insert($data['contract']);
+
+            foreach ($data['staffs'] as $staff) {
+                $staff['company_id'] = $companyId;
+                $staffModel->insert($staff);
+            }
+
+            $db->transCommit();
+            return true;
+        } catch (\Exception $e) {
+            $db->transRollback();
+            log_message('error', '[상주업체 등록 실패] ' . $e->getMessage());
+            return false;
+        }
+    }
 
 }

@@ -113,4 +113,12 @@ document.addEventListener('DOMContentLoaded', function () {
       if (targetItem) targetItem.remove();
     }
   });
+  const contractTypeSelect = document.querySelector('select[name="contract_type"]');
+  if (contractTypeSelect) {
+    contractTypeSelect.addEventListener('change', function () {
+      if (this.value === '3') {
+        $('#modalContractExtendReside').modal('show');
+      }
+    });
+  }
 });
