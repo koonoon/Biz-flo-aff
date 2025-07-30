@@ -96,6 +96,13 @@ $routes->post('company/reside-update/(:num)', 'Company\CompanyController::reside
 $routes->post('contract/register', 'Contract\ContractController::register');
 //상주업체 검색
 $routes->get('company/reside', 'Company\CompanyController::reside');
+
+//연장업체 관리
+$routes->get('company/extension', 'Company\CompanyController::extension');
+//연장 업체 만료 설정
+$routes->get('extension', 'Company\ExtensionCompanyController::index');
+//연장 업체 메모 수정
+$routes->post('company/updateMemo/(:num)', 'Company\CompanyController::updateMemo/$1');
 // ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------
