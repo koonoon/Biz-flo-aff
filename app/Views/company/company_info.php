@@ -65,7 +65,7 @@
 
           <!-- ✅ 편집 모드 셀렉트 -->
           <div class="edit-mode d-none">
-            <select name="contract_type" class="form-control">
+            <select name="contract_type" class="form-control" id="companyStatusSelect">
               <option value="1" <?= $contractTypeSelected == '1' ? 'selected' : '' ?>>신규</option>
               <option value="2" <?= $contractTypeSelected == '2' ? 'selected' : '' ?>>이전</option>
               <option value="3" <?= $contractTypeSelected == '3' ? 'selected' : '' ?>>연장</option>
@@ -366,5 +366,6 @@
 <script src="<?= base_url('js/company/contract_filter.js'); ?>"></script>
 <script src="<?= base_url('js/company/contract_update.js'); ?>"></script>
 <script src="<?= base_url('js/company/contract_end.js'); ?>"></script>
+<script src="<?= base_url('js/company/contract_nopayment.js'); ?>"></script>
 
 <?= $this->endSection(); ?>

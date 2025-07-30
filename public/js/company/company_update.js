@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', function () {
   };
 
   const alertMsg = {
-    '1': '업체 상태가 “정상”으로 변경되었습니다.',
-    //'3': '업체 상태가 “연장 대상”으로 변경되었습니다.'
+    '1': '업체 상태가 “정상”으로 변경되었습니다.'
+    // '3': '업체 상태가 “연장 대상”으로 변경되었습니다.'
   };
 
   const select = document.getElementById('companyStatusSelect');
@@ -23,62 +23,66 @@ document.addEventListener('DOMContentLoaded', function () {
   const alertMessageEl = document.getElementById('statusAlertMessage');
   const confirmBtn = document.getElementById('statusConfirmBtn');
 
-  let prevValue = select.value;
-  let pendingValue = null;
+  if (select) {
+    let prevValue = select.value || '';
+    let pendingValue = null;
 
-  select.addEventListener('change', function () {
-    const newValue = this.value;
+    select.addEventListener('change', function () {
+      const newValue = this.value;
 
-    if (confirmMsg[newValue]) {
-      pendingValue = newValue;
-      select.value = prevValue;
-      messageEl.textContent = confirmMsg[newValue];
-      modal.modal('show');
-    } else if (alertMsg[newValue]) {
-      select.value = newValue;
-      prevValue = newValue;
-      alertMessageEl.textContent = alertMsg[newValue];
-      alertModal.modal('show');
-    } else {
-      prevValue = newValue;
+      if (confirmMsg[newValue]) {
+        pendingValue = newValue;
+        select.value = prevValue;
+        if (messageEl) messageEl.textContent = confirmMsg[newValue];
+        if (modal) modal.modal('show');
+      } else if (alertMsg[newValue]) {
+        select.value = newValue;
+        prevValue = newValue;
+        if (alertMessageEl) alertMessageEl.textContent = alertMsg[newValue];
+        if (alertModal) alertModal.modal('show');
+      } else {
+        prevValue = newValue;
+      }
+    });
+
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', function () {
+        select.value = pendingValue;
+        prevValue = pendingValue;
+        if (modal) modal.modal('hide');
+
+        if (alertMsg[pendingValue] && alertMessageEl && alertModal) {
+          alertMessageEl.textContent = alertMsg[pendingValue];
+          alertModal.modal('show');
+        }
+      });
     }
-  });
-
-  confirmBtn.addEventListener('click', function () {
-    select.value = pendingValue;
-    prevValue = pendingValue;
-    modal.modal('hide');
-
-    if (alertMsg[pendingValue]) {
-      alertMessageEl.textContent = alertMsg[pendingValue];
-      alertModal.modal('show');
-    }
-  });
+  }
 
   // ✅ 저장 성공/실패 모달 트리거 (CSP-safe)
-    const pageBody = document.querySelector('.br-pagebody');
-    const saveResult = pageBody?.dataset.saveResult;
-    if (saveResult === 'success') {
+  const pageBody = document.querySelector('.br-pagebody');
+  const saveResult = pageBody?.dataset.saveResult;
+  if (saveResult === 'success') {
     $('#saveSuccessModal').modal('show');
-    } else if (saveResult === 'fail') {
+  } else if (saveResult === 'fail') {
     $('#saveFailModal').modal('show');
-    }
+  }
 
-    // 취소 버튼
-    const cancelBtn = document.getElementById('btnCancel');
-    const confirmCancelBtn = document.getElementById('btnConfirmCancel');
+  // ✅ 취소 버튼 처리
+  const cancelBtn = document.getElementById('btnCancel');
+  const confirmCancelBtn = document.getElementById('btnConfirmCancel');
 
-    if (cancelBtn && confirmCancelBtn) {
+  if (cancelBtn && confirmCancelBtn) {
     cancelBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        $('#cancelConfirmModal').modal('show');
+      e.preventDefault();
+      $('#cancelConfirmModal').modal('show');
     });
 
     confirmCancelBtn.addEventListener('click', function () {
-        const redirectUrl = cancelBtn.getAttribute('data-redirect');
-        if (redirectUrl) {
+      const redirectUrl = cancelBtn.getAttribute('data-redirect');
+      if (redirectUrl) {
         window.location.href = redirectUrl;
-        }
+      }
     });
-    }
+  }
 });

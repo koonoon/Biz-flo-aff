@@ -528,7 +528,28 @@
             </div>
             </div>
         </div>
+    </div>
+
+    <!-- 미수 상태 변경 확인 모달 -->
+    <div class="modal fade" id="modalNopayment" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-sm" role="document">
+            <div class="modal-content bd-0 tx-14">
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 mg-b-0 tx-uppercase tx-inverse tx-bold">확인</h6>
+                <button type="button" class="close btn-close-nopayment" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body pd-20">
+                <p class="mg-b-5">업체 상태를 “미수 업체”로 변경 시 해당 업체는<br>미수 업체 관리로 이동됩니다. 계속하시겠습니까?</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary tx-13 btn-cancel-nopayment">취소</button>
+                <button type="button" class="btn btn-primary tx-13" id="confirmNopayment">확인</button>
+            </div>
+            </div>
         </div>
+    </div>
 
     
     <script src="<?= base_url('assets/lib/jquery/jquery.js'); ?>"></script>
