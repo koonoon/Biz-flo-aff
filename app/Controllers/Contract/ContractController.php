@@ -152,22 +152,28 @@ class ContractController extends BaseController
     public function end()
     {
         $request = $this->request;
-        $model = new ContractModel();
+        $contractModel = new ContractModel();
+        $companyModel = new \App\Models\CompanyModel();
+        $roomModel = new \App\Models\RoomModel();
+
+        $companyId = $request->getPost('company_id');
+        $company = $companyModel->find($companyId);
+        $roomId = $company['room_id'] ?? null;
 
         $data = [
-            'company_id'        => $request->getPost('company_id'),
+            'company_id'        => $companyId,
             'contract_day'      => $request->getPost('contract_day'),
             'start_contract'    => $request->getPost('start_contract'),
             'end_contract'      => $request->getPost('end_contract'),
             'contract_month'    => $request->getPost('contract_month'),
-            'contract_money'    => $request->getPost('contract_money'),
+            'contract_money'    => str_replace(',', '', $request->getPost('contract_money')),
             'payment_method'    => $request->getPost('payment_method'),
             'payment_day'       => $request->getPost('payment_day'),
             'payment_receipt'   => $request->getPost('payment_receipt'),
             'document_type'     => $request->getPost('document_type'),
             'document_file'     => $request->getPost('document_file'),
             'sales_type'        => $request->getPost('sales_type'),
-            'intro_money'       => $request->getPost('intro_money'),
+            'intro_money'       => str_replace(',', '', $request->getPost('intro_money')),
             'coalition_company' => $request->getPost('coalition_company'),
             'contract_type'     => 5, // 종료
             'end_reason'        => $request->getPost('end_reason'),
@@ -175,10 +181,20 @@ class ContractController extends BaseController
             'created_at'        => date('Y-m-d H:i:s'),
         ];
 
-        $model->insert($data);
+        $contractModel->insert($data);
+
+        // ✅ 상주 업체일 경우에만 후처리 실행
+        if (!empty($roomId)) {
+            // company_info 테이블의 room_id NULL 처리
+            $companyModel->update($companyId, ['room_id' => null]);
+
+            // room_info 테이블의 room_status 'E' 처리
+            $roomModel->update($roomId, ['room_status' => 'E']);
+        }
 
         return redirect()->back()->with('save_result', 'success');
     }
+
 
 
 }

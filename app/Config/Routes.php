@@ -74,6 +74,28 @@ $routes->get('company/terminated', 'company\CompanyController::terminatedList');
 $routes->get('company/getMemoModal', 'Company\CompanyController::getMemoModal');
 $routes->post('company/updateMemo', 'Company\CompanyController::updateMemo');
 
+//상주 업체 목록
+$routes->get('company/reside', 'Company\CompanyController::reside');
+//룸세팅 
+$routes->post('room/create', 'Room\RoomController::create');
+//등록된 룸 목록
+$routes->get('room/list', 'Room\RoomController::list');
+//룸 정보 수정
+$routes->post('room/update/(:num)', 'Room\RoomController::update/$1');
+//룸 삭제
+$routes->post('room/delete/(:num)', 'Room\RoomController::delete/$1');
+//상주업체 신규 등록 모달
+$routes->get('company/reside-modal', 'Company\CompanyController::resideModal');
+//상주업체 등록
+$routes->post('company/reg_reside', 'Company\CompanyController::storeReside');
+//상주업체 상세
+$routes->get('company/reside-detail/(:num)', 'Company\CompanyController::resideDetail/$1');
+//상주업체 수정
+$routes->post('company/reside-update/(:num)', 'Company\CompanyController::resideUpdate/$1');
+//상주업체 연장계약 모달
+$routes->post('contract/register', 'Contract\ContractController::register');
+//상주업체 검색
+$routes->get('company/reside', 'Company\CompanyController::reside');
 // ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------

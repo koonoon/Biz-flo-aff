@@ -349,4 +349,29 @@ td.open-memo-cell {
   font-family: 'Arial', sans-serif;
   font-weight: normal;
   letter-spacing: 0;
+
+.roomset {
+  margin-right: 10px;
+  background-color: #999999;
+  border-color: #999999;
+}
+
+.roombadge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.inroom {
+  color: #0f30df;
+  border: 1px solid #d4daf9;
+  background-color: #ebeeff;
+}
+
+.emptyroom {
+  color: #000000;
+  border: 1px solid #5b5b5b;
+  background-color: #d0d0d0;
 }
