@@ -634,4 +634,43 @@ class CompanyController extends BaseController
                         ->with('save_result', 'success');
     }
 
+    public function extension()
+    {
+        $request = service('request');
+        $filters = [
+            'company_type'   => $request->getGet('company_type'),
+            'search_type'    => $request->getGet('search_type'),
+            'keyword'        => trim($request->getGet('keyword')),
+            'extend_months'  => (int) ($request->getGet('extend_months') ?? setting('Extend.StandardMonths') ?? 1),
+        ];
+
+        // 📌 주차 관련 계산 추가
+        $today = new \DateTimeImmutable();
+        $endDate = $today->modify("+{$filters['extend_months']} months");
+
+        $totalDays = $today->diff($endDate)->days;
+        $totalWeeks = (int) ceil($totalDays / 7);
+
+        $period = $request->getGet('period') ?? 'week1';
+        preg_match('/week(\d+)/', $period, $matches);
+        $weekIndex = isset($matches[1]) ? (int)$matches[1] : 1;
+
+        $filters['start_range'] = $today->modify('+' . ($weekIndex - 1) . ' weeks')->format('Y-m-d');
+        $filters['end_range']   = $today->modify('+' . $weekIndex . ' weeks')->format('Y-m-d');
+
+        // 📌 모델 호출
+        $model = new \App\Models\CompanyModel();
+        $data['companies'] = $model->getExtensionCompanyList($filters, 10);
+        $data['pager']     = $model->pager;
+
+        // 📌 뷰에 필요한 값 전달
+        $data['filters']      = $filters;
+        $data['period']       = $period;
+        $data['totalWeeks']   = $totalWeeks;
+
+        return view('company/extension_company', $data);
+    }
+
+
+
 }

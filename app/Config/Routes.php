@@ -10,7 +10,8 @@ use CodeIgniter\Router\RouteCollection;
 // service('auth')->routes($routes);
 // service('auth')->routes($routes, ['except' => ['login', 'register']]);
 
-$routes->get('/', 'HomeController::index');
+//대시보드
+$routes->get('/', 'DashboardController::index');
 
 // ----------------------------------------------------------------------------
 // Shield 패키지중 필요한 것만 정의(나머지 사용안할때)

@@ -425,6 +425,17 @@ td.open-memo-cell {
   gap: 8px;
 }
 
+.main {
+  background-color: #f5f5f5;
+}
+
+.maindash {
+  padding-bottom: 75px;
+}
+
+.dashoffice {
+  height: 72% !important;
+}
 /*추후 삭제*/
 .leftmen {
   display: block;
