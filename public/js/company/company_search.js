@@ -39,11 +39,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
   
-  // ✅ AJAX 검색 기능 추가
-  const form = document.getElementById('virtualSearchForm');
-  const searchBtn = document.getElementById('btnSearchCompany');
-  const tableWrapper = document.getElementById('companyTableWrapper');
-
   // 🔍 검색 버튼 클릭 이벤트
   if (form && searchBtn && tableWrapper) {
     searchBtn.addEventListener('click', function () {
