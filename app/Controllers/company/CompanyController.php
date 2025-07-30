@@ -13,6 +13,7 @@ use App\Libraries\FileHandler;
 class CompanyController extends BaseController
 {
     protected $companyService;
+    protected $companyModel;
 
     public function virtual()
     {
@@ -349,47 +350,43 @@ class CompanyController extends BaseController
 
         return $this->response->setJSON(['success' => (bool)$result]);
     }
-}
 
     //상주 업체 목록
     public function reside()
-{
-    $sort        = $this->request->getGet('sort') ?? 'room_number';
-    $order       = $this->request->getGet('order') ?? 'asc';
-    $searchType  = $this->request->getGet('search_type');
-    $keyword     = trim($this->request->getGet('keyword'));
+    {
+        $sort        = $this->request->getGet('sort') ?? 'room_number';
+        $order       = $this->request->getGet('order') ?? 'asc';
+        $searchType  = $this->request->getGet('search_type');
+        $keyword     = trim($this->request->getGet('keyword'));
 
-    $filters = [
-        'company_occupancy' => 'Y'
-    ];
+        $filters = [
+            'company_occupancy' => 'Y'
+        ];
 
-    if ($searchType && $keyword) {
-        $filters['search_type'] = $searchType;
-        $filters['keyword']     = $keyword;
+        if ($searchType && $keyword) {
+            $filters['search_type'] = $searchType;
+            $filters['keyword']     = $keyword;
+        }
+
+        $roomModel = new \App\Models\RoomModel();
+        $resideCompanies = $roomModel->getResideCompanyList($sort, $order, 10, $filters); // ✅ filters 전달해야 함
+
+        $data = [
+            'resideCompanies' => $resideCompanies,
+            'pager'           => $roomModel->pager,
+            'sort'            => $sort,
+            'order'           => $order,
+            'search_type'     => $searchType,
+            'keyword'         => $keyword,
+        ];
+
+        // ✅ AJAX 요청이면 partial 뷰만 반환
+        if ($this->request->isAJAX()) {
+            return view('company/reside_partial', $data);
+        }
+
+        return view('company/reside_company', $data);
     }
-
-    $roomModel = new \App\Models\RoomModel();
-    $resideCompanies = $roomModel->getResideCompanyList($sort, $order, 10, $filters); // ✅ filters 전달해야 함
-
-    $data = [
-        'resideCompanies' => $resideCompanies,
-        'pager'           => $roomModel->pager,
-        'sort'            => $sort,
-        'order'           => $order,
-        'search_type'     => $searchType,
-        'keyword'         => $keyword,
-    ];
-
-    // ✅ AJAX 요청이면 partial 뷰만 반환
-    if ($this->request->isAJAX()) {
-        return view('company/reside_partial', $data);
-    }
-
-    return view('company/reside_company', $data);
-}
-
-
-
 
     //상주업체 신규 등록 모달
     public function resideModal()
@@ -630,6 +627,4 @@ class CompanyController extends BaseController
         return redirect()->to(site_url('company/reside-detail/' . $id))
                         ->with('save_result', 'success');
     }
-
 }
-
