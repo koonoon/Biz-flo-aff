@@ -194,7 +194,7 @@
               <td data-col="column_setting"></td>
               <td data-col="room_number"><?= esc($company['room_number'] ?? '-') ?></td>
               <td data-col="room_type"><?= esc($company['room_type'] ?? '-') ?></td>
-              <td data-col="room_type">
+              <td data-col="room_status">
                 <?php
                   $roomStatus = [
                     'F' => '입주중',
@@ -292,6 +292,7 @@
               </td>
               <td data-col="intro_money"><?= esc($company['intro_money']) ?></td>
               <td data-col="memo"><?= esc($company['memo']) ?></td>
+              <td data-col="updated_at"><?= esc($company['updated_at']) ?></td>
               <!--
               <td data-col="detail">
                 <a href="<?= site_url('company/detail/' . $company['company_id']) ?>" class="btn btn-info btn-sm">상세보기</a>

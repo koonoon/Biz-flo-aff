@@ -35,9 +35,8 @@
           <i class="fa fa-times tx-16"></i>
         </button>
         -->
-                    <button type="button" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
-                    <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters"
-                        data-reset-url="<?= site_url('company/virtual') ?>">초기화</button>
+        <button type="button" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
+        <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters" data-reset-url="<?= site_url('company/virtual') ?>">초기화</button>
 
                     <div class="d-flex ml-auto gap-2">
                         <button class="btn btn-success btn-sm vir_excel">+ 엑셀 대량 등록</button>
