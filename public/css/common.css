@@ -334,6 +334,7 @@ th.sorted-desc::after {
 }
 
 .company_name {
+  color: #007bff;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -408,7 +409,7 @@ td.open-memo-cell {
 .currentTime {
   font-size: 15px;
   margin-right: 100px;
-  margin-top: 9px;  
+  margin-top: 9px;
 }
 
 .clickable {

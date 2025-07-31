@@ -144,7 +144,7 @@ class CompanyService
     {
         $model = $this->companyModel;
         $companies = $model->getTerminatedList(10, $searchType, $keyword);
-  
+
         return [
                 'companies' => $companies,
                 'pager' => $model->pager // ✅ 같이 리턴
@@ -209,5 +209,17 @@ class CompanyService
             log_message('error', '[상주업체 등록 실패] ' . $e->getMessage());
             return false;
         }
+    }
+
+    // 미수 업체 관리
+    public function getReceivableCompanies(?string $searchType = null, ?string $keyword = null)
+    {
+        $model = $this->companyModel;
+        $companies = $model->getReceivableList(10, $searchType, $keyword);
+
+        return [
+                'companies' => $companies,
+                'pager' => $model->pager // ✅ 같이 리턴
+            ];
     }
 }

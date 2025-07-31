@@ -22,6 +22,7 @@
                 <a href="<?= site_url('company/reside'); ?>" class="nav-link">상주 업체 관리</a>
                 <a href="<?= site_url('company/virtual'); ?>" class="nav-link">비상주 업체 관리</a>
                 <a href="<?= site_url('company/extension'); ?>" class="nav-link">연장 업체 관리</a>
+                <a href="<?= site_url('company/receivable'); ?>" class="nav-link">미수 업체 관리</a>
                 <a href="<?= site_url('company/terminated'); ?>" class="nav-link">종료 업체 관리</a>
             </li>
         </ul>
