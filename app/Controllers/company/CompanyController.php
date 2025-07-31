@@ -644,7 +644,7 @@ class CompanyController extends BaseController
             'extend_months'  => (int) ($request->getGet('extend_months') ?? setting('Extend.StandardMonths') ?? 1),
         ];
 
-        // 📌 주차 관련 계산 추가
+        // 주차 관련 계산 추가
         $today = new \DateTimeImmutable();
         $endDate = $today->modify("+{$filters['extend_months']} months");
 
@@ -658,12 +658,12 @@ class CompanyController extends BaseController
         $filters['start_range'] = $today->modify('+' . ($weekIndex - 1) . ' weeks')->format('Y-m-d');
         $filters['end_range']   = $today->modify('+' . $weekIndex . ' weeks')->format('Y-m-d');
 
-        // 📌 모델 호출
         $model = new \App\Models\CompanyModel();
-        $data['companies'] = $model->getExtensionCompanyList($filters, 10);
+
+        $userId = auth()->user()->id ?? null;
+        $data['companies'] = $model->getExtensionCompanyList($filters, 10, $userId);
         $data['pager']     = $model->pager;
 
-        // 📌 뷰에 필요한 값 전달
         $data['filters']      = $filters;
         $data['period']       = $period;
         $data['totalWeeks']   = $totalWeeks;

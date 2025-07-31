@@ -3,7 +3,7 @@
 <?= $this->section('content'); ?><!-- content 섹션을 시작 -->
 
 <div class="pd-30">
-    <h4 class="tx-gray-800 mg-b-5">Dashboard</h4>
+    <h4 class="tx-gray-800 mg-b-5">대시보드</h4>
 </div><!-- d-flex -->
 
 <div class="br-pagebody pd-x-20 pd-sm-x-30">
@@ -20,25 +20,25 @@
           <div class="col-6 col-lg-3 mb-3">
             <div class="bg-white rounded shadow-sm p-3 text-center">
               <p class="tx-semibold mb-1">오늘 매출</p>
-              <h5 class="tx-bold tx-dark"><?= esc($todaySales ?? '0') ?>원</h5>
+              <h5 class="tx-bold tx-dark dashcost"><?= esc($todaySales ?? '0') ?>원</h5>
             </div>
           </div>
           <div class="col-6 col-lg-3 mb-3">
             <div class="bg-white rounded shadow-sm p-3 text-center">
               <p class="tx-semibold mb-1">이번 주 매출</p>
-              <h5 class="tx-bold tx-dark"><?= esc($weekSales ?? '0') ?>원</h5>
+              <h5 class="tx-bold tx-dark dashcost"><?= esc($weekSales ?? '0') ?>원</h5>
             </div>
           </div>
           <div class="col-6 col-lg-3 mb-3">
             <div class="bg-white rounded shadow-sm p-3 text-center">
               <p class="tx-semibold mb-1">이번 달 매출</p>
-              <h5 class="tx-bold tx-dark"><?= esc($monthSales ?? '0') ?>원</h5>
+              <h5 class="tx-bold tx-dark dashcost"><?= esc($monthSales ?? '0') ?>원</h5>
             </div>
           </div>
           <div class="col-6 col-lg-3 mb-3">
             <div class="bg-white rounded shadow-sm p-3 text-center">
               <p class="tx-semibold mb-1">이번 년도 매출</p>
-              <h5 class="tx-bold tx-dark"><?= esc($yearSales ?? '0') ?>원</h5>
+              <h5 class="tx-bold tx-dark dashcost"><?= esc($yearSales ?? '0') ?>원</h5>
             </div>
           </div>
         </div>
@@ -52,9 +52,8 @@
         
         <div class="bg-white rounded shadow-sm p-3 text-center">
           <p class="tx-semibold mb-1">상주 업체 현황</p>
-          <h4 class="tx-bold"><?= $usedRooms ?> / <?= $totalRooms ?></h4>
-          <p class="tx-success mb-0">사용중 <?= $usedRooms ?></p>
-          <p class="tx-gray-600 mb-0">총 <?= $totalRooms ?></p>
+          <h4 class="tx-bold daoff"><?= $usedRooms ?> / <?= $totalRooms ?></h4>
+          <p class="tx-success mb-0">사용중 / 총 사무실</p>
         </div>
       </div>
     </div>
@@ -68,35 +67,38 @@
 
     <!-- 카드 1: 신규 계약 -->
     <div class="col-md-3 mb-3">
-      <div class="bg-white shadow-sm rounded p-3 h-100">
+      <div class="bg-white shadow-sm rounded p-3 h-100 dashcard">
         <p class="tx-semibold mb-2">이번 달 신규 계약 건수</p>
         <p>상주: <span class="tx-primary"><?= esc($resideNewContracts) ?></span></p>
+        <hr class="modalline">
         <p>비상주: <span class="tx-primary"><?= esc($virtualNewContracts) ?></span></p>
       </div>
     </div>
 
     <!-- 카드 2: 연장 대상 업체 -->
     <div class="col-md-3 mb-3">
-      <div class="bg-white shadow-sm rounded p-3 h-100">
+      <div class="bg-white shadow-sm rounded p-3 h-100 dashcard">
         <p class="tx-semibold mb-2">연장 대상 업체 건수
-        <a href="<?= site_url('company/extension') ?>" class="btn btn-sm btn-light tx-gray-600 d-inline-flex align-items-center">
-        자세히 보기 <i class="fa fa-arrow-right ml-1"></i>
-        </a>    
+          <a href="<?= site_url('company/extension') ?>" class="btn btn-sm btn-light tx-gray-600 d-inline-flex align-items-center">
+            자세히 보기 <i class="fa fa-arrow-right ml-1"></i>
+          </a>
         </p>
-        <p>상주: <span class="tx-primary">4</span></p>
-        <p>비상주: <span class="tx-primary">20</span></p>
+        <p>상주: <span class="tx-primary" id="extendInCount">-</span></p>
+        <hr class="modalline">
+        <p>비상주: <span class="tx-primary" id="extendOutCount">-</span></p>
       </div>
     </div>
 
     <!-- 카드 3: 미수 업체 -->
     <div class="col-md-3 mb-3">
-      <div class="bg-white shadow-sm rounded p-3 h-100">
+      <div class="bg-white shadow-sm rounded p-3 h-100 dashcard">
         <p class="tx-semibold mb-2">이번 달 미수 업체 건수
         <a href="<?= site_url('company/terminated') ?>" class="btn btn-sm btn-light tx-gray-600 d-inline-flex align-items-center">
         자세히 보기 <i class="fa fa-arrow-right ml-1"></i>
         </a>
         </p>
         <p>상주: <span class="tx-primary"><?= esc($resideUnpaidContracts) ?></span></p>
+        <hr class="modalline">
         <p>비상주: <span class="tx-primary"><?= esc($virtualUnpaidContracts) ?></span></p>
       </div>
     </div>
@@ -106,7 +108,9 @@
       <div class="bg-white shadow-sm rounded p-3 h-100">
         <p class="tx-semibold mb-2">계약 업체 유형별 현황</p>
         <p>개인사업자: <span class="tx-dark"><?= esc($type_p) ?></span></p>
+        <hr class="modalline">
         <p>법인사업자: <span class="tx-dark"><?= esc($type_c) ?></span></p>
+        <hr class="modalline">
         <p>기타: <span class="tx-dark"><?= esc($type_e) ?></span></p>
       </div>
     </div>
@@ -114,49 +118,48 @@
   </div>
 
   <!-- ✅ 2줄 하단 카드 2개 -->
-  <div class="row row-sm">
+  <div class="row row-sm dashdown">
 
     <!-- 카드 5: 계약 업체 현황 -->
     <div class="col-md-6 mb-3">
-  <div class="bg-white shadow-sm rounded p-3 h-100">
+      <div class="bg-white shadow-sm rounded p-3 h-100 dashcard-down">
     <p class="tx-semibold mb-2">계약 업체 현황</p>
 
     <div class="d-flex justify-content-between align-items-center border-bottom py-1">
       <span>상주</span>
       <a href="<?= site_url('company/reside') ?>" class="tx-primary d-flex align-items-center">
-        <?= esc($resideCompanyCount) ?>
+        <span><?= esc($resideCompanyCount) ?>
         <i class="fa fa-arrow-right ml-1"></i>
       </a>
     </div>
-
+    <hr class="modalline">
     <div class="d-flex justify-content-between align-items-center pt-1">
       <span>비상주</span>
       <a href="<?= site_url('company/virtual') ?>" class="tx-primary d-flex align-items-center">
-        <?= esc($virtualCompanyCount) ?>
+         <?= esc($virtualCompanyCount) ?>
         <i class="fa fa-arrow-right ml-1"></i>
       </a>
     </div>
 
-  </div>
-</div>
-
-    <!-- 카드 6: 이번 달 연장 완료 건수 -->
-    <div class="col-md-6 mb-3">
-      <div class="bg-white shadow-sm rounded p-3 h-100">
-        <p class="tx-semibold mb-2">이번 달 연장 완료 건수</p>
-        <p>상주: <span class="tx-primary"><?= esc($resideExtendedContracts) ?></span></p>
-        <p>비상주: <span class="tx-primary"><?= esc($virtualExtendedContracts) ?></span></p>
       </div>
     </div>
+    <!-- 카드 6: 이번 달 연장 완료 건수 -->
+    <div class="col-md-6 mb-3">
+      <div class="bg-white shadow-sm rounded p-3 h-100 dashcard-down">
+    <p class="tx-semibold mb-2">이번 달 연장 완료 건수</p>
 
+    <div class="d-flex justify-content-between align-items-center border-bottom py-1">
+      <span>상주</span>
+        <?= esc($resideExtendedContracts) ?>
+    </div>
+    <hr class="modalline">
+    <div class="d-flex justify-content-between align-items-center pt-1">
+      <span>비상주</span>
+        <?= esc($virtualExtendedContracts) ?>
+    </div>
+      </div>
+    </div>
   </div>
-
-
-
-
-
-
-
 </div>
 
 
@@ -165,5 +168,6 @@
 <?= $this->section('script_add'); ?><!-- script_add 섹션을 시작 -->
 
 <script src="<?= base_url('js/dashboard.js'); ?>"></script>
+<script src="<?= base_url('js/dashboard_extension.js'); ?>"></script>
 
 <?= $this->endSection(); ?><!-- script_add 섹션을 종료 -->

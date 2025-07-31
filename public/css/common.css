@@ -434,7 +434,27 @@ td.open-memo-cell {
 }
 
 .dashoffice {
-  height: 72% !important;
+  height: 74% !important;
+}
+
+.dashcost {
+  font-size: 2.5rem;
+}
+
+.daoff {
+  font-size: 2.5rem;
+}
+
+.dashcard {
+  height: 88% !important;
+}
+
+.dashcard-down {
+  height: 111% !important;
+}
+
+.dashdown {
+  width: 50.5%;
 }
 /*추후 삭제*/
 .leftmen {

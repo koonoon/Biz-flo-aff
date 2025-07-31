@@ -36,4 +36,14 @@ class DashboardController extends BaseController
             $extendedContracts
         ));
     }
+    
+    //연장계약 건수 기준일 가져오기
+    public function extendCount()
+    {
+        $extendMonths = (int) $this->request->getGet('extend_months') ?? 1;
+
+        $counts = $this->dashboardService->getExtendCompanyCount($extendMonths);
+
+        return $this->response->setJSON($counts);
+    }
 }
