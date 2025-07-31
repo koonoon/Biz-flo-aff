@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
-  const checkboxes = document.querySelectorAll('#columnSettingsModalReside .column-toggle');
+  const checkboxes = document.querySelectorAll('#columnSettingsModalExtension .column-toggle');
   const STORAGE_KEY = 'visibleColumnsExtension';
 
   const defaultChecked = [
@@ -53,8 +53,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // ✅ 적용 버튼
-  document.getElementById('applyColumnsReside')?.addEventListener('click', function () {
-    const table = document.querySelector('table');
+  document.getElementById('applyColumnsExtension')?.addEventListener('click', function () {
+    const table = document.querySelector('#extensionTable');
     if (table) applyColumns(table);
 
     const visibleColumns = Array.from(checkboxes)
@@ -62,11 +62,11 @@ document.addEventListener('DOMContentLoaded', function () {
       .map(cb => cb.dataset.column);
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(visibleColumns));
-    $('#columnSettingsModalReside').modal('hide');
+    $('#columnSettingsModalExtension').modal('hide');
   });
 
   // ✅ 기본값 버튼
-  document.getElementById('resetColumnsReside')?.addEventListener('click', function () {
+  document.getElementById('resetColumnsExtension')?.addEventListener('click', function () {
     checkboxes.forEach(cb => {
       cb.checked = defaultChecked.includes(cb.dataset.column);
     });

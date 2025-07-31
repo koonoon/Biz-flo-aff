@@ -39,7 +39,7 @@
 </head>
 
 <?php
-$bodyClass = auth()->loggedIn() ? 'bg-br-primary' : '';
+$bodyClass = auth()->loggedIn() ? 'bg-br-primary main' : '';
 $registerSuccess = session()->getFlashdata('success') ? 'data-register-success="1"' : '';
 ?>
 
