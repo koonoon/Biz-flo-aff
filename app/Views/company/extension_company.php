@@ -62,12 +62,12 @@
 
     <!-- 테이블 -->
     <div class="table-responsive">
-      <table class="table table-hover table-bordered mg-b-0 vir-table">
+      <table id="extensionTable" class="table table-hover table-bordered mg-b-0 vir-table">
         <thead class="bg-gray-200">
           <tr>
             
             <th data-col="column_setting" class="columnth">
-            <button class="btn btn-light btn-sm columnicon" data-toggle="modal" data-target="#columnSettingsModalReside">
+            <button class="btn btn-light btn-sm columnicon" data-toggle="modal" data-target="#columnSettingsModalExtension">
               <i class="fa fa-gear"></i>
             </button>
             </th>

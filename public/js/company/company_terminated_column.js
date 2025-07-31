@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const checkboxes = document.querySelectorAll('#columnSettingsModalReside .column-toggle');
-    const STORAGE_KEY = 'visibleColumnsExtension';
+    const checkboxes = document.querySelectorAll('#columnSettingsModalTerminated .column-toggle');
+    const STORAGE_KEY = 'visibleColumnsTerminated';
 
     const defaultChecked = [
         'memo', 'company_room', 'company_name', 'company_occupancy',
@@ -40,21 +40,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // ✅ 저장된 값이 있으면 그것 기준, 없으면 defaultChecked 적용
     const savedColumns = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (savedColumns.length) {
-        checkboxes.forEach(cb => {
-            if (!cb.disabled) {
-                cb.checked = savedColumns.includes(cb.dataset.column);
-            }
-        });
-    } else {
-        checkboxes.forEach(cb => {
-            cb.checked = defaultChecked.includes(cb.dataset.column);
-        });
-    }
+    checkboxes.forEach(cb => {
+        const colKey = cb.dataset.column;
+
+        // 저장된 게 있으면 그걸로 체크 설정, 없으면 기본값 적용
+        if (savedColumns.length) {
+            cb.checked = savedColumns.includes(colKey);
+        } else {
+            cb.checked = defaultChecked.includes(colKey);
+        }
+
+        // ✅ 기본 컬럼은 체크 해제 못하게 비활성화
+        if (defaultChecked.includes(colKey)) {
+            cb.disabled = true;
+        }
+    });
 
     // ✅ 적용 버튼
-    document.getElementById('applyColumnsReside')?.addEventListener('click', function () {
-        const table = document.querySelector('table');
+    document.getElementById('applyColumnsTerminated')?.addEventListener('click', function () {
+        const table = document.querySelector('#Terminatedtable');
         if (table) applyColumns(table);
 
         const visibleColumns = Array.from(checkboxes)
@@ -62,11 +66,11 @@ document.addEventListener('DOMContentLoaded', function () {
             .map(cb => cb.dataset.column);
 
         localStorage.setItem(STORAGE_KEY, JSON.stringify(visibleColumns));
-        $('#columnSettingsModalReside').modal('hide');
+        $('#columnSettingsModalTerminated').modal('hide');
     });
 
     // ✅ 기본값 버튼
-    document.getElementById('resetColumnsReside')?.addEventListener('click', function () {
+    document.getElementById('resetColumnsTerminated')?.addEventListener('click', function () {
         checkboxes.forEach(cb => {
             cb.checked = defaultChecked.includes(cb.dataset.column);
         });

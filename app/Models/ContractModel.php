@@ -39,4 +39,127 @@ class ContractModel extends Model
                     ->orderBy('contract_id', 'ASC')
                     ->first();
     }
+
+    //대시보드 매출현황
+    public function getSalesByPeriod($userId, string $period): int
+    {
+        $builder = \Config\Database::connect()->table('contract_info')
+            ->select('COALESCE(SUM(contract_info.contract_money), 0) AS total')
+            ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
+            ->where('company_info.user_id', $userId);
+
+        switch ($period) {
+            case 'today':
+                $builder->where('contract_info.contract_day', date('Y-m-d'));
+                break;
+            case 'week':
+                $builder->where('contract_info.contract_day >=', date('Y-m-d', strtotime('monday this week')))
+                        ->where('contract_info.contract_day <=', date('Y-m-d', strtotime('sunday this week')));
+                break;
+            case 'month':
+                $builder->where('contract_info.contract_day >=', date('Y-m-01'))
+                        ->where('contract_info.contract_day <=', date('Y-m-t'));
+                break;
+            case 'year':
+                $builder->where('YEAR(contract_info.contract_day)', date('Y'));
+                break;
+            default:
+                return 0;
+        }
+
+        $row = $builder->get()->getRow();
+        return (int) ($row->total ?? 0);
+    }
+
+    //대시보드 계약 현황
+     public function getNewContractsByCompanyType(int $userId, string $occupancy): int
+    {
+        return $this->db->table('contract_info')
+            ->join('company_info', 'company_info.id = contract_info.company_id')
+            ->where('company_info.user_id', $userId)
+            ->where('company_info.company_occupancy', $occupancy) // 'Y' = 상주, 'N' = 비상주
+            ->where('contract_type', 1)
+            ->where('YEAR(contract_day)', date('Y'))
+            ->where('MONTH(contract_day)', date('m'))
+            ->countAllResults();
+    }
+
+    public function getUnpaidContractsThisMonth(int $userId, string $occupancy): int
+    {
+        return $this->db->table('contract_info')
+            ->join('company_info', 'company_info.id = contract_info.company_id')
+            ->where('company_info.user_id', $userId)
+            ->where('company_info.company_occupancy', $occupancy)
+            ->where('contract_type', 6)
+            ->where('YEAR(receivable_date)', date('Y'))
+            ->where('MONTH(receivable_date)', date('m'))
+            ->countAllResults();
+    }
+
+    public function getCompanyTypeStats(int $userId): array
+    {
+        $builder = $this->select('company_info.company_type, COUNT(*) as total')
+            ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
+            ->where('company_info.user_id', $userId)
+            ->where('contract_info.contract_type !=', 5)
+            ->where('DATE(contract_info.contract_day)', date('Y-m-d'))
+            ->groupBy('company_info.company_type')
+            ->get();
+
+        $results = [
+            'type_p' => 0,
+            'type_c' => 0,
+            'type_e' => 0,
+        ];
+
+        foreach ($builder->getResult() as $row) {
+            switch ($row->company_type) {
+                case 'P': $results['type_p'] = (int)$row->total; break;
+                case 'C': $results['type_c'] = (int)$row->total; break;
+                case 'E': $results['type_e'] = (int)$row->total; break;
+            }
+        }
+
+        return $results;
+    }
+
+    public function getCompanyOccupancyStats(int $userId): array
+    {
+        $builder = $this->select('company_info.company_occupancy, COUNT(*) as total')
+            ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
+            ->where('company_info.user_id', $userId)
+            ->where('contract_info.contract_type !=', 5)
+            ->groupBy('company_info.company_occupancy')
+            ->get();
+
+        $results = [
+            'resideCompanyCount'  => 0, // 상주
+            'virtualCompanyCount' => 0, // 비상주
+        ];
+
+        foreach ($builder->getResult() as $row) {
+            if ($row->company_occupancy === 'Y') {
+                $results['resideCompanyCount'] = (int) $row->total;
+            } elseif ($row->company_occupancy === 'N') {
+                $results['virtualCompanyCount'] = (int) $row->total;
+            }
+        }
+
+        return $results;
+    }
+
+    public function getMonthlyExtendedCount(int $userId, string $occupancy): int
+    {
+        return $this->select('contract_info.id')
+            ->join('company_info', 'company_info.id = contract_info.company_id')
+            ->where('company_info.user_id', $userId)
+            ->where('contract_info.contract_type', 3)
+            ->where('company_info.company_occupancy', $occupancy)
+            ->where('YEAR(contract_info.contract_day)', date('Y'))
+            ->where('MONTH(contract_info.contract_day)', date('m'))
+            ->countAllResults();
+    }
+
+
+
 }

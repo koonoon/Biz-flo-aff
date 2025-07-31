@@ -9,10 +9,26 @@ class CompanyModel extends Model
     protected $table = 'company_info';
     protected $primaryKey = 'id';
     protected $allowedFields = [
-        'room_id', 'user_id', 'company_name', 'company_type', 'company_occupancy', 'company_room',
-        'company_status', 'company_businessnum', 'corporation_number', 'ceo_name', 'company_number',
-        'ceo_number', 'company_item', 'company_industry', 'company_address',
-        'room_number', 'resident_back', 'memo', 'created_at', 'updated_at'
+        'room_id',
+        'user_id',
+        'company_name',
+        'company_type',
+        'company_occupancy',
+        'company_room',
+        'company_status',
+        'company_businessnum',
+        'corporation_number',
+        'ceo_name',
+        'company_number',
+        'ceo_number',
+        'company_item',
+        'company_industry',
+        'company_address',
+        'room_number',
+        'resident_back',
+        'memo',
+        'created_at',
+        'updated_at'
     ];
     public $timestamps = false;
 
@@ -84,11 +100,11 @@ class CompanyModel extends Model
             ->join("({$staffSub->getCompiledSelect()}) staff", 'staff.company_id = company_info.id', 'left')
             //->where('company_info.company_occupancy', 'N')
             ->orderBy($sortField, $order);
-            if ($userId) {
-                $builder->where('company_info.user_id', $userId);
-            }
+        if ($userId) {
+            $builder->where('company_info.user_id', $userId);
+        }
 
-            $builder->groupStart()
+        $builder->groupStart()
             ->where('contract.contract_type IS NULL')
             ->orWhereNotIn('contract.contract_type', ['5', '6'])
             ->groupEnd();
@@ -172,7 +188,7 @@ class CompanyModel extends Model
             ->first();
     }
 
-    
+
     //연장 업체 관리 목록
     public function getExtensionCompanyList(array $filters, int $perPage = 10, ?int $userId = null)
     {
@@ -185,27 +201,27 @@ class CompanyModel extends Model
             );
 
         $builder = $this->select([
-                'company_info.*',
-                'contract_info.contract_type',
-                'contract_info.end_contract',
-                'contract_info.contract_month',
-                'contract_info.contract_money',
-                'contract_info.payment_method',
-                'contract_info.payment_receipt',
-                'contract_info.sales_type',
-                'room_info.room_number',   
-                'room_info.room_type',
-                'room_info.room_status',
-            ])
+            'company_info.*',
+            'contract_info.contract_type',
+            'contract_info.end_contract',
+            'contract_info.contract_month',
+            'contract_info.contract_money',
+            'contract_info.payment_method',
+            'contract_info.payment_receipt',
+            'contract_info.sales_type',
+            'room_info.room_number',
+            'room_info.room_type',
+            'room_info.room_status',
+        ])
             ->join('(' . $subQuery->getCompiledSelect() . ') AS contract_info', 'contract_info.company_id = company_info.id', 'left')
-            ->join('company_staff', 'company_staff.company_id = company_info.id', 'left') 
+            ->join('company_staff', 'company_staff.company_id = company_info.id', 'left')
             ->join('room_info', 'room_info.id = company_info.room_id', 'left')
             ->where('company_info.company_occupancy IS NOT NULL')
             ->whereNotIn('contract_info.contract_type', ['5', '6']);
 
-            if ($userId) {
-                $builder->where('company_info.user_id', $userId);
-            }
+        if ($userId) {
+            $builder->where('company_info.user_id', $userId);
+        }
 
         // 전체 만료 기간 (extend_months 기준)
         $extendMonths = (int) ($filters['extend_months'] ?? 1);
@@ -213,14 +229,14 @@ class CompanyModel extends Model
         $endDate = date('Y-m-d', strtotime("+{$extendMonths} months"));
 
         $builder->where("contract_info.end_contract >=", $today)
-                ->where("contract_info.end_contract <=", $endDate);
+            ->where("contract_info.end_contract <=", $endDate);
 
         // n주차 필터
         if (!empty($filters['start_range']) && !empty($filters['end_range'])) {
             $builder->where("contract_info.end_contract >=", $filters['start_range'])
-                    ->where("contract_info.end_contract <", $filters['end_range']);
+                ->where("contract_info.end_contract <", $filters['end_range']);
         }
-        
+
 
         // 검색 필터
         if (!empty($filters['company_occupancy'])) {
@@ -235,9 +251,9 @@ class CompanyModel extends Model
                 $builder->groupStart()
                     ->like('company_info.ceo_name', $keyword)
                     ->orLike('company_staff.costaff_name', $keyword)
-                ->groupEnd();
+                    ->groupEnd();
             } else {
-                $field = match($searchType) {
+                $field = match ($searchType) {
                     'company_name'  => 'company_info.company_name',
                     'ceo_name'      => 'company_info.ceo_name',
                     'company_room'  => 'company_info.company_room',
@@ -273,6 +289,8 @@ class CompanyModel extends Model
         company_info.company_address,
         company_info.company_businessnum,
         company_info.corporation_number,
+        company_info.company_number,
+        company_info.updated_at,
         contract_info.start_contract,
         contract_info.end_contract,
         contract_info.contract_month,
@@ -313,5 +331,71 @@ class CompanyModel extends Model
         return $builder->orderBy('company_info.id', 'desc')->paginate($perPage);
     }
 
-    
+    // 미수 업체 관리    
+    public function getReceivableList($perPage = 10, ?string $searchType = null, ?string $keyword = null)
+    {
+        $builder = $this->select('
+        company_info.id AS company_id,
+        company_info.company_name,
+        company_info.company_type,
+        company_info.company_occupancy,
+        company_info.company_room,
+        company_info.company_status,
+        company_info.company_businessnum,
+        company_info.corporation_number,
+        company_info.ceo_name,
+        company_info.company_number,
+        company_info.ceo_number,
+        company_info.company_item,
+        company_info.company_industry,
+        company_info.company_address,
+        company_info.memo,
+        company_info.created_at,
+        company_info.updated_at,
+
+        contract_info.contract_id,
+        contract_info.contract_day,
+        contract_info.start_contract,
+        contract_info.end_contract,
+        contract_info.contract_month,
+        contract_info.contract_money,
+        contract_info.payment_method,
+        contract_info.payment_day,
+        contract_info.payment_receipt,
+        contract_info.contract_type,
+        contract_info.document_type,
+        contract_info.document_file,
+        contract_info.sales_type,
+        contract_info.intro_money,
+        contract_info.coalition_company,
+        contract_info.receivable_date,
+        room_info.room_number,
+        room_info.room_type,
+        room_info.room_status
+    ')
+            ->join('contract_info', 'contract_info.company_id = company_info.id', 'left')
+            ->join('room_info', 'room_info.id = company_info.room_id', 'left')
+            ->where('contract_info.contract_type', '6')
+            ->groupBy('company_info.id');
+
+        // 🔍 검색 조건
+        if (!empty($searchType) && !empty($keyword)) {
+            switch ($searchType) {
+                case 'name_all':
+                    $builder->groupStart()
+                        ->like('company_info.ceo_name', $keyword)
+                        ->orLike('company_info.company_name', $keyword)
+                        ->groupEnd();
+                    break;
+                case 'company_name':
+                    $builder->like('company_info.company_name', $keyword);
+                    break;
+                case 'company_room':
+                    $builder->like('company_info.company_room', $keyword);
+                    break;
+            }
+        }
+
+        return $builder->orderBy('company_info.id', 'desc')->paginate($perPage);
+    }
 }

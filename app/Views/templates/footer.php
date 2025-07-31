@@ -148,39 +148,45 @@
                 <div class="form-group">
                     <div class="row">
                         <?php
-              $columns = [
-                //'column_setting' => '컬럼설정',
-                'company_room'       => '호수',
-                'company_name'       => '사업자명',
-                'contract_type'      => '계약 상태',
-                'start_contract'     => '계약 시작일',
-                'end_contract'       => '계약 만료일',
-                'contract_month'     => '계약 기간(월)',
-                'memo'               => '메모',
-                'contract_money'     => '결제금액',
-                'payment_day'        => '결제일',
-                'payment_method'     => '결제수단',
-                'payment_receipt'    => '계산서발행',
-                'company_item'       => '업종',
-                'company_industry'   => '업태',
-                'company_businessnum'=> '사업자등록번호',
-                'ceo_name'           => '대표자명',
-                'ceo_number'         => '대표자 연락처',
-                'company_address'    => '신규계약주소',
-                'sales_type'         => '매출구분',
-                'intro_money'        => '중개수수료',
-              ];
+                        $columns = [
+                            //'column_setting' => '컬럼설정',
+                            'company_room'       => '호수',
+                            'company_name'       => '사업자명',
+                            'contract_type'      => '계약 상태',
+                            'start_contract'     => '계약 시작일',
+                            'end_contract'       => '계약 만료일',
+                            'contract_month'     => '계약 기간(월)',
+                            'memo'               => '메모',
+                            'contract_money'     => '결제금액',
+                            'payment_day'        => '결제일',
+                            'payment_method'     => '결제수단',
+                            'payment_receipt'    => '계산서발행',
+                            'company_item'       => '업종',
+                            'company_industry'   => '업태',
+                            'company_businessnum' => '사업자등록번호',
+                            'ceo_name'           => '대표자명',
+                            'ceo_number'         => '대표자 연락처',
+                            'company_address'    => '신규계약주소',
+                            'sales_type'         => '매출구분',
+                            'intro_money'        => '중개수수료',
+                        ];
 
-              // 기본적으로 체크 + 수정 불가 항목
-              $defaultChecked = [
-                'column_setting', 'company_room', 'company_name',
-                'contract_type', 'start_contract', 'end_contract',
-                'contract_month', 'company_status', 'memo'
-              ];
+                        // 기본적으로 체크 + 수정 불가 항목
+                        $defaultChecked = [
+                            'column_setting',
+                            'company_room',
+                            'company_name',
+                            'contract_type',
+                            'start_contract',
+                            'end_contract',
+                            'contract_month',
+                            'company_status',
+                            'memo'
+                        ];
 
-              // 2열로 분할
-              $chunks = array_chunk($columns, ceil(count($columns) / 2), true);
-            ?>
+                        // 2열로 분할
+                        $chunks = array_chunk($columns, ceil(count($columns) / 2), true);
+                        ?>
 
                         <?php foreach ($chunks as $chunk): ?>
                         <div class="col-md-6">
@@ -226,34 +232,34 @@
                 <div class="row">
                     <?php
                     $columns = [
-                    'room_number' => '룸 번호',
-                    'room_type' => '룸 타입',
-                    'room_status' => '룸 상태',
-                    'company_name' => '사업자명',
-                    'contract_type' => '계약 상태',  
-                    'start_contract' => '계약 시작일',
-                    'end_contract' => '계약 만료일',
-                    'contract_month' => '계약 기간(월)',
-                    'contract_money' => '결제금액',
-                    'memo' => '메모',
-                    'company_occupancy' => '업체 유형',
-                    'company_type' => '사업자유형',
-                    'company_room' => '호수',
-                    'payment_day' => '결제일',
-                    'payment_method' => '결제수단',
-                    'payment_receipt' => '계산서발행',
-                    'company_item'       => '업종',
-                    'company_industry'   => '업태',
-                    'company_businessnum'   => '사업자등록번호',
-                    'corporation_number'   => '법인등록번호',
-                    'ceo_name'           => '대표자명',
-                    'ceo_number'         => '대표자 연락처',
-                    'company_address'    => '신규계약주소',
-                    'sales_type'         => '매출구분',
-                    'intro_money'        => '중개수수료',
+                        'room_number' => '룸 번호',
+                        'room_type' => '룸 타입',
+                        'room_status' => '룸 상태',
+                        'company_name' => '사업자명',
+                        'contract_type' => '계약 상태',
+                        'start_contract' => '계약 시작일',
+                        'end_contract' => '계약 만료일',
+                        'contract_month' => '계약 기간(월)',
+                        'contract_money' => '결제금액',
+                        'memo' => '메모',
+                        'company_occupancy' => '업체 유형',
+                        'company_type' => '사업자유형',
+                        'company_room' => '호수',
+                        'payment_day' => '결제일',
+                        'payment_method' => '결제수단',
+                        'payment_receipt' => '계산서발행',
+                        'company_item'       => '업종',
+                        'company_industry'   => '업태',
+                        'company_businessnum'   => '사업자등록번호',
+                        'corporation_number'   => '법인등록번호',
+                        'ceo_name'           => '대표자명',
+                        'ceo_number'         => '대표자 연락처',
+                        'company_address'    => '신규계약주소',
+                        'sales_type'         => '매출구분',
+                        'intro_money'        => '중개수수료',
                     ];
-                    $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'column_setting'];
-                ?>
+                    $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'company_occupancy', 'column_setting'];
+                    ?>
                     <?php foreach ($columns as $key => $label): ?>
                     <div class="col-6 mb-2">
                         <label class="ckbox">
@@ -508,10 +514,10 @@
 <div class="modal fade" id="roomSuccessModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
         <div class="modal-content">
-        <div class="modal-body text-center pd-20">
-            <p id="roomSuccessMessage" class="mb-3">룸이 등록되었습니다.</p>
-            <button type="button" class="btn btn-primary btn-sm px-4" data-dismiss="modal">확인</button>
-        </div>
+            <div class="modal-body text-center pd-20">
+                <p id="roomSuccessMessage" class="mb-3">룸이 등록되었습니다.</p>
+                <button type="button" class="btn btn-primary btn-sm px-4" data-dismiss="modal">확인</button>
+            </div>
         </div>
     </div>
 </div>
@@ -520,12 +526,12 @@
 <div class="modal fade" id="modalRoomDeleteSuccess" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content bd-0 tx-14">
-        <div class="modal-body pd-20">
-            <p class="mg-b-5" id="roomDeleteSuccessMessage">룸이 삭제되었습니다.</p>
-        </div>
-        <div class="modal-footer justify-content-center">
-            <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
-        </div>
+            <div class="modal-body pd-20">
+                <p class="mg-b-5" id="roomDeleteSuccessMessage">룸이 삭제되었습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
+            </div>
         </div>
     </div>
 </div>
@@ -534,12 +540,12 @@
 <div class="modal fade" id="modalRoomDeleteBlocked" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content bd-0 tx-14">
-        <div class="modal-body pd-20">
-            <p class="mg-b-5" id="roomDeleteBlockedMessage">입주 중인 룸은 삭제할 수 없습니다.</p>
-        </div>
-        <div class="modal-footer justify-content-center">
-            <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
-        </div>
+            <div class="modal-body pd-20">
+                <p class="mg-b-5" id="roomDeleteBlockedMessage">입주 중인 룸은 삭제할 수 없습니다.</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
+            </div>
         </div>
     </div>
 </div>
@@ -548,59 +554,259 @@
 <div class="modal fade" id="columnSettingsModalReside" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-md" role="document">
         <div class="modal-content bd-0 tx-14">
-        <div class="modal-header pd-x-20">
-            <h6 class="tx-14 mg-b-0 tx-bold">컬럼 설정</h6>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 mg-b-0 tx-bold">컬럼 설정</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
 
-        <div class="modal-body pd-20">
-            <div class="row">
-            <?php
-                $columns = [
-                'room_number' => '룸 번호',
-                'room_type' => '룸 타입',
-                'room_status' => '룸 상태',
-                'company_name' => '사업자명',
-                'contract_type' => '계약 상태',  
-                'start_contract' => '계약 시작일',
-                'end_contract' => '계약 만료일',
-                'contract_month' => '계약 기간(월)',
-                'contract_money' => '결제금액',
-                'memo' => '메모',
-                'company_type' => '사업자유형',
-                'company_room' => '호수',
-                'payment_day' => '결제일',
-                'payment_method' => '결제수단',
-                'payment_receipt' => '계산서발행',
-                'company_item'       => '업종',
-                'company_industry'   => '업태',
-                'company_businessnum'   => '사업자등록번호',
-                'corporation_number'   => '법인등록번호',
-                'ceo_name'           => '대표자명',
-                'ceo_number'         => '대표자 연락처',
-                'company_address'    => '신규계약주소',
-                'sales_type'         => '매출구분',
-                'intro_money'        => '중개수수료',
-                ];
-                $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'column_setting'];
-            ?>
-            <?php foreach ($columns as $key => $label): ?>
-                <div class="col-6 mb-2">
-                <label class="ckbox">
-                    <input type="checkbox" class="column-toggle" data-column="<?= esc($key) ?>" <?= in_array($key, $defaultCheckedReside) ? 'checked' : '' ?>>
-                    <span><?= esc($label) ?></span>
-                </label>
+            <div class="modal-body pd-20">
+                <div class="row">
+                    <?php
+                    $columns = [
+                        'room_number' => '룸 번호',
+                        'room_type' => '룸 타입',
+                        'room_status' => '룸 상태',
+                        'company_name' => '사업자명',
+                        'contract_type' => '계약 상태',
+                        'start_contract' => '계약 시작일',
+                        'end_contract' => '계약 만료일',
+                        'contract_month' => '계약 기간(월)',
+                        'contract_money' => '결제금액',
+                        'memo' => '메모',
+                        'company_type' => '사업자유형',
+                        'company_room' => '호수',
+                        'payment_day' => '결제일',
+                        'payment_method' => '결제수단',
+                        'payment_receipt' => '계산서발행',
+                        'company_item'       => '업종',
+                        'company_industry'   => '업태',
+                        'company_businessnum'   => '사업자등록번호',
+                        'corporation_number'   => '법인등록번호',
+                        'ceo_name'           => '대표자명',
+                        'ceo_number'         => '대표자 연락처',
+                        'company_address'    => '신규계약주소',
+                        'sales_type'         => '매출구분',
+                        'intro_money'        => '중개수수료',
+                    ];
+                    $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'column_setting'];
+                    ?>
+                    <?php foreach ($columns as $key => $label): ?>
+                    <div class="col-6 mb-2">
+                        <label class="ckbox">
+                            <input type="checkbox" class="column-toggle" data-column="<?= esc($key) ?>"
+                                <?= in_array($key, $defaultCheckedReside) ? 'checked' : '' ?>>
+                            <span><?= esc($label) ?></span>
+                        </label>
+                    </div>
+                    <?php endforeach; ?>
                 </div>
-            <?php endforeach; ?>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="resetColumnsReside" class="btn btn-secondary btn-sm">기본값</button>
+                <button type="button" id="applyColumnsReside" class="btn btn-primary btn-sm">적용</button>
             </div>
         </div>
+    </div>
+</div>
 
-        <div class="modal-footer">
-            <button type="button" id="resetColumnsReside" class="btn btn-secondary btn-sm">기본값</button>
-            <button type="button" id="applyColumnsReside" class="btn btn-primary btn-sm">적용</button>
+<!-- 종료업체 컬럼설정 모달 -->
+<div class="modal fade" id="columnSettingsModalTerminated" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content bd-0 tx-14">
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 mg-b-0 tx-bold">컬럼 설정</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body pd-20">
+                <div class="row">
+                    <?php
+                    $columns = [
+                        'room_number' => '룸 번호',
+                        'room_type' => '룸 타입',
+                        'room_status' => '룸 상태',
+                        'company_name' => '사업자명',
+                        'contract_type' => '계약 상태',
+                        'start_contract' => '계약 시작일',
+                        'end_contract' => '계약 만료일',
+                        'contract_month' => '계약 기간(월)',
+                        'contract_money' => '결제금액',
+                        'memo' => '메모',
+                        'company_occupancy' => '업체 유형',
+                        'company_type' => '사업자유형',
+                        'company_room' => '호수',
+                        'payment_day' => '결제일',
+                        'payment_method' => '결제수단',
+                        'payment_receipt' => '계산서발행',
+                        'company_item'       => '업종',
+                        'company_industry'   => '업태',
+                        'company_businessnum'   => '사업자등록번호',
+                        'corporation_number'   => '법인등록번호',
+                        'ceo_name'           => '대표자명',
+                        'ceo_number'         => '대표자 연락처',
+                        'company_address'    => '신규계약주소',
+                        'sales_type'         => '매출구분',
+                        'intro_money'        => '중개수수료',
+                    ];
+                    $defaultCheckedTerminated = [
+                        'memo',
+                        'company_room',
+                        'company_name',
+                        'company_occupancy',
+                        'end_contract',
+                        'contract_month',
+                        'contract_money',
+                        'ceo_name',
+                        'ceo_number',
+                        'column_setting'
+                    ];
+                    ?>
+                    <?php foreach ($columns as $key => $label): ?>
+                    <div class="col-6 mb-2">
+                        <label class="ckbox">
+                            <input type="checkbox" class="column-toggle" data-column="<?= esc($key) ?>"
+                                <?= in_array($key, $defaultCheckedTerminated) ? 'checked' : '' ?>>
+                            <span><?= esc($label) ?></span>
+                        </label>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="resetColumnsTerminated" class="btn btn-secondary btn-sm">기본값</button>
+                <button type="button" id="applyColumnsTerminated" class="btn btn-primary btn-sm">적용</button>
+            </div>
         </div>
+    </div>
+</div>
+
+<!--  연장업체 컬럼설정 모달 -->
+<div class="modal fade" id="columnSettingsModalExtension" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content bd-0 tx-14">
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 mg-b-0 tx-bold">컬럼 설정</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body pd-20">
+                <div class="row">
+                    <?php
+                    $columns = [
+                        'room_number' => '룸 번호',
+                        'room_type' => '룸 타입',
+                        'room_status' => '룸 상태',
+                        'company_name' => '사업자명',
+                        'contract_type' => '계약 상태',
+                        'start_contract' => '계약 시작일',
+                        'end_contract' => '계약 만료일',
+                        'contract_month' => '계약 기간(월)',
+                        'contract_money' => '결제금액',
+                        'memo' => '메모',
+                        'company_type' => '사업자유형',
+                        'company_room' => '호수',
+                        'payment_day' => '결제일',
+                        'payment_method' => '결제수단',
+                        'payment_receipt' => '계산서발행',
+                        'company_item'       => '업종',
+                        'company_industry'   => '업태',
+                        'company_businessnum'   => '사업자등록번호',
+                        'corporation_number'   => '법인등록번호',
+                        'ceo_name'           => '대표자명',
+                        'ceo_number'         => '대표자 연락처',
+                        'company_address'    => '신규계약주소',
+                        'sales_type'         => '매출구분',
+                        'intro_money'        => '중개수수료',
+                    ];
+                    $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'column_setting'];
+                    ?>
+                    <?php foreach ($columns as $key => $label): ?>
+                    <div class="col-6 mb-2">
+                        <label class="ckbox">
+                            <input type="checkbox" class="column-toggle" data-column="<?= esc($key) ?>"
+                                <?= in_array($key, $defaultCheckedReside) ? 'checked' : '' ?>>
+                            <span><?= esc($label) ?></span>
+                        </label>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="resetColumnsExtension" class="btn btn-secondary btn-sm">기본값</button>
+                <button type="button" id="applyColumnsExtension" class="btn btn-primary btn-sm">적용</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 미수업체 컬럼설정 모달 -->
+<div class="modal fade" id="columnSettingsModalReceivable" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content bd-0 tx-14">
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 mg-b-0 tx-bold">컬럼 설정</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body pd-20">
+                <div class="row">
+                    <?php
+                    $columns = [
+                        'room_number' => '룸 번호',
+                        'room_type' => '룸 타입',
+                        'room_status' => '룸 상태',
+                        'company_name' => '사업자명',
+                        'contract_type' => '계약 상태',
+                        'start_contract' => '계약 시작일',
+                        'end_contract' => '계약 만료일',
+                        'contract_month' => '계약 기간(월)',
+                        'contract_money' => '결제금액',
+                        'memo' => '메모',
+                        'company_type' => '사업자유형',
+                        'company_room' => '호수',
+                        'payment_day' => '결제일',
+                        'payment_method' => '결제수단',
+                        'payment_receipt' => '계산서발행',
+                        'company_item'       => '업종',
+                        'company_industry'   => '업태',
+                        'company_businessnum'   => '사업자등록번호',
+                        'corporation_number'   => '법인등록번호',
+                        'ceo_name'           => '대표자명',
+                        'ceo_number'         => '대표자 연락처',
+                        'company_address'    => '신규계약주소',
+                        'sales_type'         => '매출구분',
+                        'intro_money'        => '중개수수료',
+                        'receivable_date'        => '미수 업체 등록일',
+                    ];
+                    $defaultCheckedReceivable = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'receivable_date', 'column_setting'];
+                    ?>
+                    <?php foreach ($columns as $key => $label): ?>
+                    <div class="col-6 mb-2">
+                        <label class="ckbox">
+                            <input type="checkbox" class="column-toggle" data-column="<?= esc($key) ?>"
+                                <?= in_array($key, $defaultCheckedReceivable) ? 'checked' : '' ?>>
+                            <span><?= esc($label) ?></span>
+                        </label>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" id="resetColumnsReceivable" class="btn btn-secondary btn-sm">기본값</button>
+                <button type="button" id="applyColumnsReceivable" class="btn btn-primary btn-sm">적용</button>
+            </div>
         </div>
     </div>
 </div>
@@ -609,31 +815,31 @@
 <div class="modal fade" id="modalNopayment" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content bd-0 tx-14">
-        <div class="modal-header pd-x-20">
-            <h6 class="tx-14 mg-b-0 tx-uppercase tx-inverse tx-bold">확인</h6>
-            <button type="button" class="close btn-close-nopayment" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-        <div class="modal-body pd-20">
-            <p class="mg-b-5">업체 상태를 “미수 업체”로 변경 시 해당 업체는<br>미수 업체 관리로 이동됩니다. 계속하시겠습니까?</p>
-        </div>
-        <div class="modal-footer justify-content-center">
-            <button type="button" class="btn btn-secondary tx-13 btn-cancel-nopayment">취소</button>
-            <button type="button" class="btn btn-primary tx-13" id="confirmNopayment">확인</button>
-        </div>
+            <div class="modal-header pd-x-20">
+                <h6 class="tx-14 mg-b-0 tx-uppercase tx-inverse tx-bold">확인</h6>
+                <button type="button" class="close btn-close-nopayment" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body pd-20">
+                <p class="mg-b-5">업체 상태를 “미수 업체”로 변경 시 해당 업체는<br>미수 업체 관리로 이동됩니다. 계속하시겠습니까?</p>
+            </div>
+            <div class="modal-footer justify-content-center">
+                <button type="button" class="btn btn-secondary tx-13 btn-cancel-nopayment">취소</button>
+                <button type="button" class="btn btn-primary tx-13" id="confirmNopayment">확인</button>
+            </div>
         </div>
     </div>
 </div>
 
-    <!-- 📌 메모 수정 모달 -->
-    <div class="modal fade" id="memoModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-md" role="document">
-            <div class="modal-content bd-0 tx-14">
+<!-- 📌 메모 수정 모달 -->
+<div class="modal fade" id="memoModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content bd-0 tx-14">
             <div class="modal-header pd-x-20">
                 <h6 class="tx-14 tx-bold mg-b-0">메모</h6>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
 
@@ -646,36 +852,38 @@
                 <button type="button" class="btn btn-primary" id="btnSaveMemo">저장</button>
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">취소</button>
             </div>
-            </div>
         </div>
     </div>
-    
-    <script src="<?= base_url('assets/lib/jquery/jquery.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/popper.js/popper.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/bootstrap/bootstrap.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/perfect-scrollbar/js/perfect-scrollbar.jquery.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/moment/moment.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/jquery-ui/jquery-ui.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/jquery-switchbutton/jquery.switchButton.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/peity/jquery.peity.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/highlightjs/highlight.pack.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/select2/js/select2.min.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/jquery-toggles/toggles.min.js'); ?>"></script>
-    <script src="<?= base_url('assets/lib/jt.timepicker/jquery.timepicker.js'); ?>"></script>
-    <!-- <script src="<?= base_url('assets/lib/spectrum/spectrum.js'); ?>"></script> -->
-    <!-- <script src="<?= base_url('assets/lib/jquery.maskedinput/jquery.maskedinput.js'); ?>"></script> -->
-    <!-- <script src="<?= base_url('assets/lib/bootstrap-tagsinput/bootstrap-tagsinput.js'); ?>"></script> -->
-    <!-- <script src="<?= base_url('assets/lib/ion.rangeSlider/js/ion.rangeSlider.min.js'); ?>"></script> -->
-    <script src="<?= base_url('assets/lib/parsleyjs/parsley.js'); ?>"></script>
-    <!-- <script src="<?= base_url('assets/lib/datatables/jquery.dataTables.js'); ?>"></script> -->
-    <!-- <script src="<?= base_url('assets/lib/datatables-responsive/dataTables.responsive.js'); ?>"></script> -->
+</div>
+
+<script src="<?= base_url('assets/lib/jquery/jquery.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/popper.js/popper.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/bootstrap/bootstrap.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/perfect-scrollbar/js/perfect-scrollbar.jquery.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/moment/moment.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/jquery-ui/jquery-ui.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/jquery-switchbutton/jquery.switchButton.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/peity/jquery.peity.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/highlightjs/highlight.pack.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/select2/js/select2.min.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/jquery-toggles/toggles.min.js'); ?>"></script>
+<script src="<?= base_url('assets/lib/jt.timepicker/jquery.timepicker.js'); ?>"></script>
+<!-- <script src="<?= base_url('assets/lib/spectrum/spectrum.js'); ?>"></script> -->
+<!-- <script src="<?= base_url('assets/lib/jquery.maskedinput/jquery.maskedinput.js'); ?>"></script> -->
+<!-- <script src="<?= base_url('assets/lib/bootstrap-tagsinput/bootstrap-tagsinput.js'); ?>"></script> -->
+<!-- <script src="<?= base_url('assets/lib/ion.rangeSlider/js/ion.rangeSlider.min.js'); ?>"></script> -->
+<script src="<?= base_url('assets/lib/parsleyjs/parsley.js'); ?>"></script>
+<!-- <script src="<?= base_url('assets/lib/datatables/jquery.dataTables.js'); ?>"></script> -->
+<!-- <script src="<?= base_url('assets/lib/datatables-responsive/dataTables.responsive.js'); ?>"></script> -->
 
 <script src="<?= base_url('assets/js/bracket.js'); ?>"></script>
 
-    <script src="<?= base_url('js/common.js'); ?>"></script>
+<script src="<?= base_url('js/common.js'); ?>"></script>
+<script src="<?= base_url('js/current_time.js'); ?>"></script>
+
 
 <?= $this->renderSection('script_add'); ?>
 
 </body>
-</html>
 
+</html>

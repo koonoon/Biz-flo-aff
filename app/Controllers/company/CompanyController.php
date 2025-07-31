@@ -201,7 +201,7 @@ class CompanyController extends BaseController
             'filterStatus'        => $filterStatus,
             'latestContractType'  => $latestContract['contract_type'] ?? null,
             'latestContract'      => $latestContract,
-            'staffs'              => $staffs, 
+            'staffs'              => $staffs,
         ]);
     }
 
@@ -341,7 +341,7 @@ class CompanyController extends BaseController
             $company['id'] = $company['company_id'];
         }
 
-        return view('company/modal_memo', ['company' => $company]);
+        return view('company/modal_memo', ['row' => $company]);
     }
 
     // 종료 업체 관리 - 메모 수정
@@ -372,8 +372,8 @@ class CompanyController extends BaseController
             $filters['keyword']     = $keyword;
         }
 
-    $roomModel = new \App\Models\RoomModel();
-    $resideCompanies = $roomModel->getResideCompanyList($sort, $order, 10, $filters); // ✅ filters 전달해야 함
+        $roomModel = new \App\Models\RoomModel();
+        $resideCompanies = $roomModel->getResideCompanyList($sort, $order, 10, $filters); // ✅ filters 전달해야 함
 
         $data = [
             'resideCompanies' => $resideCompanies,
@@ -384,10 +384,10 @@ class CompanyController extends BaseController
             'keyword'         => $keyword,
         ];
 
-    // ✅ AJAX 요청이면 partial 뷰만 반환
-    if ($this->request->isAJAX()) {
-        return view('company/reside_partial', $data);
-    }
+        // ✅ AJAX 요청이면 partial 뷰만 반환
+        if ($this->request->isAJAX()) {
+            return view('company/reside_partial', $data);
+        }
 
         return view('company/reside_company', $data);
     }
@@ -398,10 +398,10 @@ class CompanyController extends BaseController
         $db = \Config\Database::connect();
         $userId = auth()->user()->id ?? null;
         $rooms = $db->table('room_info')
-                    ->where('room_status', 'E') // 사용 가능한 룸만
-                    ->where('user_id', $userId)
-                    ->get()
-                    ->getResultArray();
+            ->where('room_status', 'E') // 사용 가능한 룸만
+            ->where('user_id', $userId)
+            ->get()
+            ->getResultArray();
 
         return view('company/modal_register_reside', [
             'rooms' => $rooms
@@ -437,8 +437,8 @@ class CompanyController extends BaseController
                 'company_name'      => $post['company_name'],
                 'company_type'      => $post['company_type'],
                 'company_occupancy' => 'Y',
-                'company_room'      => $post['company_room'],  
-                'room_id'           => $roomId,                
+                'company_room'      => $post['company_room'],
+                'room_id'           => $roomId,
                 'company_number'    => $companyNumber,
                 'company_status'    => '1',
                 'company_businessnum'    => $post['company_businessnum'],
@@ -521,12 +521,12 @@ class CompanyController extends BaseController
         }
 
         $roomList = $roomModel
-        ->groupStart()
+            ->groupStart()
             ->where('room_status', 'E') // 공실
             ->orWhere('id', $company['room_id']) // 현재 업체가 사용하는 룸
-        ->groupEnd()
-        ->orderBy('room_number', 'asc') // 룸번호순 정렬
-        ->findAll();
+            ->groupEnd()
+            ->orderBy('room_number', 'asc') // 룸번호순 정렬
+            ->findAll();
 
         // 2. 담당자 목록
         $staffs = $staffModel
@@ -582,7 +582,7 @@ class CompanyController extends BaseController
 
         $companyModel = new \App\Models\CompanyModel();
         $staffModel = new \App\Models\CompanyStaffModel();
-        
+
 
         // ✅ 유효성 검사 또는 기본 값 처리
         $companyData = [
@@ -590,7 +590,7 @@ class CompanyController extends BaseController
             'company_room'       => $request->getPost('company_room'),
             'company_type'       => $request->getPost('company_type'),
             'ceo_name'           => $request->getPost('ceo_name'),
-            'company_businessnum'=> $request->getPost('company_businessnum'),
+            'company_businessnum' => $request->getPost('company_businessnum'),
             'corporation_number' => $request->getPost('corporation_number'),
             'ceo_number'         => $request->getPost('ceo_number'),
             'resident_number'    => $request->getPost('resident_number'),
@@ -624,14 +624,73 @@ class CompanyController extends BaseController
             $staffModel->insertBatch($staffs);
         }
 
-         if ($request->getPost('contract_type') === '3') {
+        if ($request->getPost('contract_type') === '3') {
             return redirect()->to(site_url('company/reside-detail/' . $id))
-                            ->with('save_result', 'success')
-                            ->with('open_extend_modal', true);
+                ->with('save_result', 'success')
+                ->with('open_extend_modal', true);
         }
 
         return redirect()->to(site_url('company/reside-detail/' . $id))
-                        ->with('save_result', 'success');
+            ->with('save_result', 'success');
     }
 
+    public function extension()
+    {
+        $request = service('request');
+        $filters = [
+            'company_type'   => $request->getGet('company_type'),
+            'search_type'    => $request->getGet('search_type'),
+            'keyword'        => trim($request->getGet('keyword')),
+            'extend_months'  => (int) ($request->getGet('extend_months') ?? setting('Extend.StandardMonths') ?? 1),
+        ];
+
+        // 주차 관련 계산 추가
+
+        $today = new \DateTimeImmutable();
+        $endDate = $today->modify("+{$filters['extend_months']} months");
+
+        $totalDays = $today->diff($endDate)->days;
+        $totalWeeks = (int) ceil($totalDays / 7);
+
+        $period = $request->getGet('period') ?? 'week1';
+        preg_match('/week(\d+)/', $period, $matches);
+        $weekIndex = isset($matches[1]) ? (int)$matches[1] : 1;
+
+        $filters['start_range'] = $today->modify('+' . ($weekIndex - 1) . ' weeks')->format('Y-m-d');
+        $filters['end_range']   = $today->modify('+' . $weekIndex . ' weeks')->format('Y-m-d');
+
+        // 📌 모델 호출
+        $model = new \App\Models\CompanyModel();
+        $data['companies'] = $model->getExtensionCompanyList($filters, 10);
+        $data['pager']     = $model->pager;
+
+        // 📌 뷰에 필요한 값 전달
+        $model = new \App\Models\CompanyModel();
+
+        $userId = auth()->user()->id ?? null;
+        $data['companies'] = $model->getExtensionCompanyList($filters, 10, $userId);
+        $data['pager']     = $model->pager;
+
+        $data['filters']      = $filters;
+        $data['period']       = $period;
+        $data['totalWeeks']   = $totalWeeks;
+
+        return view('company/extension_company', $data);
+    }
+
+    // 미수 업체 관리 리스트
+    public function receivableList()
+    {
+        $searchType = $this->request->getGet('search_type');
+        $keyword = $this->request->getGet('keyword');
+
+        // ✅ 서비스에서 전체 데이터 다 받아옴
+        $data = $this->companyService->getReceivableCompanies($searchType, $keyword);
+
+        // ✅ 필요하면 그대로 변수 넣어줌
+        $data['search_type'] = $searchType;
+        $data['keyword'] = $keyword;
+
+        return view('company/receivable_company', $data);
+    }
 }
