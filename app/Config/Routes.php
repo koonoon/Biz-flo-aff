@@ -68,7 +68,7 @@ $routes->get('company/getFilteredContracts/(:num)', 'Company\CompanyController::
 $routes->post('contract/end', 'Contract\ContractController::end');
 
 // 종료 업체 관리
-$routes->get('company/terminated', 'company\CompanyController::terminatedList');
+$routes->get('company/terminated', 'Company\CompanyController::terminatedList');
 
 // 종료 업체 관리 - 메모 수정
 $routes->get('company/getMemoModal', 'Company\CompanyController::getMemoModal');
@@ -102,7 +102,12 @@ $routes->get('company/extension', 'Company\CompanyController::extension');
 //연장 업체 만료 설정
 $routes->get('extension', 'Company\ExtensionCompanyController::index');
 //연장 업체 메모 수정
-$routes->post('company/updateMemo/(:num)', 'Company\CompanyController::updateMemo/$1');
+$routes->post('ompany/updateMemo/(:num)', 'Company\CompanyController::updateMemo/$1');
+
+// 미수 업체 관리
+$routes->get('company/receivable', 'Company\CompanyController::receivableList');
+
+
 // ----------------------------------------------------------------------------
 
 // ----------------------------------------------------------------------------
