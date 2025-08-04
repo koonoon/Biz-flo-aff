@@ -111,6 +111,10 @@ $routes->post('ompany/updateMemo/(:num)', 'Company\CompanyController::updateMemo
 // 미수 업체 관리
 $routes->get('company/receivable', 'Company\CompanyController::receivableList');
 
+// 엑셀 업로드
+$routes->post('company/excel-upload', 'Company\CompanyController::excelUpload');
+// 엑셀 양식 다운로드
+$routes->get('company/template', 'Company\\CompanyController::downloadTemplate');
 
 // ----------------------------------------------------------------------------
 

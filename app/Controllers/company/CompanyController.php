@@ -11,6 +11,7 @@ use App\Models\CompanyStaffModel;
 use App\Libraries\FileHandler;
 use CodeIgniter\Shield\Models\UserModel;
 use function auth;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class CompanyController extends BaseController
 {
@@ -693,4 +694,406 @@ class CompanyController extends BaseController
 
         return view('company/receivable_company', $data);
     }
+
+    private function norm($v): string 
+    {
+        $s = (string)$v;
+        $s = preg_replace('/\x{00A0}|\x{200B}|\x{200C}|\x{200D}/u', '', $s); // NBSP/제로폭 제거
+        return trim($s);
+    }
+    private function s($row, $i){ return trim((string)($row[$i] ?? '')); }           // 문자열
+    private function onlyDigits($s){ return preg_replace('/\D+/', '', (string)$s); } // 숫자만
+    private function isEmail($s){ return $s && filter_var($s, FILTER_VALIDATE_EMAIL); }
+    private const REQ_COMPANY_BASE = [0 => '호수', 1 => '사업자유형', 2 => '사업자명', 3 => '대표자명', 4 => '사업자등록번호'];
+    private const REQ_CONTRACT = [
+        0 => '호수', 1 => '사업자명', 2 => '계약일', 3 => '계약시작일', 4 => '계약만료일',
+        5 => '결제금액', 6 => '결제수단', 7 => '상태'
+    ];
+    private function normRoom(?string $s): string {
+        $s = trim((string)$s);
+        if (function_exists('mb_convert_kana')) $s = mb_convert_kana($s, 'as', 'UTF-8'); // 전각→반각
+        $s = preg_replace('/\s+/', '', $s);                  // 공백 제거
+        return preg_replace('/(호실|호수|호)$/u', '', $s);    // '호/호실/호수' 제거 → "1001호" ≡ "1001"
+    }
+    //엑셀 업로드
+   public function excelUpload()
+    {
+        try {
+            $file = $this->request->getFile('excel_file');
+            if (!$file || !$file->isValid()) {
+                session()->setFlashdata([
+                    'excel_status'  => 'system_error',
+                    'excel_message' => '엑셀 파일이 유효하지 않습니다.'
+                ]);
+                return redirect()->back();
+            }
+
+            $spreadsheet = IOFactory::load($file->getTempName());
+
+            $db = \Config\Database::connect();
+            $db->transBegin();
+
+            $companyModel  = new CompanyModel($db);
+            $staffModel    = new CompanyStaffModel($db);
+            $contractModel = new ContractModel($db);
+
+            // ===== 시트1: 업체정보 =====
+            $companySheet = $spreadsheet->getSheet(0);
+            $companyRows  = $companySheet->toArray();
+            $companyMap   = [];
+
+            $errorsCompany = [];
+            $insertedCount = 0;
+            
+            $roomsToCheckNorm = [];
+            foreach ($companyRows as $i => $row) {
+                if ($i < 5) continue;
+                $room  = trim((string)($row[0] ?? ''));
+                $ctype = $this->mapCompanyType($row[1] ?? '');
+                $name  = trim((string)($row[2] ?? ''));
+                if ($room === '' && ($row[1] ?? '') === '' && $name === '') continue; // 완전 빈 줄
+                if ($room === '' || $ctype === null || $name === '') continue;        // 필수 미충족은 제외
+                $roomsToCheckNorm[] = $this->normRoom($room);
+            }
+            $roomsToCheckNorm = array_values(array_unique($roomsToCheckNorm));
+
+            $existingRoomsNorm = [];
+            if ($roomsToCheckNorm) {
+                $db = \Config\Database::connect();
+                $in = implode(',', array_fill(0, count($roomsToCheckNorm), '?'));
+                // DB에 저장된 값에서 공백/‘호’ 제거 후 비교
+                $params = array_merge([auth()->id()], $roomsToCheckNorm);
+                $sql  = "SELECT company_room
+                        FROM company_info
+                        WHERE user_id = ?
+                        AND REPLACE(REPLACE(company_room,' ',''),'호','') IN ($in)";
+                $rows = $db->query($sql, $params)->getResultArray();
+                foreach ($rows as $r) {
+                    $existingRoomsNorm[$this->normRoom($r['company_room'] ?? '')] = true;
+                }
+            }
+            /* 같은 엑셀 파일 내 중복 추적 */
+            $seenRoomNormInFile = [];
+
+            foreach ($companyRows as $i => $row) {
+                if ($i < 5) continue; // 헤더 5행 스킵
+                $excelRowNo = $i + 1;
+
+                $room         = $this->s($row, 0);
+                $roomNorm    = $this->normRoom($room);
+                $ctypeMapped  = $this->mapCompanyType($row[1] ?? '');
+                $cTypeLabel   = $this->s($row, 1);
+                $name         = $this->s($row, 2);
+                $ceoEmail     = $this->s($row, 10);
+                $bizRaw       = $this->s($row, 4);
+                $corpRaw      = $this->s($row, 5);
+
+                // 완전 빈 줄은 무시
+                if ($room === '' && $cTypeLabel === '' && $name === '') continue;
+
+                // 1) 필수값 누락 체크
+                $missing = [];
+                foreach (self::REQ_COMPANY_BASE as $idx => $label) {
+                    if ($this->s($row, $idx) === '') $missing[] = $label;
+                }
+                if ($ctypeMapped === null) { // 매핑 실패도 필수 누락 취급
+                    $missing[] = '사업자유형(값 불일치)';
+                }
+                // 개인/법인에 따른 식별번호 필수
+                $isCorp = ($ctypeMapped === 'C'); // 프로젝트의 실제 매핑값에 맞게 조정
+                if ($isCorp) {
+                    if ($corpRaw === '') $missing[] = '법인등록번호';
+                } else {
+                    if ($bizRaw === '')  $missing[] = '사업자등록번호';
+                }
+                if (!empty($missing)) {
+                    $errorsCompany[] = ['row' => $excelRowNo, 'reason' => '필수값 누락: '.implode(', ', $missing)];
+                    continue;
+                }
+
+                // 2) 형식 체크
+                // 사업자/법인등록번호 형식(숫자-하이픈 허용)
+                if ($bizRaw !== '' && !preg_match('/^\d{3}-?\d{2}-?\d{5}$/', $bizRaw)) {
+                    $errorsCompany[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 사업자등록번호(예: 123-45-67890)'];
+                    continue;
+                }
+                if ($corpRaw !== '' && !preg_match('/^\d{4}-?\d{2}-?\d{6}-?\d$/', $corpRaw)) {
+                    $errorsCompany[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 법인등록번호(예: 1234-12-123456-1)'];
+                    continue;
+                }
+                if ($ceoEmail !== '' && !$this->isEmail($ceoEmail)) {
+                    $errorsCompany[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 대표자 이메일'];
+                    continue;
+                }
+                if (isset($existingRoomsNorm[$roomNorm]) || isset($seenRoomNormInFile[$roomNorm])) {
+                    $errorsCompany[] = ['row' => $excelRowNo, 'reason' => '중복: 호수'];
+                    continue; // 저장하지 않음
+                }
+
+                // 3) 통과 → 회사 저장
+                $companyId = $companyModel->insert([
+                    'user_id'              => auth()->id(),
+                    'company_room'         => $room,
+                    'company_type'         => $ctypeMapped,
+                    'company_name'         => $name,
+                    'ceo_name'             => $this->s($row, 3),
+                    'company_businessnum'  => $bizRaw,
+                    'corporation_number'   => $corpRaw,
+                    'resident_number'      => explode('-', (string)($row[6] ?? ''))[0] ?? null,
+                    'resident_number_back' => explode('-', (string)($row[6] ?? ''))[1] ?? null,
+                    'company_industry'     => $this->s($row, 7),
+                    'company_item'         => $this->s($row, 8),
+                    'ceo_number'           => $this->s($row, 9),
+                    'ceo_email'            => $ceoEmail,
+                    'company_address'      => $this->s($row, 11),
+                    'memo'                 => $this->s($row, 21),
+                    'company_occupancy'    => 'N',
+                    'company_status'       => 1,
+                    'created_at'           => date('Y-m-d H:i:s'),
+                ], true);
+
+                $insertedCount++;
+                $key = $this->normRoom($room) . '|' . $this->norm($name);
+                $companyMap[$key] = $companyId;
+                $seenRoomNormInFile[$roomNorm] = true;
+
+                // 담당자 1~3 (선택) — 기존 로직 그대로
+                if ($this->s($row, 12) !== '') {
+                    $staffModel->insert([
+                        'company_id'     => $companyId,
+                        'costaff_name'   => $this->s($row, 12),
+                        'costaff_email'  => $this->s($row, 13),
+                        'costaff_mobile' => $this->s($row, 14),
+                        'created_at'     => date('Y-m-d H:i:s'),
+                    ]);
+                }
+                if ($this->s($row, 15) !== '') {
+                    $staffModel->insert([
+                        'company_id'     => $companyId,
+                        'costaff_name'   => $this->s($row, 15),
+                        'costaff_email'  => $this->s($row, 16),
+                        'costaff_mobile' => $this->s($row, 17),
+                        'created_at'     => date('Y-m-d H:i:s'),
+                    ]);
+                }
+                if ($this->s($row, 18) !== '') { // 인덱스 보정(18~20)
+                    $staffModel->insert([
+                        'company_id'     => $companyId,
+                        'costaff_name'   => $this->s($row, 18),
+                        'costaff_email'  => $this->s($row, 19),
+                        'costaff_mobile' => $this->s($row, 20),
+                        'created_at'     => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
+
+            // ===== 시트2: 계약정보 =====
+            $contractSheet  = $spreadsheet->getSheet(1);
+            $contractRows   = $contractSheet->toArray();
+            $contractModel  = new ContractModel();
+
+            $errorsContract = [];
+
+            foreach ($contractRows as $i => $row) {
+                if ($i < 5) continue;
+                $excelRowNo = $i + 1;
+
+                $room2 = $this->normRoom($row[0] ?? '');
+                $name2 = $this->norm($row[1] ?? '');
+                if ($room2 === '' && $name2 === '') continue;
+
+                // 1) 필수값 누락
+                $missing = [];
+                foreach (self::REQ_CONTRACT as $idx => $label) {
+                    if ($this->s($row, $idx) === '') $missing[] = $label;
+                }
+                if (!empty($missing)) {
+                    $errorsContract[] = ['row' => $excelRowNo, 'reason' => '필수값 누락: '.implode(', ', $missing)];
+                    continue;
+                }
+
+                // 2) 시트1 매칭 실패
+                $key = $room2.'|'.$name2;
+                if (!isset($companyMap[$key])) {
+                    $errorsContract[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 시트1과 업체 매칭 실패'];
+                    continue;
+                }
+
+                // 3) 형식 체크
+                $contractDay   = $this->toDate($row[2] ?? '');
+                $startContract = $this->toDate($row[3] ?? '');
+                $endContract   = $this->toDate($row[4] ?? '');
+                if ($contractDay === null || $startContract === null || $endContract === null) {
+                    $errorsContract[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 날짜(계약일/시작/만료)'];
+                    continue;
+                }
+
+                if (!preg_match('/^\d+(?:,\d{3})*$/', $this->s($row, 5))) { // 330,000 형태 허용
+                    $errorsContract[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 결제금액(숫자)'];
+                    continue;
+                }
+
+                $payMethod = $this->mapPaymentMethod($row[6] ?? '');
+                $status    = $this->mapContractType($row[7] ?? ''); // 예시: 상태 매핑 함수 별도면 교체
+                if ($payMethod === null) {
+                    $errorsContract[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 결제수단'];
+                    continue;
+                }
+                if ($status === null) {
+                    $errorsContract[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 상태'];
+                    continue;
+                }
+
+                // 선택 필드 형식(있으면 검사)
+                $month = $this->s($row, 8);
+                if ($month !== '' && !ctype_digit($month)) {
+                    $errorsContract[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 계약기간(월)'];
+                    continue;
+                }
+                $intro = $this->s($row, 13);
+                if ($intro !== '' && !preg_match('/^\d+(?:,\d{3})*$/', $intro)) {
+                    $errorsContract[] = ['row' => $excelRowNo, 'reason' => '형식 오류: 중개수수료(숫자)'];
+                    continue;
+                }
+
+                // 4) 통과 → 계약 저장
+                $contractModel->insert([
+                    'company_id'        => $companyMap[$key],
+                    'contract_day'      => $contractDay,
+                    'start_contract'    => $startContract,
+                    'end_contract'      => $endContract,
+                    'contract_money'    => (int)str_replace(',', '', $this->s($row, 5)),
+                    'payment_method'    => $payMethod,
+                    'contract_type'     => $status,
+                    'contract_month'    => (int)($month ?: 0),
+                    'payment_receipt'   => $this->mapReceipt($row[9] ?? ''),
+                    'document_type'     => $this->mapDocType($row[10] ?? ''),
+                    'document_file'     => null,
+                    'sales_type'        => $this->mapSalesType($row[11] ?? ''),
+                    'coalition_company' => $this->s($row, 12),
+                    'intro_money'       => (int)str_replace(',', '', $intro ?: '0'),
+                    'created_at'        => date('Y-m-d H:i:s'),
+                ]);
+            }
+
+            // ===== 결과 =====
+            if (!empty($errorsCompany) || !empty($errorsContract)) {
+                $db->transRollback();
+                session()->setFlashdata([
+                    'excel_status'                => 'excel_error',
+                    'excel_error_company_detail'  => $errorsCompany,
+                    'excel_error_contract_detail' => $errorsContract,
+                ]);
+                return redirect()->back();
+            }
+
+            $db->transCommit();
+
+            session()->setFlashdata([
+                'excel_status' => 'success',
+                'excel_count'  => $insertedCount,
+            ]);
+            return redirect()->back();
+
+        } catch (\Throwable $e) {
+            if (isset($db) && $db->transStatus() !== false) {
+                $db->transRollback();
+            }
+            session()->setFlashdata([
+                'excel_status'  => 'system_error',
+                'excel_message' => '파일 처리 중 알 수 없는 오류가 발생했습니다.',
+            ]);
+            return redirect()->back();
+        }
+    }
+
+    private function toInt($val)
+    {
+        return (int) str_replace([',', '₩'], '', trim($val));
+    }
+
+    private function toDate($val)
+    {
+        return !empty($val) ? date('Y-m-d', strtotime($val)) : null;
+    }
+
+    private function mapCompanyType($val)
+    {
+        return match(trim($val)) {
+            '법인사업자' => 'C',
+            '개인사업자' => 'P',
+            '기타'       => 'E',
+            default => null,
+        };
+    }
+
+    private function mapPaymentMethod($val)
+    {
+        return match(trim($val)) {
+            '자동이체' => 'A',
+            '카드' => 'C',
+            '계좌이체' => 'B',
+            '방문카드' => 'V',
+            '자사몰' => 'J',
+            '스마트스토어' => 'S',
+            default => null,
+        };
+    }
+
+    private function mapContractType($val)
+    {
+        return match(trim($val)) {
+            '신규' => 1,
+            '이전' => 2,
+            '연장' => 3,
+            '재계약' => 4,
+            '종료' => 5,
+            '미수' => 6,
+            default => null,
+        };
+    }
+
+    private function mapReceipt($val)
+    {
+        return match(trim($val)) {
+            '세금계산서' => 2,
+            '현금영수증' => 3,
+            '미발행'     => 1,
+            default => null,
+        };
+    }
+
+    private function mapDocType($val)
+    {
+        return match(trim($val)) {
+            '전자계약' => 'E',
+            '서면계약' => 'P',
+            '미작성'   => 'N',
+            default => null,
+        };
+    }
+
+    private function mapSalesType($val)
+    {
+        return match(trim($val)) {
+            '외부로소개(개인)' => 'IP',
+            '외부로소개(법인)' => 'IC',
+            '외부소개(개인)'   => 'RP',
+            '외부소개(법인)'   => 'RC',
+            '자체'            => 'SF',
+            '부가서비스'      => 'SE',
+            default => null,
+        };
+    }
+
+    // 엑셀 양식 다운로드
+    public function downloadTemplate()
+    {
+        $path = FCPATH . 'assets/templates/virtual_company_template.xlsx'; // 실제 경로/파일명으로 변경
+        if (!is_file($path)) {
+            return redirect()->back()->with('error', '양식 파일을 찾을 수 없습니다.');
+        }
+        return $this->response->download($path, null);
+    }
+
 }
