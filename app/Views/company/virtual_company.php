@@ -314,7 +314,7 @@
 
 
         <div id="modalContainer"></div>
-
+        <?= view('company/modal_excel_upload'); ?>              
         <?= $this->endSection(); ?>
 
         <?= $this->section('script_add'); ?>
@@ -324,6 +324,7 @@
         <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
         <script src="<?= base_url('js/company/company_staff.js'); ?>"></script>
         <script src="<?= base_url('js/company/company_column_setting.js'); ?>"></script>
+        <script src="<?= base_url('js/company/excel_upload.js'); ?>"></script>
 
 
         <?= $this->endSection(); ?>
