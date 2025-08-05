@@ -4,8 +4,11 @@ namespace App\Services;
 
 use App\Models\CompanyModel;
 use App\Models\ContractModel;
+use App\Models\RoomModel;
 use App\Models\CompanyStaffModel;
+use Config\Database;
 use CodeIgniter\Database\Exceptions\DatabaseException;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class CompanyService
 {
@@ -277,5 +280,198 @@ class CompanyService
             'companies' => $companies,
             'pager' => $model->pager
         ];
+    }
+
+    // 상주 업체 엑셀 업로드
+    public function importResideExcel($file, int $userId)
+    {
+        $spreadsheet = IOFactory::load($file->getTempName());
+
+        $companyRows = $spreadsheet->getSheet(0)->toArray();
+        $contractRows = $spreadsheet->getSheet(1)->toArray();
+
+        $companyModel  = new CompanyModel();
+        $staffModel    = new CompanyStaffModel();
+        $contractModel = new ContractModel();
+        $roomModel     = new RoomModel();
+
+        $db = \Config\Database::connect();
+        $db->transBegin();
+
+        $companyMap = [];
+
+        // ✅ 시트1: 업체 정보 처리
+        foreach ($companyRows as $i => $row) {
+            if ($i < 7) continue;
+
+            $roomNumber   = trim($row[0]);
+            $companyRoom  = trim($row[1]);
+            $companyType  = $this->mapCompanyType(trim($row[2]));
+            $companyName  = trim($row[3]);
+
+            if (!$roomNumber || !$companyRoom || !$companyName || !$companyType) continue;
+
+            $room = $roomModel->where('room_number', $roomNumber)->first();
+            if (!$room) throw new \Exception("존재하지 않는 룸번호입니다: {$roomNumber}");
+
+            $exists = $companyModel->where('company_room', $companyRoom)->first();
+            if ($exists) throw new \Exception("이미 등록된 호수입니다: {$companyRoom}");
+
+            $companyModel->insert([
+                'room_id'             => $room['id'],
+                'company_room'        => $companyRoom,
+                'company_type'        => $companyType,
+                'company_name'        => $companyName,
+                'ceo_name'            => trim($row[4]),
+                'company_businessnum' => trim($row[5]),
+                'corporation_number'  => trim($row[6]),
+                'resident_number'     => trim($row[7]),
+                'company_industry'    => trim($row[8]),
+                'company_item'        => trim($row[9]),
+                'ceo_number'          => trim($row[10]),
+                'ceo_email'           => trim($row[11]),
+                'company_address'     => trim($row[12]),
+                'memo'                => trim($row[13]),
+                'user_id'             => $userId,
+            ]);
+
+            $companyId = $companyModel->getInsertID();
+            $companyMap[$companyRoom . '|' . $companyName] = $companyId;
+            
+            $roomModel->update($room['id'], ['room_status' => 'F']);
+            
+            for ($j = 0; $j < 3; $j++) {
+                $name  = trim($row[13 + $j * 3]);
+                $email = trim($row[14 + $j * 3]);
+                $phone = trim($row[15 + $j * 3]);
+
+                if ($name || $email || $phone) {
+                    $staffModel->insert([
+                        'company_id'     => $companyId,
+                        'costaff_name'   => $name,
+                        'costaff_email'  => $email,
+                        'costaff_mobile' => $phone,
+                    ]);
+                }
+            }
+        }
+
+        // ✅ 시트2: 계약 정보 처리
+        foreach ($contractRows as $i => $row) {
+            if ($i < 8) continue;
+
+            $companyRoom = isset($row[0]) ? trim($row[0]) : '';
+            $companyName = isset($row[1]) ? trim($row[1]) : '';
+            $key = $companyRoom . '|' . $companyName;
+            if (!$companyRoom || !$companyName) {
+                log_message('error', "[엑셀] 계약정보 키 생성 실패 - companyRoom: {$companyRoom}, companyName: {$companyName}");
+                continue;
+            }
+
+            log_message('debug', '[엑셀] 계약 시트 키: ' . $key);
+            log_message('debug', '[엑셀] 등록된 회사 키 목록: ' . json_encode(array_keys($companyMap), JSON_UNESCAPED_UNICODE));
+
+            if (!isset($companyMap[$key])) {
+                throw new \Exception("계약정보에 등록되지 않은 업체입니다: {$companyRoom} ({$companyName})");
+            }
+
+            $contractModel->insert([
+                'company_id'        => $companyMap[$key],
+                'contract_day'      => $this->toDate($row[2]),
+                'start_contract'    => $this->toDate($row[3]),
+                'end_contract'      => $this->toDate($row[4]),
+                'contract_money'    => $this->toInt($row[5]),
+                'payment_method'    => $this->mapPaymentMethod($row[6]),
+                'contract_type'     => $this->mapContractType($row[7]),
+                'contract_month'    => (int) $row[8],
+                'payment_receipt'   => $this->mapReceipt($row[9]),
+                'document_type'     => $this->mapDocType($row[10]),
+                'sales_type'        => $this->mapSalesType($row[11]),
+                'coalition_company' => trim($row[12]),
+                'intro_money'       => $this->toInt($row[13]),
+            ]);
+        }
+
+        $db->transCommit();
+        return count($companyMap);
+    }
+
+    private function toDate($val)
+    {
+        return !empty($val) ? date('Y-m-d', strtotime($val)) : null;
+    }
+
+    private function toInt($val)
+    {
+        return (int) str_replace([',', '₩'], '', trim($val));
+    }
+
+    private function mapCompanyType($val)
+    {
+        return match(trim($val)) {
+            '법인사업자' => 'C',
+            '개인사업자' => 'P',
+            '기타'       => 'E',
+            default => null,
+        };
+    }
+
+    private function mapPaymentMethod($val)
+    {
+        return match(trim($val)) {
+            '자동이체' => 'A',
+            '카드' => 'C',
+            '계좌이체' => 'B',
+            '방문카드' => 'V',
+            '자사몰' => 'J',
+            '스마트스토어' => 'S',
+            default => null,
+        };
+    }
+
+    private function mapContractType($val)
+    {
+        return match(trim($val)) {
+            '신규' => 1,
+            '이전' => 2,
+            '연장' => 3,
+            '재계약' => 4,
+            '종료' => 5,
+            '미수' => 6,
+            default => null,
+        };
+    }
+
+    private function mapReceipt($val)
+    {
+        return match(trim($val)) {
+            '세금계산서' => 2,
+            '현금영수증' => 3,
+            '미발행'     => 1,
+            default => null,
+        };
+    }
+
+    private function mapDocType($val)
+    {
+        return match(trim($val)) {
+            '전자계약' => 'E',
+            '서면계약' => 'P',
+            '미작성'   => 'N',
+            default => null,
+        };
+    }
+
+    private function mapSalesType($val)
+    {
+        return match(trim($val)) {
+            '외부로소개(개인)' => 'IP',
+            '외부로소개(법인)' => 'IC',
+            '외부소개(개인)'   => 'RP',
+            '외부소개(법인)'   => 'RC',
+            '자체'            => 'SF',
+            '부가서비스'      => 'SE',
+            default => null,
+        };
     }
 }

@@ -37,8 +37,9 @@
                 <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters"
                     data-reset-url="<?= site_url('company/reside') ?>">초기화</button>
 
-                <div class="d-flex ml-auto gap-2">
+                <div class="d-flex ml-auto gap-2 edit-top">
                     <button class="btn btn-success btn-sm roomset">+ 룸 세팅</button>
+                    <button type="button" class="btn btn-success btn-sm reside_excel">+ 엑셀 대량 등록</button>
                     <button type="button" class="btn btn-primary btn-sm" id="btnOpenResideModal"
                         data-url="<?= site_url('company/reside-modal') ?>">+ 상주 업체 신규 등록</button>
                 </div>
@@ -330,6 +331,7 @@
 <div id="modalContainer"></div>
 
 <?= $this->include('company/room_setting_modal'); ?>
+<?= $this->include('company/modal_excel_reside_upload'); ?>
 <?= $this->endSection(); ?>
 
 <?= $this->section('script_add'); ?>
@@ -338,5 +340,6 @@
 <script src="<?= base_url('js/company/reside_company_column_setting.js'); ?>"></script>
 <script src="<?= base_url('js/company/room_setting.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_reside.js'); ?>"></script>
+<script src="<?= base_url('js/company/excel_reside_upload.js'); ?>"></script>
 
 <?= $this->endSection(); ?>
