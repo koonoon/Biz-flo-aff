@@ -235,7 +235,7 @@
   <!-- 계약 상태 필터 -->
   <div id="contractSection" class="mb-3" data-company-id="<?= esc($company['id']) ?>">
     <label for="contract_status" class="d-block mb-1 tx-bold ">상태</label>
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 bot-search">
       <select id="contract_status" class="form-control form-control-sm wd-120 constatus">
         <option value="">전체</option>
         <option value="1" <?= $filterStatus == '1' ? 'selected' : '' ?>>신규</option>

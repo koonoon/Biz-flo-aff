@@ -107,7 +107,7 @@ class LoginController extends BaseLoginController
             return redirect()->route('login')->with('error', '접근할 수 있는 권한이 없습니다.');
         }
 
-        return redirect()->to(config('Auth')->loginRedirect())->withCookies();
+        return redirect()->to(site_url('dashboard'))->withCookies();
     }
 
     /**
