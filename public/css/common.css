@@ -58,7 +58,7 @@ input[type="number"] {
 }
 
 .modalline {
-  border-top: 1px solid #000;
+  border-top: 1px solid #B9B9B9;
 }
 
 .section-content {
@@ -248,6 +248,7 @@ th.sorted-desc::after {
 
 .br-section-wrapper {
   padding: 30px 20px;
+  border-radius: 10px;
 }
 
 .columnth {
@@ -399,9 +400,13 @@ td.open-memo-cell {
   background-color: #c9f3c4;
 }
 
+.nav-link {
+  color: #607D8B;
+}
+
 .nav-link.active {
   background-color: #f1f1f1;
-  color: #1a1a1a;
+  color: #226BEF;
   border-bottom: 2px solid #007bff;
   font-weight: bold;
 }
@@ -435,7 +440,7 @@ td.open-memo-cell {
 }
 
 .dashoffice {
-  height: 74% !important;
+  height: 77% !important;
 }
 
 .dashcost {
@@ -446,17 +451,65 @@ td.open-memo-cell {
   font-size: 2.5rem;
 }
 
-.dashcard {
-  height: 88% !important;
-}
-
-.dashcard-down {
-  height: 111% !important;
-}
-
 .dashdown {
   width: 50.5%;
 }
+
+.justify-content-between {
+  justify-content: space-between;
+  display: flex !important;
+}
+
+a.tx-black {
+  font-weight: 500 !important;
+}
+
+a.btn-light {
+  background-color: lightgray;
+}
+
+h3.tx-bold {
+  color: #000;
+  font-weight: bold;
+}
+
+.custom-padding {
+  padding: 30px 30px;
+}
+
+.shadow-bottom {
+  box-shadow: 0 4px 6px -4px rgba(0, 0, 0, 0.8) !important;
+}
+
+.weekfilter {
+  width: fit-content;   /* 내용에 맞게 너비 자동 조절 */
+  margin-left: 0;       /* 좌측 정렬 */
+  padding-left: 0;      /* 필요 시 패딩 제거 */
+}
+
+.h-74 {
+  height: 74%;
+}
+
+.custom-bg-gray {
+  background-color: #D9D9D9;
+}
+
+.rounded {
+  border-radius: 10px !important;
+}
+
+.custom-bg-dash {
+  color: #7A7A7A;
+  font-size: 18px;
+}
+
+.custom-mg-t {
+  margin-top: 19px;
+}
+
+.custom-p-3 {
+  padding: 1.25rem;
 
 .upload-dropzone{
   border: 2px dashed #cbd5e0;
