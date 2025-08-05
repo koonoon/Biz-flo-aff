@@ -273,7 +273,7 @@ class CompanyModel extends Model
     }
 
     // 종료 업체 관리    
-    public function getTerminatedList($perPage = 10, ?string $searchType = null, ?string $keyword = null)
+    public function getTerminatedList($perPage = 10, ?string $searchType = null, ?string $keyword = null, ?int $userId = null)
     {
         $builder = $this->select('
         company_info.id AS company_id,
@@ -291,6 +291,7 @@ class CompanyModel extends Model
         company_info.corporation_number,
         company_info.company_number,
         company_info.updated_at,
+        
         contract_info.start_contract,
         contract_info.end_contract,
         contract_info.contract_month,
@@ -301,6 +302,7 @@ class CompanyModel extends Model
         contract_info.payment_receipt,
         contract_info.sales_type,
         contract_info.intro_money,
+        
         room_info.room_number,
         room_info.room_type,
         room_info.room_status
@@ -309,6 +311,11 @@ class CompanyModel extends Model
             ->join('room_info', 'room_info.id = company_info.room_id', 'left')
             ->where('company_info.company_status', '2')
             ->groupBy('company_info.id');
+
+        // ✅ 로그인한 사용자로 필터링
+        if (!is_null($userId)) {
+            $builder->where('company_info.id', $userId);
+        }
 
         // 🔍 검색 조건
         if (!empty($searchType) && !empty($keyword)) {
@@ -331,8 +338,7 @@ class CompanyModel extends Model
         return $builder->orderBy('company_info.id', 'desc')->paginate($perPage);
     }
 
-    // 미수 업체 관리    
-    public function getReceivableList($perPage = 10, ?string $searchType = null, ?string $keyword = null)
+    public function getReceivableList($perPage = 10, ?string $searchType = null, ?string $keyword = null, ?int $userId = null)
     {
         $builder = $this->select('
         company_info.id AS company_id,
@@ -369,6 +375,7 @@ class CompanyModel extends Model
         contract_info.intro_money,
         contract_info.coalition_company,
         contract_info.receivable_date,
+        
         room_info.room_number,
         room_info.room_type,
         room_info.room_status
@@ -377,6 +384,11 @@ class CompanyModel extends Model
             ->join('room_info', 'room_info.id = company_info.room_id', 'left')
             ->where('contract_info.contract_type', '6')
             ->groupBy('company_info.id');
+
+        // ✅ 로그인한 사용자로 필터링
+        if (!is_null($userId)) {
+            $builder->where('company_info.id', $userId);
+        }
 
         // 🔍 검색 조건
         if (!empty($searchType) && !empty($keyword)) {

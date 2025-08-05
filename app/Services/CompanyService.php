@@ -140,17 +140,17 @@ class CompanyService
     }
 
     // 종료 업체 관리
-    public function getTerminatedCompanies(?string $searchType = null, ?string $keyword = null)
+    public function getTerminatedCompanies(?string $searchType = null, ?string $keyword = null, ?int $userId = null)
     {
         $model = $this->companyModel;
-        $companies = $model->getTerminatedList(10, $searchType, $keyword);
+        $companies = $model->getTerminatedList(10, $searchType, $keyword, $userId);
 
         return [
-                'companies' => $companies,
-                'pager' => $model->pager // ✅ 같이 리턴
-            ];
+            'companies' => $companies,
+            'pager' => $model->pager // ✅ 같이 리턴
+        ];
     }
-    
+
     // 종료 업체 관리 - 메모
     public function getCompanyById($id)
     {
@@ -181,7 +181,7 @@ class CompanyService
 
         return $result;
     }
-    
+
     public function registerResideCompany(array $data): bool
     {
         $companyModel = new \App\Models\CompanyModel();
@@ -212,14 +212,16 @@ class CompanyService
     }
 
     // 미수 업체 관리
-    public function getReceivableCompanies(?string $searchType = null, ?string $keyword = null)
+    public function getReceivableCompanies(?string $searchType = null, ?string $keyword = null, ?int $userId = null)
     {
         $model = $this->companyModel;
-        $companies = $model->getReceivableList(10, $searchType, $keyword);
+
+        // ✅ userId 전달
+        $companies = $model->getReceivableList(10, $searchType, $keyword, $userId);
 
         return [
-                'companies' => $companies,
-                'pager' => $model->pager // ✅ 같이 리턴
-            ];
+            'companies' => $companies,
+            'pager' => $model->pager
+        ];
     }
 }

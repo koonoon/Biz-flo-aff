@@ -4,7 +4,7 @@
 
 <div class="br-section-wrapper">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h6 class="tx-gray-800 tx-uppercase tx-bold mg-b-0">검색 및 필터</h6>
+        <h4 class="tx-gray-800 tx-uppercase tx-bold mg-b-0">비상주 업체 관리</h4>
         <!--
     <button type="button" class="btn btn-light btn-sm" id="toggleSearchFilter">
       <i class="fa fa-chevron-up"></i>
@@ -17,7 +17,7 @@
 
             <!-- ✅ 검색박스 줄 -->
             <div class="form-group">
-                <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10">
+                <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10 shadow-bottom">
                     <select id="searchTypeSelect" name="search_type" class="form-control wd-150 ht-40">
                         <option value="name_all" <?= ($search_type ?? '') === 'name_all' ? 'selected' : '' ?>>이름
                         </option>
@@ -35,8 +35,10 @@
           <i class="fa fa-times tx-16"></i>
         </button>
         -->
-        <button type="button" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
-        <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters" data-reset-url="<?= site_url('company/virtual') ?>">초기화</button>
+                    <img src="/assets/img/clear.png" alt="Clear" id="clearBtn" class="clearBtn">
+                    <button type="button" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
+                    <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters"
+                        data-reset-url="<?= site_url('company/virtual') ?>">초기화</button>
 
                     <div class="d-flex ml-auto gap-2">
                         <button class="btn btn-success btn-sm vir_excel">+ 엑셀 대량 등록</button>
@@ -141,7 +143,7 @@
         </form>
     </div>
 
-    <div class="br-section-wrapper">
+    <div class="br-section-wrapper shadow-bottom">
         <!--
   <div class="d-flex justify-content-between align-items-center mb-3">
     <button class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#columnSettingsModal"> 컬럼 설정</button>
@@ -150,7 +152,7 @@
 
         <div class="table-responsive" id="companyTableWrapper">
             <table class="table table-bordered table-hover tx-center vir-table">
-                <thead class="bg-gray-100">
+                <thead class="custom-bg-gray">
                     <tr>
                         <!--<th data-col="column_setting" ><i class="fa fa-gear" data-toggle="modal" data-target="#columnSettingsModal"></i></th>-->
                         <th data-col="column_setting" class="columnth">
@@ -302,7 +304,7 @@
                     <?php endforeach; ?>
                     <?php else: ?>
                     <tr>
-                        <td colspan="7">검색 결과가 없습니다.</td>
+                        <td colspan="18">검색 결과가 없습니다.</td>
                     </tr>
                     <?php endif; ?>
                 </tbody>
@@ -311,19 +313,20 @@
                 <?= $pager->links('default', 'pagenation') ?>
             </div>
         </div>
+    </div>
+</div>
+
+<div id="modalContainer"></div>
+
+<?= $this->endSection(); ?>
+
+<?= $this->section('script_add'); ?>
+<script src="<?= base_url('js/company/company_search.js'); ?>"></script>
+<script src="<?= base_url('js/company/company_input.js'); ?>"></script>
+<script src="<?= base_url('js/company/contract_day.js'); ?>"></script>
+<script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
+<script src="<?= base_url('js/company/company_staff.js'); ?>"></script>
+<script src="<?= base_url('js/company/company_column_setting.js'); ?>"></script>
 
 
-        <div id="modalContainer"></div>
-
-        <?= $this->endSection(); ?>
-
-        <?= $this->section('script_add'); ?>
-        <script src="<?= base_url('js/company/company_search.js'); ?>"></script>
-        <script src="<?= base_url('js/company/company_input.js'); ?>"></script>
-        <script src="<?= base_url('js/company/contract_day.js'); ?>"></script>
-        <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
-        <script src="<?= base_url('js/company/company_staff.js'); ?>"></script>
-        <script src="<?= base_url('js/company/company_column_setting.js'); ?>"></script>
-
-
-        <?= $this->endSection(); ?>
+<?= $this->endSection(); ?>

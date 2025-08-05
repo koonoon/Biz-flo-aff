@@ -320,8 +320,11 @@ class CompanyController extends BaseController
         $searchType = $this->request->getGet('search_type');
         $keyword = $this->request->getGet('keyword');
 
-        // ✅ 서비스에서 전체 데이터 다 받아옴
-        $data = $this->companyService->getTerminatedCompanies($searchType, $keyword);
+        // ✅ 로그인한 사용자 ID 가져오기
+        $userId = auth()->user()->id ?? null;
+
+        // ✅ 서비스에서 로그인한 사용자에 맞는 데이터 받아옴
+        $data = $this->companyService->getTerminatedCompanies($searchType, $keyword, $userId);
 
         // ✅ 필요하면 그대로 변수 넣어줌
         $data['search_type'] = $searchType;
@@ -373,7 +376,11 @@ class CompanyController extends BaseController
         }
 
         $roomModel = new \App\Models\RoomModel();
-        $resideCompanies = $roomModel->getResideCompanyList($sort, $order, 10, $filters); // ✅ filters 전달해야 함
+
+        // ✅ 로그인한 사용자 ID 가져오기
+        $userId = auth()->user()->id ?? null;
+
+        $resideCompanies = $roomModel->getResideCompanyList($sort, $order, 10, $filters, $userId); // ✅ filters 전달해야 함
 
         $data = [
             'resideCompanies' => $resideCompanies,
@@ -684,8 +691,11 @@ class CompanyController extends BaseController
         $searchType = $this->request->getGet('search_type');
         $keyword = $this->request->getGet('keyword');
 
-        // ✅ 서비스에서 전체 데이터 다 받아옴
-        $data = $this->companyService->getReceivableCompanies($searchType, $keyword);
+        // ✅ 로그인한 사용자 ID 가져오기
+        $userId = auth()->user()->id ?? null;
+
+        // ✅ 서비스에서 로그인한 사용자에 맞는 데이터 받아옴
+        $data = $this->companyService->getReceivableCompanies($searchType, $keyword, $userId);
 
         // ✅ 필요하면 그대로 변수 넣어줌
         $data['search_type'] = $searchType;
