@@ -11,7 +11,7 @@ class ContractModel extends Model
     protected $allowedFields = [
         'company_id', 'contract_day', 'start_contract', 'end_contract', 'contract_money', 
         'payment_method', 'payment_day', 'payment_receipt', 'contract_type', 'contract_month',
-        'document_type', 'document_file', 'sales_type', 'intro_money', 'contract_id',
+        'document_type', 'document_file', 'sales_type', 'intro_money', 'contract_id', 'receivable_date',
         'coalition_company', 'end_reason', 'created_at', 'updated_at'
     ];
     public $timestamps = false;

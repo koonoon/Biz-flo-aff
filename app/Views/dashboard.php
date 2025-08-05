@@ -66,7 +66,6 @@
 
     <!-- ✅ 1줄 상단 카드 4개 (우측 카드가 2칸 차지) -->
     <div class="row row-sm">
-
         <!-- 카드 1: 신규 계약 -->
         <div class="col-md-3 mb-3 tx-dark">
             <div class="bg-white shadow-sm rounded p-3 h-100 dashcard shadow-bottom">
@@ -78,7 +77,6 @@
                 </p>
             </div>
         </div>
-
         <!-- 카드 2: 연장 대상 업체 -->
         <div class="col-md-3 mb-3 tx-dark">
             <div class="bg-white shadow-sm rounded p-3 h-100 dashcard shadow-bottom">

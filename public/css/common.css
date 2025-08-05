@@ -510,4 +510,55 @@ h3.tx-bold {
 
 .custom-p-3 {
   padding: 1.25rem;
+
+.upload-dropzone{
+  border: 2px dashed #cbd5e0;
+  border-radius: .5rem;
+  padding: 2rem 1rem;
+  cursor: pointer;
+  transition: .15s;
+}
+
+.upload-dropzone:hover{ border-color:#5b93ff; }
+
+.upload-dropzone.is-dragover{
+  border-color:#5b93ff;
+  background:#f5f8ff;
+}
+
+.upload-dropzone.has-file{
+  border-color:#28a745;
+  background:#f6fff8;
+}
+
+#modalLoading .modal-content{
+  border-radius: .75rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,.15);
+}
+
+#modalExcelSuccess .modal-content,
+#modalExcelSystemError .modal-content,
+#modalExcelDataError .modal-content {
+  border-radius: .75rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,.15);
+}
+
+.loading-ring { width: 72px; height: 72px; }
+.loading-ring .ring-track { stroke: rgba(0,0,0,.08); }     /* 회색 트랙 */
+.loading-ring .ring-spin  { 
+  stroke: #3b82f6; /* 파란색(원하는 색으로 변경) */
+  stroke-dasharray: 90 113; /* 보이는 구간 길이 */
+  transform-origin: 50% 50%;
+  animation: loading-rotate 1s linear infinite;
+}
+@keyframes loading-rotate {
+  to { transform: rotate(360deg); }
+}
+
+.edit-top {
+  gap: 10px;
+}
+
+.mancursor {
+  cursor: pointer;
 }

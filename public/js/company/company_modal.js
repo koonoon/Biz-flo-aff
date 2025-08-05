@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
   // 🔹 등록 성공 flash 메시지 확인 후 성공 모달 띄우기
   const body = document.querySelector('body');
-  console.log('body dataset:', body?.dataset);
+  //console.log('body dataset:', body?.dataset);
   if (body && body.dataset.registerSuccess === "1") {
     const successModal = document.getElementById('modalRegisterSuccess');
     if (successModal) {

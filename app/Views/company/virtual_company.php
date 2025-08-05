@@ -41,7 +41,7 @@
                         data-reset-url="<?= site_url('company/virtual') ?>">초기화</button>
 
                     <div class="d-flex ml-auto gap-2">
-                        <button class="btn btn-success btn-sm vir_excel">+ 엑셀 대량 등록</button>
+                        <button type="button" class="btn btn-success btn-sm vir_excel">+ 엑셀 대량 등록</button>
                         <button type="button" class="btn btn-primary btn-sm" id="btnOpenRegisterModal"
                             data-url="<?= site_url('company/register-modal') ?>">+ 비상주 업체 신규 등록</button>
                     </div>
@@ -317,16 +317,17 @@
 </div>
 
 <div id="modalContainer"></div>
+        <?= view('company/modal_excel_upload'); ?>              
+        <?= $this->endSection(); ?>
 
-<?= $this->endSection(); ?>
-
-<?= $this->section('script_add'); ?>
-<script src="<?= base_url('js/company/company_search.js'); ?>"></script>
-<script src="<?= base_url('js/company/company_input.js'); ?>"></script>
-<script src="<?= base_url('js/company/contract_day.js'); ?>"></script>
-<script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
-<script src="<?= base_url('js/company/company_staff.js'); ?>"></script>
-<script src="<?= base_url('js/company/company_column_setting.js'); ?>"></script>
+        <?= $this->section('script_add'); ?>
+        <script src="<?= base_url('js/company/company_search.js'); ?>"></script>
+        <script src="<?= base_url('js/company/company_input.js'); ?>"></script>
+        <script src="<?= base_url('js/company/contract_day.js'); ?>"></script>
+        <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
+        <script src="<?= base_url('js/company/company_staff.js'); ?>"></script>
+        <script src="<?= base_url('js/company/company_column_setting.js'); ?>"></script>
+        <script src="<?= base_url('js/company/excel_upload.js'); ?>"></script>
 
 
 <?= $this->endSection(); ?>

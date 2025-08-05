@@ -10,8 +10,12 @@
       <a href="<?= site_url('company/reside') ?>" class="btn btn-secondary btn-sm">목록 보기</a>
       <div>
       </div>
-        <div id="editControls" class="d-flex gap-2">
+        <div id="editControls" class="d-flex gap-2 edit-top">
         <button type="button" class="btn btn-warning btn-sm" id="btnEditCompany">정보 수정</button>
+        <button type="button" class="btn btn-success btn-sm" id="btnOpenExtendModal"
+                data-company-id="<?= esc($company['id']) ?>">
+          + 계약 추가
+        </button>
         <button type="button" class="btn btn-primary btn-sm d-none" id="btnSaveCompany">저장</button>
         <button type="button" class="btn btn-secondary btn-sm d-none" id="btnCancelEdit">취소</button>
       </div>
@@ -49,21 +53,11 @@
             $contractTypeSelected = $latestContractType ?? $company['contract_type'] ?? '';
         ?>
            <!-- ✅ 보기 모드 라벨 -->
-          <span class="status-badge view-mode <?= esc($statusClass) ?>">
+          <span class="status-badge  <?= esc($statusClass) ?>">
             <?= esc($statusText) ?>
           </span>
 
-          <!-- ✅ 편집 모드 셀렉트 -->
-          <div class="edit-mode d-none">
-            <select name="contract_type" class="form-control" >
-              <option value="1" <?= $contractTypeSelected == '1' ? 'selected' : '' ?>>신규</option>
-              <option value="2" <?= $contractTypeSelected == '2' ? 'selected' : '' ?>>이전</option>
-              <option value="3" <?= $contractTypeSelected == '3' ? 'selected' : '' ?>>연장</option>
-              <option value="4" <?= $contractTypeSelected == '4' ? 'selected' : '' ?>>재계약</option>
-              <option value="5" <?= $contractTypeSelected == '5' ? 'selected' : '' ?>>종료</option>
-              <option value="6" <?= $contractTypeSelected == '6' ? 'selected' : '' ?>>미수</option>
-            </select>
-          </div>
+          
         </div>
           <h6 class="tx-bold mb-3 d-flex justify-content-between align-items-center">
             업체 정보
@@ -208,12 +202,12 @@
                 </div>
               </div>
 
-              <span class="tx-danger tx-13 remove-manager ms-3" role="button" style="cursor:pointer;">담당자 삭제</span>
+              <span class="tx-danger tx-13 remove-manager ms-3 mancursor" role="button">담당자 삭제</span>
             </div>
           <?php endforeach; ?>
         </div>
 
-        <span class="tx-primary tx-bold add-manager" role="button" style="cursor:pointer;">담당자 추가하기 +</span>
+        <span class="tx-primary tx-bold add-manager mancursor" role="button">담당자 추가하기 +</span>
       </div>
 
 
@@ -237,7 +231,7 @@
         </div>
       </div>    
   </div>
-  </form>
+  
   <!-- 계약 상태 필터 -->
   <div id="contractSection" class="mb-3" data-company-id="<?= esc($company['id']) ?>">
     <label for="contract_status" class="d-block mb-1 tx-bold ">상태</label>
@@ -273,10 +267,10 @@
             <th>매출구분</th>
             <th>중개수수료</th>
             <th>제휴지점</th>
-            <!--<th>계약서</th>-->
+            <th>계약서</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="view-mode">
           <?php foreach ($contracts as $contract): ?>
             <tr>
               <!--<td>
@@ -291,6 +285,7 @@
                   3 => '연장',
                   4 => '재계약',
                   5 => '종료',
+                  6 => '미수',
                 ];
 
                $contractTypeClasses = [
@@ -298,7 +293,8 @@
                   2 => 'contract-extend',
                   3 => 'contract-prev',
                   4 => 'contract-renew',
-                  5 => 'contract-end'
+                  5 => 'contract-end',
+                  6 => 'contract-nome',
                 ];
 
                 $type = $contract['contract_type'];
@@ -346,13 +342,101 @@
               <td><?= esc($salesTypes[$contract['sales_type']] ?? '-') ?></td>
               <td><?= number_format($contract['intro_money']) ?></td>
               <td><?= esc($contract['coalition_company']) ?></td>
+              <?php
+                $documentTypes = [
+                  'E' => '전자계약',
+                  'P' => '서면계약',
+                  'N' => '미작성'
+                ];
+              ?>
+              <td><?= esc($documentTypes[$contract['document_type']] ?? '-') ?></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+        <?php $total = count($contracts); ?>
+         <!-- 편집 모드 -->
+        <tbody class="edit-mode d-none">
+          <?php foreach ($contracts as $i => $c): ?>
+            <?php $isLast = ($i === $total - 1); ?>
+            <tr>
+              <input type="hidden" name="contracts[<?= $i ?>][id]" value="<?= esc($c['id']) ?>">
+
+              <!-- 상태 -->
+              <td>
+                <select name="contracts[<?= $i ?>][contract_type]" class="form-control form-control-sm contract-type-select" data-last="<?= $isLast ? '1' : '0' ?>">
+                  <option value="1" <?= $c['contract_type']=='1'?'selected':'' ?>>신규</option>
+                  <option value="2" <?= $c['contract_type']=='2'?'selected':'' ?>>이전</option>
+                  <option value="3" <?= $c['contract_type']=='3'?'selected':'' ?>>연장</option>
+                  <option value="4" <?= $c['contract_type']=='4'?'selected':'' ?>>재계약</option>
+                  <?php if ($isLast): ?>
+                  <!-- ✅ 마지막 계약에서만 선택 가능 -->
+                  <option value="5" <?= $c['contract_type']=='5'?'selected':'' ?>>종료</option>
+                  <option value="6" <?= $c['contract_type']=='6'?'selected':'' ?>>미수</option>
+                <?php endif; ?>
+                </select>
+              </td>
+
+              <!-- 날짜류 -->
+              <td><input type="date" name="contracts[<?= $i ?>][contract_day]"    class="form-control form-control-sm" value="<?= esc($c['contract_day']) ?>"></td>
+              <td><input type="date" name="contracts[<?= $i ?>][start_contract]"  class="form-control form-control-sm" value="<?= esc($c['start_contract']) ?>"></td>
+              <td><input type="date" name="contracts[<?= $i ?>][end_contract]"    class="form-control form-control-sm" value="<?= esc($c['end_contract']) ?>"></td>
+
+              <!-- 숫자 -->
+              <td><input type="number" name="contracts[<?= $i ?>][contract_month]" class="form-control form-control-sm" value="<?= esc($c['contract_month']) ?>"></td>
+              <td><input type="number" name="contracts[<?= $i ?>][contract_money]" class="form-control form-control-sm" value="<?= esc($c['contract_money']) ?>"></td>
+
+              <!-- 결제/증빙 -->
+              <td>
+                <select name="contracts[<?= $i ?>][payment_method]" class="form-control form-control-sm">
+                  <option value="A" <?= $c['payment_method']=='A'?'selected':'' ?>>자동이체</option>
+                  <option value="B" <?= $c['payment_method']=='B'?'selected':'' ?>>계좌이체</option>
+                  <option value="C" <?= $c['payment_method']=='C'?'selected':'' ?>>카드</option>
+                  <option value="V" <?= $c['payment_method']=='V'?'selected':'' ?>>방문카드</option>
+                  <option value="S" <?= $c['payment_method']=='S'?'selected':'' ?>>스마트스토어</option>
+                  <option value="J" <?= $c['payment_method']=='J'?'selected':'' ?>>자사몰</option>
+                </select>
+              </td>
+              <td>
+                <select name="contracts[<?= $i ?>][payment_receipt]" class="form-control form-control-sm">
+                  <option value="1" <?= $c['payment_receipt']=='1'?'selected':'' ?>>미발행</option>
+                  <option value="2" <?= $c['payment_receipt']=='2'?'selected':'' ?>>세금계산서발행</option>
+                  <option value="3" <?= $c['payment_receipt']=='3'?'selected':'' ?>>현금영수증발행</option>
+                </select>
+              </td>
+
+              <!-- 결제일 -->
+              <td>
+                <input type="text" name="contracts[<?= $i ?>][payment_day]" class="form-control form-control-sm" value="<?= esc($c['payment_day']) ?>">
+              </td>
+
+              <!-- 매출구분/수수료/제휴 -->
+              <td>
+                <select name="contracts[<?= $i ?>][sales_type]" class="form-control form-control-sm">
+                  <option value="IP" <?= $c['sales_type']=='IP'?'selected':'' ?>>외부로소개(개인)</option>
+                  <option value="IC" <?= $c['sales_type']=='IC'?'selected':'' ?>>외부로소개(법인)</option>
+                  <option value="RP" <?= $c['sales_type']=='RP'?'selected':'' ?>>외부소개(개인)</option>
+                  <option value="RC" <?= $c['sales_type']=='RC'?'selected':'' ?>>외부소개(법인)</option>
+                  <option value="SF" <?= $c['sales_type']=='SF'?'selected':'' ?>>자체</option>
+                  <option value="SE" <?= $c['sales_type']=='SE'?'selected':'' ?>>부가서비스</option>
+                </select>
+              </td>
+              <td><input type="number" name="contracts[<?= $i ?>][intro_money]" class="form-control form-control-sm" value="<?= esc($c['intro_money']) ?>"></td>
+              <td><input type="text"   name="contracts[<?= $i ?>][coalition_company]" class="form-control form-control-sm" value="<?= esc($c['coalition_company']) ?>"></td>
+              <td>
+                <select name="contracts[<?= $i ?>][document_type]" class="form-control form-control-sm">
+                  <option value="E" <?= $c['document_type']=='E'?'selected':'' ?>>전자계약</option>
+                  <option value="P" <?= $c['document_type']=='P'?'selected':'' ?>>서면계약</option>
+                  <option value="N" <?= $c['document_type']=='N'?'selected':'' ?>>미작성</option>
+                </select>
+              </td>
+              
             </tr>
           <?php endforeach; ?>
         </tbody>
       </table>
     </div>
   </div>
-
+</form>
 <?= $this->include('company/modal_contract_extend_reside') ?>
 <?= $this->include('company/modal_reside_contract_end') ?>
 <?= $this->endSection(); ?>

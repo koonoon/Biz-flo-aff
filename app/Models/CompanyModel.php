@@ -309,7 +309,7 @@ class CompanyModel extends Model
     ')
             ->join('contract_info', 'contract_info.company_id = company_info.id', 'left')
             ->join('room_info', 'room_info.id = company_info.room_id', 'left')
-            ->where('company_info.company_status', '2')
+            ->where('contract_info.contract_type', '5')
             ->groupBy('company_info.id');
 
         // ✅ 로그인한 사용자로 필터링
