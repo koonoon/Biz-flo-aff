@@ -244,7 +244,7 @@
 
             <hr class="modalline">
             <div id="section-employee" class="section-content">
-            <span class="tx-primary tx-bold add-manager" role="button" style="cursor:pointer;">담당자 추가하기 +</span>
+            <span class="tx-primary tx-bold add-manager mancursor" role="button">담당자 추가하기 +</span>
             <div id="managerArea">
                 <div class="manager-item mb-4">
                     <div class="form-group row mb-2">
@@ -268,7 +268,7 @@
                         
                     </div>
                     </div>
-                    <span class="tx-danger tx-13 remove-manager ms-3" role="button" style="cursor:pointer;">담당자 삭제</span>
+                    <span class="tx-danger tx-13 remove-manager ms-3 mancursor" role="button">담당자 삭제</span>
 
                     
                 </div>

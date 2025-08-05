@@ -501,3 +501,11 @@ td.open-memo-cell {
 @keyframes loading-rotate {
   to { transform: rotate(360deg); }
 }
+
+.edit-top {
+  gap: 10px;
+}
+
+.mancursor {
+  cursor: pointer;
+}

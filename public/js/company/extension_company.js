@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function () {
     window.location.replace(currentUrl.toString());
   }
 
-  // ✅ 6. 메모 모달 처리
+  // ✅ 6. 메모 모달 처리 (교체용)
   const memoModal = $('#memoModal');
   const memoTextarea = document.getElementById('memoTextarea');
   const memoCompanyId = document.getElementById('memoCompanyId');
@@ -83,23 +83,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!id || memo === '') return alert('메모를 입력해주세요.');
 
-    fetch(`/company/updateMemo/${id}`, {
+    const csrfName = document.getElementById('csrfName').value; // 예: csrf_token 이름
+    const csrfHash = document.getElementById('csrfHash').value; // 예: csrf_hash 값
+
+    const fd = new FormData();
+    fd.append(csrfName, csrfHash);
+    fd.append('memo', memo);
+
+    fetch(`/company/updatextensionMemo/${encodeURIComponent(id)}`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-      },
-      body: JSON.stringify({ memo })
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }, // ❗ Content-Type 지정하지 않기
+      body: fd
     })
     .then(res => res.json())
     .then(res => {
+      if (res.csrf) {
+        // 다음 요청을 위해 CSRF 갱신
+        document.getElementById('csrfName').value = res.csrf.name;
+        document.getElementById('csrfHash').value = res.csrf.hash;
+      }
+
       if (res.status === 'success') {
-        //alert('메모가 저장되었습니다.');
+        // 화면 즉시 반영하고 싶으면 dataset도 갱신
+        const cell = document.querySelector(`td[data-company-id="${id}"]`);
+        if (cell) cell.dataset.memo = memo;
+
+        // 필요 시 새로고침
         location.reload();
       } else {
-        alert('메모 저장에 실패했습니다.');
+        alert(res.message || '메모 저장에 실패했습니다.');
       }
-    });
+    })
+    .catch(() => alert('요청 중 오류가 발생했습니다.'));
   });
 });

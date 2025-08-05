@@ -87,7 +87,7 @@ class ContractController extends BaseController
             'payment_method'    => $request->getPost('payment_method'),
             'payment_day'       => $request->getPost('payment_day'),
             'payment_receipt'   => $request->getPost('payment_receipt'),
-            'contract_type'     => 3, // 항상 연장으로 고정
+            'contract_type'     => $request->getPost('contract_type'),
             'document_type'     => $request->getPost('document_type'),
             'sales_type'        => $request->getPost('sales_type'),
             'coalition_company' => $request->getPost('coalition_company'),

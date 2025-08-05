@@ -312,7 +312,7 @@
                 <p id="statusAlertMessage" class="mg-b-0"></p>
             </div>
             <div class="modal-footer justify-content-center">
-                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">확11인</button>
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">확인</button>
             </div>
         </div>
     </div>
@@ -834,6 +834,8 @@
 
 <!-- 📌 메모 수정 모달 -->
 <div class="modal fade" id="memoModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <input type="hidden" id="csrfName" value="<?= csrf_token() ?>">
+    <input type="hidden" id="csrfHash" value="<?= csrf_hash() ?>">
     <div class="modal-dialog modal-md" role="document">
         <div class="modal-content bd-0 tx-14">
             <div class="modal-header pd-x-20">
@@ -930,6 +932,40 @@
         </div>
         </div>
     </div>
+    </div>
+
+    <!-- 미수 선택 모달 -->
+    <div class="modal fade" id="modalToUnpaid" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+            <div class="modal-header"><h6 class="modal-title">확인</h6></div>
+            <div class="modal-body">
+                업체 상태를 <b>“미수”</b>로 변경 시 해당 업체는<br>
+                미수 업체 관리로 이동됩니다. 계속하시겠습니까?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="btnUnpaidCancel">취소</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnUnpaidOk">확인</button>
+            </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- 종료 선택 모달 -->
+    <div class="modal fade" id="modalToEnded" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+            <div class="modal-header"><h6 class="modal-title">확인</h6></div>
+            <div class="modal-body">
+                업체 상태를 <b>“종료”</b>로 변경 시 해당 업체는<br>
+                종료 업체 관리로 이동됩니다. 계속하시겠습니까?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="btnEndedCancel">취소</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnEndedOk">확인</button>
+            </div>
+            </div>
+        </div>
     </div>
 
 <script src="<?= base_url('assets/lib/jquery/jquery.js'); ?>"></script>

@@ -233,63 +233,51 @@ class CompanyController extends BaseController
     //비상주 업체 정보 수정
     public function update($id)
     {
-        $post = $this->request->getPost();
-        $service = new CompanyService();
+        $post    = $this->request->getPost();
+        $service = new \App\Services\CompanyService();
 
+        // 1) 담당자 파싱
         $staffs = [];
         foreach ($post as $key => $value) {
-            if (preg_match('/^costaff_name_(\d+)$/', $key, $matches)) {
-                $index = $matches[1];
+            if (preg_match('/^costaff_name_(\d+)$/', $key, $m)) {
+                $i = (int)$m[1];
                 $staffs[] = [
-                    'costaff_name'   => $post["costaff_name_$index"] ?? '',
-                    'costaff_email'  => $post["costaff_email_$index"] ?? '',
-                    'costaff_mobile' => $post["costaff_mobile_$index"] ?? '',
+                    'costaff_name'   => $post["costaff_name_$i"]   ?? '',
+                    'costaff_email'  => $post["costaff_email_$i"]  ?? '',
+                    'costaff_mobile' => $post["costaff_mobile_$i"] ?? '',
                 ];
             }
         }
 
-        $contractModel = new \App\Models\ContractModel();
-        $latestContract = $contractModel
-            ->where('company_id', $id)
-            ->orderBy('created_at', 'DESC')
-            ->first();
-
-        if (!$latestContract || empty($latestContract['contract_id'])) {
-            return redirect()->back()->with('save_result', 'fail');
-        }
-
-        $data = [
+        // 2) 서비스에 전달할 페이로드(회사/담당자/상단 상태/계약배열/삭제배열)
+        $dataForService = [
             'company' => [
-                //'company_name'        => $post['company_name'],
-                'company_type'        => $post['company_type'],
-                //'company_occupancy'   => $post['company_occupancy'],
-                //'company_room'        => $post['company_room'],
-                'company_businessnum' => $post['company_businessnum'],
-                //'company_status'      => $post['company_status'],
-                'corporation_number'  => $post['corporation_number'],
-                'ceo_name'            => $post['ceo_name'],
-                'ceo_number'          => $post['ceo_number'],
-                'company_item'        => $post['company_item'],
-                'company_industry'    => $post['company_industry'],
-                //'company_address'     => $post['company_address'],
-                'resident_number'     => $post['resident_number'],
-                'memo'                => $post['memo'],
+                'company_type'        => $post['company_type']        ?? null,
+                'company_businessnum' => $post['company_businessnum'] ?? null,
+                'corporation_number'  => $post['corporation_number']  ?? null,
+                'ceo_name'            => $post['ceo_name']            ?? null,
+                'ceo_number'          => $post['ceo_number']          ?? null,
+                'company_item'        => $post['company_item']        ?? null,
+                'company_industry'    => $post['company_industry']    ?? null,
+                'resident_number'     => $post['resident_number']     ?? null,
+                'memo'                => $post['memo']                ?? null,
                 'updated_at'          => date('Y-m-d H:i:s'),
             ],
-            'staffs' => $staffs,
-
+            'staffs'   => $staffs,
             'contract' => [
-                'contract_id'   => $latestContract['contract_id'],
-                'contract_type' => $post['contract_type'] ?? null,
-                'updated_at'    => date('Y-m-d H:i:s'),
-            ]
+                'contract_type' => $post['contract_type'] ?? null, // 상단 상태 셀렉트
+            ],
+            'contracts'        => $post['contracts'] ?? [],        // 하단 편집 테이블
+            'contracts_delete' => $post['contracts_delete'] ?? [], // (선택) 삭제 PK 배열
         ];
 
-        if ($service->update($id, $data)) {
+        if ($service->update((int)$id, $dataForService)) {
             return redirect()->to("/company/detail/{$id}")->with('save_result', 'success');
         }
         return redirect()->back()->withInput()->with('save_result', 'fail');
     }
+
+
 
     //상세페이지 계약부분 필터링
     public function getFilteredContracts($companyId)
@@ -577,63 +565,123 @@ class CompanyController extends BaseController
     }
 
     //상주 업체 수정
-    public function resideUpdate($id)
-    {
-        $request = $this->request;
+   public function resideUpdate($id)
+{
+    $request = $this->request;
 
-        $companyModel = new \App\Models\CompanyModel();
-        $staffModel = new \App\Models\CompanyStaffModel();
+    $companyModel = new \App\Models\CompanyModel();
+    $staffModel   = new \App\Models\CompanyStaffModel();
+    $contractModel= new \App\Models\ContractModel();
 
+    // 금액/월수 정규화 헬퍼(콤마 등 제거)
+    $normInt = static function ($v) {
+        if ($v === null || $v === '') return null;
+        return (int)preg_replace('/[^\d-]/', '', (string)$v);
+    };
 
-        // ✅ 유효성 검사 또는 기본 값 처리
-        $companyData = [
-            'room_id'            => $request->getPost('room_id'),
-            'company_room'       => $request->getPost('company_room'),
-            'company_type'       => $request->getPost('company_type'),
-            'ceo_name'           => $request->getPost('ceo_name'),
-            'company_businessnum' => $request->getPost('company_businessnum'),
-            'corporation_number' => $request->getPost('corporation_number'),
-            'ceo_number'         => $request->getPost('ceo_number'),
-            'resident_number'    => $request->getPost('resident_number'),
-            'company_item'       => $request->getPost('company_item'),
-            'company_industry'   => $request->getPost('company_industry'),
-            'company_address'    => $request->getPost('company_address'),
-            'contract_type'      => $request->getPost('contract_type'),
-            'memo'               => $request->getPost('memo'),
-        ];
+    $db = \Config\Database::connect();
+    $db->transStart();
 
-        // 업체 정보 업데이트
-        $companyModel->update($id, $companyData);
+    // ─────────────────────────────────────
+    // 1) 업체 정보 업데이트
+    $companyData = [
+        'room_id'             => $request->getPost('room_id'),
+        'company_room'        => $request->getPost('company_room'),
+        'company_type'        => $request->getPost('company_type'),
+        'ceo_name'            => $request->getPost('ceo_name'),
+        'company_businessnum' => $request->getPost('company_businessnum'),
+        'corporation_number'  => $request->getPost('corporation_number'),
+        'ceo_number'          => $request->getPost('ceo_number'),
+        'resident_number'     => $request->getPost('resident_number'),
+        'company_item'        => $request->getPost('company_item'),
+        'company_industry'    => $request->getPost('company_industry'),
+        'company_address'     => $request->getPost('company_address'),
+        'contract_type'       => $request->getPost('contract_type'), // 상단 셀렉트(회사 상태처럼 쓰는 경우)
+        'memo'                => $request->getPost('memo'),
+        'updated_at'          => date('Y-m-d H:i:s'),
+    ];
 
-        // 기존 담당자 삭제 후 다시 삽입
-        $staffModel->where('company_id', $id)->delete();
+    if ($companyModel->update($id, $companyData) === false) {
+        $db->transRollback();
+        return redirect()->back()->withInput()->with('save_result', 'fail');
+    }
 
-        $staffs = [];
-        foreach ($request->getPost() as $key => $value) {
-            if (preg_match('/^costaff_name_(\d+)$/', $key, $matches)) {
-                $index = $matches[1];
-                $staffs[] = [
-                    'company_id'     => $id,
-                    'costaff_name'   => $value,
-                    'costaff_email'  => $request->getPost("costaff_email_$index"),
-                    'costaff_mobile' => $request->getPost("costaff_mobile_$index"),
-                ];
+    // ─────────────────────────────────────
+    // 2) 담당자 전량 교체
+    $staffModel->where('company_id', $id)->delete();
+
+    $staffs = [];
+    foreach ($request->getPost() as $key => $value) {
+        if (preg_match('/^costaff_name_(\d+)$/', $key, $m)) {
+            $i = (int)$m[1];
+            $staffs[] = [
+                'company_id'     => $id,
+                'costaff_name'   => $value,
+                'costaff_email'  => $request->getPost("costaff_email_$i"),
+                'costaff_mobile' => $request->getPost("costaff_mobile_$i"),
+            ];
+        }
+    }
+    if (!empty($staffs)) {
+        if ($staffModel->insertBatch($staffs) === false) {
+            $db->transRollback();
+            return redirect()->back()->withInput()->with('save_result', 'fail');
+        }
+    }
+
+    // ─────────────────────────────────────
+    // 3) 계약 수정 (기존 행만, 새로 추가 없음)
+    $contractsPost = $request->getPost('contracts') ?? [];
+    if (!empty($contractsPost) && is_array($contractsPost)) {
+        foreach ($contractsPost as $row) {
+            $rowId = isset($row['id']) ? (int)$row['id'] : 0;
+            if ($rowId <= 0) continue; // 추가 X, id 있는 것만 수정
+
+            $payload = [
+                'contract_type'     => $row['contract_type']     ?? null,
+                'contract_day'      => $row['contract_day']      ?? null,
+                'start_contract'    => $row['start_contract']    ?? null,
+                'end_contract'      => $row['end_contract']      ?? null,
+                'contract_month'    => $normInt($row['contract_month'] ?? null),
+                'contract_money'    => $normInt($row['contract_money'] ?? null),
+                'payment_method'    => $row['payment_method']    ?? null,
+                'payment_receipt'   => $row['payment_receipt']   ?? null,
+                'payment_day'       => $row['payment_day']       ?? null, // 텍스트 허용
+                'sales_type'        => $row['sales_type']        ?? null,
+                'intro_money'       => $normInt($row['intro_money'] ?? null),
+                'coalition_company' => $row['coalition_company'] ?? null,
+                'document_type'     => $row['document_type']     ?? null,
+                'updated_at'        => date('Y-m-d H:i:s'),
+            ];
+
+            // 미수(6)로 저장되는 경우 receivable_date = 오늘
+            if (($row['contract_type'] ?? null) == '6') {
+                $payload['receivable_date'] = date('Y-m-d');
+            }
+
+            if ($contractModel->update($rowId, $payload) === false) {
+                $db->transRollback();
+                return redirect()->back()->withInput()->with('save_result', 'fail');
             }
         }
-
-        if (!empty($staffs)) {
-            $staffModel->insertBatch($staffs);
-        }
-
-        if ($request->getPost('contract_type') === '3') {
-            return redirect()->to(site_url('company/reside-detail/' . $id))
-                ->with('save_result', 'success')
-                ->with('open_extend_modal', true);
-        }
-
-        return redirect()->to(site_url('company/reside-detail/' . $id))
-            ->with('save_result', 'success');
     }
+
+    $db->transComplete();
+    if ($db->transStatus() === false) {
+        return redirect()->back()->withInput()->with('save_result', 'fail');
+    }
+
+    // (선택) 상단 상태가 연장(3)일 때 특정 모달을 열고 싶다면 플래그 전달
+    if ($request->getPost('contract_type') === '3') {
+        return redirect()->to(site_url('company/reside-detail/' . $id))
+            ->with('save_result', 'success')
+            ->with('open_extend_modal', true);
+    }
+
+    return redirect()->to(site_url('company/reside-detail/' . $id))
+        ->with('save_result', 'success');
+}
+
 
     public function extension()
     {
@@ -677,6 +725,53 @@ class CompanyController extends BaseController
         $data['totalWeeks']   = $totalWeeks;
 
         return view('company/extension_company', $data);
+    }
+
+    //연장업체 메모 수정
+    public function updatextensionMemo(int $id = 0)
+    {
+        if (! $this->request->isAJAX()) {
+            return $this->response->setStatusCode(400)->setJSON([
+                'status' => 'error',
+                'message' => 'Invalid request.',
+            ]);
+        }
+
+        if ($id <= 0) {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => '잘못된 요청입니다. (id 확인)',
+            ]);
+        }
+
+        // FormData 기준
+        $memo = trim((string) $this->request->getPost('memo'));
+        if ($memo === '') {
+            return $this->response->setJSON([
+                'status' => 'error',
+                'message' => '메모를 입력해주세요.',
+            ]);
+        }
+
+        $model = model(CompanyModel::class); // ✅ 연장 업체 테이블이면 해당 모델로 교체
+        $ok = $model->update($id, ['memo' => $memo]);
+
+        if (! $ok) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => '메모 저장에 실패했습니다.',
+                'errors'  => $model->errors(),
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'status' => 'success',
+            'memo'   => $memo,
+            'csrf'   => [
+                'name' => csrf_token(),
+                'hash' => csrf_hash(),
+            ],
+        ]);
     }
 
     // 미수 업체 관리 리스트

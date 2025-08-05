@@ -1,75 +1,83 @@
 document.addEventListener('DOMContentLoaded', function () {
+  // 저장 결과 모달
   const result = document.querySelector('.br-pagebody')?.dataset.saveResult;
+  if (result === 'success') { $('#saveSuccessModal').modal('show'); }
+  else if (result === 'fail') { $('#saveErrorModal').modal('show'); }
 
-  if (result === 'success') {
-    $('#saveSuccessModal').modal('show');
-  } else if (result === 'fail') {
-    $('#saveErrorModal').modal('show');
-  }
-
-  // ✅ 정보수정 버튼 → 저장/취소 버튼 전환 및 전체 섹션 토글
-  const btnEdit = document.getElementById('btnEditCompany');
-  const btnSave = document.getElementById('btnSaveCompany');
+  // 버튼 및 모드 요소
+  const btnEdit   = document.getElementById('btnEditCompany');
+  const btnSave   = document.getElementById('btnSaveCompany');
   const btnCancel = document.getElementById('btnCancelEdit');
 
   const viewModes = document.querySelectorAll('.view-mode');
   const editModes = document.querySelectorAll('.edit-mode');
 
-  if (btnEdit) {
-    btnEdit.addEventListener('click', function () {
-      viewModes.forEach(el => el.classList.add('d-none'));
-      editModes.forEach(el => el.classList.remove('d-none'));
+  // 계약 상태 필터 (편집 중 비활성화)
+  const contractFilterWrap   = document.getElementById('contractSection');
+  const contractFilterSelect = document.getElementById('contract_status');
+  const contractFilterBtn    = document.getElementById('btnContractFilter');
 
-      btnEdit.classList.add('d-none');
-      btnSave.classList.remove('d-none');
-      btnCancel.classList.remove('d-none');
-    });
+  // 편집/보기 전환 공통 함수
+  function setEditingUI(isEditing) {
+    viewModes.forEach(el => el.classList.toggle('d-none', isEditing));
+    editModes.forEach(el => el.classList.toggle('d-none', !isEditing));
+
+    btnEdit?.classList.toggle('d-none', isEditing);
+    btnSave?.classList.toggle('d-none', !isEditing);
+    btnCancel?.classList.toggle('d-none', !isEditing);
+
+    // 계약 필터 잠금(선택)
+    if (contractFilterWrap) {
+      contractFilterWrap.classList.toggle('op-5', isEditing);
+      if (contractFilterSelect) contractFilterSelect.disabled = isEditing;
+      if (contractFilterBtn)    contractFilterBtn.disabled    = isEditing;
+    }
   }
 
-  if (btnCancel) {
-    btnCancel.addEventListener('click', function () {
-      viewModes.forEach(el => el.classList.remove('d-none'));
-      editModes.forEach(el => el.classList.add('d-none'));
+  // 편집 시작/취소
+  btnEdit?.addEventListener('click', () => setEditingUI(true));
+  btnCancel?.addEventListener('click', () => setEditingUI(false));
 
-      btnEdit.classList.remove('d-none');
-      btnSave.classList.add('d-none');
-      btnCancel.classList.add('d-none');
+  // 저장: 제출 전 숫자 정규화(콤마 제거)
+  btnSave?.addEventListener('click', function () {
+    const form = document.getElementById('formUpdateCompany');
+    if (!form) { alert('폼을 찾을 수 없습니다.'); return; }
+
+    // data-money 달린 입력값에서 콤마/문자 제거
+    form.querySelectorAll('input[data-money]').forEach(inp => {
+      inp.value = (inp.value || '').replace(/[^\d.-]/g, '');
     });
-  }
 
-  if (btnSave) {
-    btnSave.addEventListener('click', function () {
-      const form = document.getElementById('formUpdateCompany');
-      if (form) {
-        form.submit(); // ✅ 폼 제출
-      } else {
-        alert('폼을 찾을 수 없습니다.');
-      }
-    });
-  }
+    // 혹시 비활성화된 입력이 있으면 제출 전에 잠시 활성화
+    const disabled = form.querySelectorAll(':disabled');
+    disabled.forEach(el => el.dataset._disabled = '1');
+    disabled.forEach(el => el.disabled = false);
 
-  // ✅ 계약 ID 클릭 시 수정 모달 열기
+    form.submit();
+  });
+
+  // ────────────────────────────────────────────────────────────────
+  // 계약 ID 클릭 시 수정 모달 열기
   document.querySelectorAll('.open-edit-contract').forEach(el => {
     el.addEventListener('click', function (e) {
       e.preventDefault();
       const contractId = this.dataset.contractId;
+      // 필요 시 contractId로 내용 로딩
       $('#modalEditContract').modal('show');
     });
   });
 
-  // ✅ 계약서 다운로드 버튼
+  // 계약서 다운로드
   document.querySelectorAll('.btn-contract-download').forEach(btn => {
     btn.addEventListener('click', function () {
       const file = this.dataset.file;
-      if (file) {
-        window.open(file, '_blank');
-      } else {
-        alert('첨부된 계약서가 없습니다.');
-      }
+      if (file) window.open(file, '_blank');
+      else alert('첨부된 계약서가 없습니다.');
     });
   });
 
-  // ✅ 담당자 추가 기능
+  // ────────────────────────────────────────────────────────────────
+  // 담당자 추가/삭제
   let managerIndex = document.querySelectorAll('#managerArea .manager-item').length;
 
   document.querySelectorAll('.add-manager').forEach(addBtn => {
@@ -98,21 +106,22 @@ document.addEventListener('DOMContentLoaded', function () {
             <input type="text" name="costaff_mobile_${managerIndex}" class="form-control" placeholder="휴대폰 번호를 입력해주세요.">
           </div>
         </div>
-        <span class="tx-danger tx-13 remove-manager ms-3" role="button">담당자 삭제</span>
+        <span class="tx-danger tx-13 remove-manager ms-3 mancursor" role="button">담당자 삭제</span>
       `;
-
       managerArea.appendChild(item);
       managerIndex++;
     });
   });
 
-  // ✅ 담당자 삭제 기능
   document.addEventListener('click', function (e) {
     if (e.target.classList.contains('remove-manager')) {
       const targetItem = e.target.closest('.manager-item');
       if (targetItem) targetItem.remove();
     }
   });
+
+  // ────────────────────────────────────────────────────────────────
+  // 상단 상태 셀렉트가 '연장(3)'일 때 연장 모달
   const contractTypeSelect = document.querySelector('select[name="contract_type"]');
   if (contractTypeSelect) {
     contractTypeSelect.addEventListener('change', function () {
@@ -121,4 +130,76 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   }
+
+  // ────────────────────────────────────────────────────────────────
+  // 금액 입력 포맷팅(편집 모드에서만): data-money 가진 input에 한해 표시용 콤마 처리
+  // 입력 중엔 숫자만 유지, 포커스 아웃 시 콤마 표시
+  function formatNumber(n) {
+    if (n === '' || n === null || n === undefined) return '';
+    const num = String(n).replace(/[^\d.-]/g, '');
+    if (num === '' || isNaN(Number(num))) return '';
+    return Number(num).toLocaleString();
+  }
+
+  // 위임: edit-mode가 표시될 때 동작
+  document.body.addEventListener('input', function (e) {
+    const el = e.target;
+    if (el.matches('input[data-money]')) {
+      // 입력 중엔 숫자/.- 외 제거
+      el.value = el.value.replace(/[^\d.-]/g, '');
+    }
+  });
+
+  document.body.addEventListener('blur', function (e) {
+    const el = e.target;
+    if (el.matches('input[data-money]')) {
+      // 표시용 콤마
+      el.value = formatNumber(el.value);
+    }
+  }, true);
+
+ let pendingSelect = null;
+  let prevValue = null;
+
+  // 포커스 시 현재값 저장
+  document.body.addEventListener('focusin', function (e) {
+    if (e.target.matches('.contract-type-select')) {
+      prevValue = e.target.value;
+    }
+  });
+
+  // 변경 시 모달 표시
+  document.body.addEventListener('change', function (e) {
+    if (!e.target.matches('.contract-type-select')) return;
+
+    const isLast = e.target.dataset.last === '1';
+    const val = e.target.value;
+    if (!isLast) return;
+
+    pendingSelect = e.target;
+    if (val === '6') {
+      $('#modalToUnpaid').modal('show');
+    } else if (val === '5') {
+      $('#modalToEnded').modal('show');
+    }
+  });
+
+  // 모달 버튼
+  $('#btnUnpaidCancel').on('click', function () {
+    if (pendingSelect) pendingSelect.value = prevValue;
+    pendingSelect = null;
+  });
+  $('#btnUnpaidOk').on('click', function () {
+    $('#nextManage').val('unpaid');
+    $('#modalToUnpaid').modal('hide');
+  });
+
+  $('#btnEndedCancel').on('click', function () {
+    if (pendingSelect) pendingSelect.value = prevValue;
+    pendingSelect = null;
+  });
+  $('#btnEndedOk').on('click', function () {
+    $('#nextManage').val('ended');
+    $('#modalToEnded').modal('hide');
+  });
 });
