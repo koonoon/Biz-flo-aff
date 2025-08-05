@@ -16,6 +16,28 @@ class RoomModel extends Model
 
     public function getResideCompanyList(string $sort = 'room_info.id', string $order = 'desc', int $perPage = 10, array $filters = [], ?int $userId = null)
     {
+        $lastSub = $this->db->table('contract_info ci2')
+            ->select("
+                ci2.company_id,
+                ci2.id            AS last_contract_id,
+                ci2.contract_type,
+                ci2.start_contract,
+                ci2.end_contract,
+                ci2.contract_money,
+                ci2.contract_month,
+                ci2.payment_method,
+                ci2.payment_receipt,
+                ci2.payment_day,
+                ci2.sales_type,
+                ci2.intro_money
+            ")
+            ->join(
+                '(SELECT company_id, MAX(id) AS max_id FROM contract_info GROUP BY company_id) mx',
+                'mx.company_id = ci2.company_id AND mx.max_id = ci2.id',
+                'inner'
+            );
+        $lastSql = $lastSub->getCompiledSelect(false);
+
         $builder = $this->select([
                 'room_info.*',
                 'ci.id AS company_id',
@@ -27,7 +49,7 @@ class RoomModel extends Model
                 'ct.payment_receipt', 'ct.payment_day', 'ct.sales_type', 'ct.intro_money'
             ])
             ->join('company_info ci', 'ci.room_id = room_info.id AND ci.company_occupancy = "Y"', 'left')
-            ->join('contract_info ct', 'ct.company_id = ci.id', 'left');
+            ->join("($lastSql) ct", 'ct.company_id = ci.id', 'left');
             
             if ($userId) {
                 $builder->where('ci.user_id', $userId);
