@@ -39,7 +39,7 @@
         <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters" data-reset-url="<?= site_url('company/virtual') ?>">초기화</button>
 
                     <div class="d-flex ml-auto gap-2">
-                        <button class="btn btn-success btn-sm vir_excel">+ 엑셀 대량 등록</button>
+                        <button type="button" class="btn btn-success btn-sm vir_excel">+ 엑셀 대량 등록</button>
                         <button type="button" class="btn btn-primary btn-sm" id="btnOpenRegisterModal"
                             data-url="<?= site_url('company/register-modal') ?>">+ 비상주 업체 신규 등록</button>
                     </div>

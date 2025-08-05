@@ -3,7 +3,7 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content bd-0 tx-14">
         <div class="modal-header pd-x-20">
-            <h6 class="tx-16 mg-b-0 tx-bold" id="modalRegisterContractLabel">연장 계약 정보 등록</h6>
+            <h6 class="tx-16 mg-b-0 tx-bold" id="modalRegisterContractLabel">계약 정보 등록</h6>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
             </button>
@@ -13,7 +13,7 @@
             <?= csrf_field() ?>
             <div class="modal-body pd-20">
             <p class="mb-3">
-                <strong class="tx-primary">"<?= esc($company['company_name']) ?>"</strong>에 대한 연장 계약 정보를 등록합니다.
+                <strong class="tx-primary">"<?= esc($company['company_name']) ?>"</strong>에 대한 계약 정보를 등록합니다.
             </p>
 
             <div class="row row-sm">
@@ -97,7 +97,15 @@
                 </div>
 
                 <input type="hidden" name="company_id" value="<?= esc($company['company_id']) ?>">
-                <input type="hidden" name="contract_type" value="3"> <!-- 연장 -->
+                <div class="col-sm-6 form-group">
+                <label>계약 유형 *</label>
+                    <select name="contract_type" class="form-control" required>
+                        <option value="1">신규</option>
+                        <option value="2">이전</option>
+                        <option value="3" selected>연장</option> 
+                        <option value="4">재계약</option>
+                    </select>
+                </div>
             </div>
             </div>
 

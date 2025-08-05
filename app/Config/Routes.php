@@ -96,7 +96,7 @@ $routes->post('company/reg_reside', 'Company\CompanyController::storeReside');
 $routes->get('company/reside-detail/(:num)', 'Company\CompanyController::resideDetail/$1');
 //상주업체 수정
 $routes->post('company/reside-update/(:num)', 'Company\CompanyController::resideUpdate/$1');
-//상주업체 연장계약 모달
+//상주업체 계약추가 모달
 $routes->post('contract/register', 'Contract\ContractController::register');
 //상주업체 검색
 $routes->get('company/reside', 'Company\CompanyController::reside');
@@ -106,7 +106,7 @@ $routes->get('company/extension', 'Company\CompanyController::extension');
 //연장 업체 만료 설정
 $routes->get('extension', 'Company\ExtensionCompanyController::index');
 //연장 업체 메모 수정
-$routes->post('ompany/updateMemo/(:num)', 'Company\CompanyController::updateMemo/$1');
+$routes->post('company/updatextensionMemo/(:num)', 'Company\CompanyController::updatextensionMemo/$1');
 
 // 미수 업체 관리
 $routes->get('company/receivable', 'Company\CompanyController::receivableList');

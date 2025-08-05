@@ -61,7 +61,7 @@ class ContentSecurityPolicy extends BaseConfig
      *
      * @var list<string>|string
      */
-    public $styleSrc = ['self', 'http://cdn.jsdelivr.net/', 'http://fonts.googleapis.com/'];
+    public $styleSrc = ['self', 'https://cdn.jsdelivr.net/', 'https://fonts.googleapis.com/'];
 
     /**
      * Defines the origins from which images can be loaded.

@@ -118,17 +118,22 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // 5. 계약 연장 버튼 클릭 → 연장 확인 모달
-  document.getElementById('btnExtendContract')?.addEventListener('click', function () {
-    $('#modalContractExtendConfirm').modal('show');
-  });
+  document.getElementById('btnExtendContract')?.addEventListener('click', function (e) {
+    e.preventDefault();
 
-  // 6. 연장 확인 → 연장 등록 모달 열기
-  document.getElementById('btnConfirmExtend')?.addEventListener('click', function () {
-    $('#modalContractExtendConfirm').modal('hide');
-    setTimeout(() => {
-      $('#modalRegisterContract').modal('show');
-    }, 400);
+    const $m  = $('#modalReContract');
+    const cid = this.dataset.companyId; // 버튼에 data-company-id 있어야 함
+
+    // 폼 초기화
+    const f = document.getElementById('formReContract');
+    if (f) f.reset();
+
+    // 회사ID/계약타입(연장=3) 주입
+    if (cid) $m.find('input[name="company_id"]').val(cid);
+    $m.find('input[name="contract_type"]').val('3');
+
+    // 모달 표시
+    $m.modal({ backdrop: 'static' }).modal('show');
   });
 
   // 7. 계약서 다운로드 버튼 → 파일 유무 확인
