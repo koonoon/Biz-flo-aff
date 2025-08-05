@@ -12,7 +12,7 @@ use App\Libraries\FileHandler;
 use CodeIgniter\Shield\Models\UserModel;
 use function auth;
 use PhpOffice\PhpSpreadsheet\IOFactory;
-
+helper('auth');
 class CompanyController extends BaseController
 {
     protected $companyService;
@@ -1200,5 +1200,38 @@ class CompanyController extends BaseController
         }
         return $this->response->download($path, null);
     }
+
+    // 상주 업체 엑셀 업로드
+    public function excelUploadReside() 
+    {
+        try {
+            $file = $this->request->getFile('excel_file');
+
+            if (!$file || !$file->isValid()) {
+                throw new \Exception('엑셀 파일이 유효하지 않습니다.');
+            }
+
+            $service = new CompanyService();
+            $insertCount = $service->importResideExcel($file, auth()->id());
+
+            session()->setFlashdata([
+                'excel_status'  => 'success',
+                'excel_count'   => $insertCount,
+                'excel_message' => '엑셀 업로드가 완료되었습니다.'
+            ]);
+
+            return redirect()->back();
+        } catch (\Throwable $e) {
+            log_message('error', '[업로드 실패] ' . $e->getMessage());
+
+            session()->setFlashdata([
+                'excel_status'  => 'system_error',
+                'excel_message' => '엑셀 업로드 오류: ' . $e->getMessage()
+            ]);
+
+            return redirect()->back();
+        }
+    }
+
 
 }
