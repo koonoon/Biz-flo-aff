@@ -19,7 +19,7 @@ class RoomModel extends Model
         $lastSub = $this->db->table('contract_info ci2')
             ->select("
                 ci2.company_id,
-                ci2.id            AS last_contract_id,
+                ci2.id AS last_contract_id,
                 ci2.contract_type,
                 ci2.start_contract,
                 ci2.end_contract,
@@ -48,12 +48,19 @@ class RoomModel extends Model
                 'ct.contract_money', 'ct.contract_month', 'ct.payment_method',
                 'ct.payment_receipt', 'ct.payment_day', 'ct.sales_type', 'ct.intro_money'
             ])
-            ->join('company_info ci', 'ci.room_id = room_info.id AND ci.company_occupancy = "Y"', 'left')
+            ->join('company_info ci', 'ci.room_id = room_info.id', 'left') // 모든 회사 조인
             ->join("($lastSql) ct", 'ct.company_id = ci.id', 'left');
-            
-            if ($userId) {
-                $builder->where('ci.user_id', $userId);
-            }
+
+        // ✅ 로그인한 사용자로 소유 룸 필터
+        if ($userId) {
+            $builder->where('room_info.user_id', $userId);
+        }
+
+        // ✅ company_occupancy = 'Y' 필터 → 반드시 여기에 넣어야 함
+        $builder->groupStart()
+            ->where('ci.company_occupancy', 'Y')
+            ->orWhere('ci.id IS NULL') // 공실도 포함되게
+            ->groupEnd();
 
         // 🔍 검색 조건 처리
         if (!empty($filters['search_type']) && !empty($filters['keyword'])) {
@@ -72,13 +79,16 @@ class RoomModel extends Model
             }
         }
 
+        // ✅ 계약 조건: NULL이거나 contract_type NOT IN (5,6)
         $builder->groupStart()
-        ->where('ct.contract_type IS NULL')
-        ->orWhereNotIn('ct.contract_type', ['5', '6'])
-        ->groupEnd();
-        
+            ->where('ct.contract_type IS NULL')
+            ->orWhereNotIn('ct.contract_type', ['5', '6'])
+            ->groupEnd();
+
         $builder->orderBy($sort, $order);
+
         return $builder->paginate($perPage);
     }
+
 
 }
