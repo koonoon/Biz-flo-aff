@@ -405,9 +405,9 @@ td.open-memo-cell {
 }
 
 .nav-link.active {
-  background-color: #f1f1f1;
+  /*background-color: #f1f1f1;
   color: #226BEF;
-  border-bottom: 2px solid #007bff;
+  border-bottom: 2px solid #007bff;*/
   font-weight: bold;
 }
 
@@ -510,6 +510,11 @@ h3.tx-bold {
 
 .custom-p-3 {
   padding: 1.25rem;
+}
+
+.bot-search {
+  gap: 10px;
+}
 
 .upload-dropzone{
   border: 2px dashed #cbd5e0;

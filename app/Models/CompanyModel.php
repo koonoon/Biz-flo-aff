@@ -314,7 +314,7 @@ class CompanyModel extends Model
 
         // ✅ 로그인한 사용자로 필터링
         if (!is_null($userId)) {
-            $builder->where('company_info.id', $userId);
+            $builder->where('company_info.user_id', $userId);
         }
 
         // 🔍 검색 조건
@@ -387,7 +387,7 @@ class CompanyModel extends Model
 
         // ✅ 로그인한 사용자로 필터링
         if (!is_null($userId)) {
-            $builder->where('company_info.id', $userId);
+            $builder->where('company_info.user_id', $userId);
         }
 
         // 🔍 검색 조건

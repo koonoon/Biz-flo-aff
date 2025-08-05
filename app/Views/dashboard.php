@@ -96,7 +96,7 @@
         <div class="col-md-3 mb-3 tx-dark">
             <div class="bg-white shadow-sm rounded p-3 h-100 dashcard shadow-bottom">
                 <p class="tx-semibold mb-2 justify-content-between">이번 달 미수 업체 건수
-                    <a href="<?= site_url('company/terminated') ?>"
+                    <a href="<?= site_url('company/receivable') ?>"
                         class="btn btn-sm btn-light tx-black d-inline-flex align-items-center">
                         자세히 보기 <i class="fa fa-arrow-right ml-1"></i>
                     </a>
