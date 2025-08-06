@@ -25,8 +25,8 @@
                         value="<?= esc($keyword ?? '') ?>">
                     <img src="/assets/img/clear.png" alt="Clear" id="clearBtn" class="clearBtn">
                     <button type="submit" class="btn btn-primary vir_search">검색</button>
-                    <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters"
-                        data-reset-url="<?= site_url('company/receivable') ?>">초기화</button>
+                    <a href="<?= site_url('company/receivable') ?>" class="btn btn-secondary mg-r-5"
+                        id="btnResetFilters">초기화</a>
                 </div>
             </div>
         </form>
@@ -50,7 +50,7 @@
                         <th data-col="end_contract">계약 만료일</th>
                         <th data-col="receivable_date">미수 업체 등록일</th>
                         <th data-col="contract_month">계약 기간(월)</th>
-                        <th data-col="contact_money">결제 금액</th>
+                        <th data-col="contract_money">결제 금액</th>
                         <th data-col="ceo_name">대표자</th>
                         <th data-col="ceo_number">대표자 연락처</th>
 

@@ -24,7 +24,7 @@
                         <option value="company_name" <?= ($search_type ?? '') === 'company_name' ? 'selected' : '' ?>>
                             사업자명</option>
                         <option value="company_room" <?= ($search_type ?? '') === 'company_room' ? 'selected' : '' ?>>
-                            룸호수</option>
+                            호수</option>
                     </select>
 
                     <input type="text" id="keywordInput" class="vir_keyword" name="keyword"
@@ -37,8 +37,8 @@
         -->
                     <img src="/assets/img/clear.png" alt="Clear" id="clearBtn" class="clearBtn">
                     <button type="button" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
-                    <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters"
-                        data-reset-url="<?= site_url('company/virtual') ?>">초기화</button>
+                    <a href="<?= site_url('company/virtual') ?>" class="btn btn-secondary mg-r-5"
+                        id="btnResetFilters">초기화</a>
 
                     <div class="d-flex ml-auto gap-2">
                         <button type="button" class="btn btn-success btn-sm vir_excel">+ 엑셀 대량 등록</button>
@@ -248,7 +248,7 @@
                   ?>
                         </td>
                         <td data-col="payment_day"><?= esc($company['payment_day']) ?></td>
-                        <td data-col="contract_money"><?= esc($company['contract_money']) ?></td>
+                        <td data-col="contract_money"><?= number_format($company['contract_money'] ?? 0) ?></td>
                         <td data-col="payment_method">
                             <?php
                   $paymentMethod = [
@@ -272,7 +272,7 @@
                   echo esc($paymentReceipt[$company['payment_receipt']] ?? '-');
                   ?>
                         </td>
-                        <td data-col="contract_month"><?= esc($company['contract_month']) ?>개월</td>
+                        <td data-col="contract_month"><?= esc($company['contract_month']) ?></td>
                         <td data-col="company_item"><?= esc($company['company_item']) ?></td>
                         <td data-col="company_industry"><?= esc($company['company_industry']) ?></td>
                         <td data-col="company_businessnum"><?= esc($company['company_businessnum']) ?></td>

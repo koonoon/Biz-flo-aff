@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const placeholders = {
     'name_all': '이름을 입력해주세요.',
     'company_name': '사업자명을 입력해주세요.',
-    'company_room': '룸호수를 입력해주세요.'
+    'company_room': '호수를 입력해주세요.'
   };
 
   // ===== 유틸 =====

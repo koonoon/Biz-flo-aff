@@ -21,7 +21,7 @@
                     <option value="name_all" <?= ($search_type ?? '') === 'name_all' ? 'selected' : '' ?>>이름</option>
                     <option value="company_name" <?= ($search_type ?? '') === 'company_name' ? 'selected' : '' ?>>사업자명
                     </option>
-                    <option value="company_room" <?= ($search_type ?? '') === 'company_room' ? 'selected' : '' ?>>룸호수
+                    <option value="company_room" <?= ($search_type ?? '') === 'company_room' ? 'selected' : '' ?>>호수
                     </option>
                 </select>
 
@@ -34,8 +34,8 @@
         -->
                 <img src="/assets/img/clear.png" alt="Clear" id="clearBtn" class="clearBtn">
                 <button type="button" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
-                <button type="button" class="btn btn-secondary mg-r-5" id="btnResetFilters"
-                    data-reset-url="<?= site_url('company/reside') ?>">초기화</button>
+                <a href="<?= site_url('company/reside') ?>" class="btn btn-secondary mg-r-5"
+                        id="btnResetFilters">초기화</a>
 
                 <div class="d-flex ml-auto gap-2 edit-top">
                     <button class="btn btn-success btn-sm roomset">+ 룸 세팅</button>
@@ -259,7 +259,7 @@
                   ?>
                         </td>
                         <td data-col="payment_day"><?= esc($company['payment_day']) ?></td>
-                        <td data-col="contract_money"><?= esc($company['contract_money']) ?></td>
+                        <td data-col="contract_money"><?= number_format($company['contract_money'] ?? 0) ?></td>
                         <td data-col="payment_method">
                             <?php
                     $paymentMethod = [
@@ -283,7 +283,7 @@
                     echo esc($paymentReceipt[$company['payment_receipt']] ?? '-');
                   ?>
                         </td>
-                        <td data-col="contract_month"><?= esc($company['contract_month']) ?>개월</td>
+                        <td data-col="contract_month"><?= esc($company['contract_month']) ?></td>
                         <td data-col="company_item"><?= esc($company['company_item']) ?></td>
                         <td data-col="company_industry"><?= esc($company['company_industry']) ?></td>
                         <td data-col="company_businessnum"><?= esc($company['company_businessnum']) ?></td>
@@ -335,6 +335,7 @@
 <?= $this->endSection(); ?>
 
 <?= $this->section('script_add'); ?>
+<script src="<?= base_url('js/company/reside_company_modal.js'); ?>"></script>
 <script src="<?= base_url('js/company/reside_company_search.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_search.js'); ?>"></script>
 <script src="<?= base_url('js/company/reside_company_column_setting.js'); ?>"></script>
