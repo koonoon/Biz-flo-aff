@@ -65,6 +65,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const memoTextarea = document.getElementById('memoTextarea');
   const memoCompanyId = document.getElementById('memoCompanyId');
   const saveMemoBtn = document.getElementById('btnSaveMemo');
+  const memoCharCount = document.getElementById('memoCharCount');
+  const MAX_LENGTH = 50000;
 
   document.querySelectorAll('td[data-company-id]').forEach(cell => {
     cell.addEventListener('click', function () {
@@ -73,9 +75,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
       memoTextarea.value = memo;
       memoCompanyId.value = companyId;
+      if (memoCharCount) memoCharCount.textContent = memo.length;
       memoModal.modal('show');
     });
   });
+
+    if (memoTextarea && memoCharCount) {
+    memoTextarea.addEventListener('input', function () {
+      const length = memoTextarea.value.length;
+      memoCharCount.textContent = length;
+
+      if (length > MAX_LENGTH) {
+        memoCharCount.classList.add('text-danger');
+      } else {
+        memoCharCount.classList.remove('text-danger');
+      }
+    });
+  }
 
   saveMemoBtn?.addEventListener('click', function () {
     const id = memoCompanyId.value;

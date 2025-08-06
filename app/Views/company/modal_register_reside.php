@@ -1,11 +1,12 @@
 <div class="modal fade" id="modalRegisterReside" tabindex="-1" role="dialog">
+<<<<<<< HEAD
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content bd-0 tx-14">
             <div class="modal-header pd-x-20">
                 <h6 class="tx-16 mg-b-0 tx-bold">상주 업체 신규 등록</h6>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
-                </button>
+                </button>  
             </div>
 
             <div class="modal-body pd-20">

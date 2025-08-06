@@ -1,6 +1,7 @@
 <!-- app/Views/company/modal_register_company.php -->
 
 <div class="modal fade" id="modalRegister" tabindex="-1" role="dialog">
+<<<<<<< HEAD
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content bd-0 tx-14">
             <div class="modal-header pd-x-20">

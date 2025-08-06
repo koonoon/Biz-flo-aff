@@ -228,4 +228,6 @@
 <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_terminated_column.js'); ?>"></script>
 
+
+
 <?= $this->endSection(); ?>

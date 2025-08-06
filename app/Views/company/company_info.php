@@ -78,7 +78,14 @@
           <div class="view-mode">
             <div class="row">
               <div class="col-sm-6 mb-2">사업자명: <?= esc($company['company_name']) ?></div>
-              <div class="col-sm-6 mb-2">사업자 유형: <?= $company['company_type'] === 'C' ? '법인사업자' : '개인사업자' ?></div>
+              <?php
+              $companyTypes = [
+                'C' => '법인사업자',
+                'P' => '개인사업자',
+                'E' => '기타',
+              ];
+            ?>
+              <div class="col-sm-6 mb-2">사업자 유형: <?= esc($companyTypes[$company['company_type']] ?? '-') ?></div>
 
               <div class="col-sm-6 mb-2">사업자등록번호: <?= esc($company['company_businessnum']) ?: '-' ?></div>
               <div class="col-sm-6 mb-2">법인등록번호: <?= esc($company['corporation_number']) ?></div>
@@ -104,6 +111,7 @@
               <select class="form-control" name="company_type">
                 <option value="C" <?= $company['company_type'] === 'C' ? 'selected' : '' ?>>법인사업자</option>
                 <option value="P" <?= $company['company_type'] === 'P' ? 'selected' : '' ?>>개인사업자</option>
+                <option value="E" <?= $company['company_type'] === 'E' ? 'selected' : '' ?>>기타</option>
               </select>
             </div>
             <div class="form-group">
