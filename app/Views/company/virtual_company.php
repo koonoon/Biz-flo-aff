@@ -177,10 +177,10 @@
                                 계약 만료일
                             </a>
                         </th>
-                        <th data-col="company_status">업체상태</th>
                         <th data-col="company_number">고유번호</th>
                         <th data-col="company_type">사업자유형</th>
                         <th data-col="payment_day">결제일</th>
+                        <th data-col="contract_day">계약일</th>
                         <th data-col="contract_money">결제금액</th>
                         <th data-col="payment_method">결제수단</th>
                         <th data-col="payment_receipt">계산서발행</th>
@@ -194,7 +194,12 @@
                         <th data-col="company_address">신규계약주소</th>
                         <th data-col="sales_type">매출구분</th>
                         <th data-col="intro_money">중개수수료</th>
+                        <th data-col="coalition_company">제휴지점</th>
+                        <th data-col="document_type">계약서</th>
                         <th data-col="memo">메모</th>
+                        <th data-col="costaff_name_1">담당자1</th>
+                        <th data-col="costaff_name_2">담당자2</th>
+                        <th data-col="costaff_name_3">담당자3</th>
                         <!--<th data-col="detail">상세보기</th>-->
                     </tr>
                 </thead>
@@ -207,70 +212,58 @@
                         <td data-col="company_name"><a
                                 href="<?= site_url('company/detail/' . $company['company_id']) ?>"><?= esc($company['company_name']) ?></a>
                         </td>
-                        <td data-col="company_status">
-                            <?php
-                  $contractTypes = [
-                    1 => '신규',
-                    2 => '이전',
-                    3 => '연장',
-                    4 => '재계약',
-                    5 => '종료',
-                    6 => '미수',
-                  ];
-                  echo esc($contractTypes[$company['contract_type']] ?? '-');
-                  ?>
+                        <td data-col="contract_type">
+                          <?php
+                          $contracttypes = [
+                            1 => '정상',
+                            2 => '이전',
+                            3 => '연장',
+                            4 => '재계약',
+                            5 => '종료',
+                            6 => '미수'
+                          ];
+                          echo esc($contracttypes[$company['contract_type']] ?? '-');
+                          ?>
                         </td>
                         <td data-col="start_contract"><?= esc($company['start_contract']) ?></td>
                         <td data-col="end_contract"><?= esc($company['end_contract']) ?></td>
-                        <td data-col="contract_type">
-                            <?php
-                  $contracttypes = [
-                    1 => '정상',
-                    2 => '이전',
-                    3 => '연장',
-                    4 => '재계약',
-                    5 => '종료',
-                    6 => '미수'
-                  ];
-                  echo esc($contracttypes[$company['contract_type']] ?? '-');
-                  ?>
-                        </td>
                         <td data-col="company_number"><?= esc($company['company_number']) ?></td>
                         <td data-col="company_type">
-                            <?php
-                  $companyTypes = [
-                    'P' => '개인사업자',
-                    'C' => '법인사업자',
-                    'F' => '프리랜서',
-                    'E' => '기타'
-                  ];
-                  echo esc($companyTypes[$company['company_type']] ?? '-');
-                  ?>
+                          <?php
+                          $companyTypes = [
+                            'P' => '개인사업자',
+                            'C' => '법인사업자',
+                            'F' => '프리랜서',
+                            'E' => '기타'
+                          ];
+                          echo esc($companyTypes[$company['company_type']] ?? '-');
+                          ?>
                         </td>
                         <td data-col="payment_day"><?= esc($company['payment_day']) ?></td>
+                        <td data-col="contract_day"><?= esc($company['contract_day']) ?></td>
                         <td data-col="contract_money"><?= esc($company['contract_money']) ?></td>
                         <td data-col="payment_method">
-                            <?php
-                  $paymentMethod = [
-                    'A' => '자동이체',
-                    'C' => '카드',
-                    'B' => '계좌이체',
-                    'V' => '방문카드',
-                    'S' => '스마트스토어',
-                    'J' => '자사몰'
-                  ];
-                  echo esc($paymentMethod[$company['payment_method']] ?? '-');
-                  ?>
+                          <?php
+                          $paymentMethod = [
+                            'A' => '자동이체',
+                            'C' => '카드',
+                            'B' => '계좌이체',
+                            'V' => '방문카드',
+                            'S' => '스마트스토어',
+                            'J' => '자사몰'
+                          ];
+                          echo esc($paymentMethod[$company['payment_method']] ?? '-');
+                          ?>
                         </td>
                         <td data-col="payment_receipt">
-                            <?php
-                  $paymentReceipt = [
-                    1 => '미발행',
-                    2 => '세금계산서발행',
-                    3 => '현금영수증발행'
-                  ];
-                  echo esc($paymentReceipt[$company['payment_receipt']] ?? '-');
-                  ?>
+                          <?php
+                          $paymentReceipt = [
+                            1 => '미발행',
+                            2 => '세금계산서발행',
+                            3 => '현금영수증발행'
+                          ];
+                          echo esc($paymentReceipt[$company['payment_receipt']] ?? '-');
+                          ?>
                         </td>
                         <td data-col="contract_month"><?= esc($company['contract_month']) ?>개월</td>
                         <td data-col="company_item"><?= esc($company['company_item']) ?></td>
@@ -281,20 +274,34 @@
                         <td data-col="ceo_number"><?= esc($company['ceo_number']) ?></td>
                         <td data-col="company_address"><?= esc($company['company_address']) ?></td>
                         <td data-col="sales_type">
-                            <?php
-                  $salesTypes = [
-                    'IP' => '외부로소개(개인)',
-                    'IC' => '외부로소개(법인)',
-                    'RP' => '외부소개(개인)',
-                    'RC' => '외부소개(법인)',
-                    'SF' => '자체',
-                    'SE' => '부가서비스'
-                  ];
-                  echo esc($paymentReceipt[$company['sales_type']] ?? '-');
-                  ?>
+                        <?php
+                        $salesTypes = [
+                          'IP' => '외부로소개(개인)',
+                          'IC' => '외부로소개(법인)',
+                          'RP' => '외부소개(개인)',
+                          'RC' => '외부소개(법인)',
+                          'SF' => '자체',
+                          'SE' => '부가서비스'
+                        ];
+                        echo esc($paymentReceipt[$company['sales_type']] ?? '-');
+                        ?>
                         </td>
                         <td data-col="intro_money"><?= esc($company['intro_money']) ?></td>
+                        <td data-col="coalition_company"><?= esc($company['coalition_company']) ?></td>
+                        <td data-col="document_type">
+                        <?php
+                        $documentTypes = [
+                          'E' => '전자계약',
+                          'P' => '서면계약',
+                          'N' => '미작성',
+                        ];
+                        echo esc($documentTypes[$company['document_type']] ?? '-');
+                        ?>
+                        </td>
                         <td data-col="memo"><?= esc($company['memo']) ?></td>
+                        <td><?= esc($company['costaff_name_1']) ?></td>
+                        <td><?= esc($company['costaff_name_2']) ?></td>
+                        <td><?= esc($company['costaff_name_3']) ?></td>
                         <!--
               <td data-col="detail">
                 <a href="<?= site_url('company/detail/' . $company['company_id']) ?>" class="btn btn-info btn-sm">상세보기</a>

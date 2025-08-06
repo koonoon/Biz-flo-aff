@@ -55,7 +55,7 @@
                 <div class="col-sm-6 form-group">
                 <label>계산서/현금영수증 발행</label>
                 <select name="payment_receipt" class="form-control">
-                    <option value="">선택</option>
+                    <option value="1">미발행</option>
                     <option value="2">세금계산서발행</option>
                     <option value="3">현금영수증발행</option>
                 </select>

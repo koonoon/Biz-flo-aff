@@ -4,16 +4,34 @@
   <table class="table table-bordered table-hover tx-center vir-table">
     <thead>
       <tr>
-        <th data-col="column_setting">컬럼</th>
+        <!--<th data-col="column_setting">컬럼</th>-->
+        <th data-col="column_setting" class="columnth">
+          <button class="btn btn-light btn-sm" data-toggle="modal" data-target="#columnSettingsModal">
+            <i class="fa fa-gear"></i>
+          </button>
+        </th>
         <th data-col="company_room">호수</th>
         <th data-col="company_name">사업자명</th>
         <th data-col="contract_type">계약 상태</th>
-        <th data-col="start_contract">계약 시작일</th>
-        <th data-col="end_contract">계약 만료일</th>
+        <th data-col="start_contract"
+        class="sortable <?= ($sort === 'start_contract') ? ($order === 'asc' ? 'sorted-asc' : 'sorted-desc') : '' ?>">
+            <a
+            href="<?= site_url('company/virtual') . '?' . http_build_query(array_merge($_GET, ['sort' => 'start_contract', 'order' => ($sort === 'start_contract' && $order === 'asc') ? 'desc' : 'asc'])) ?>">
+              계약 시작일
+            </a>
+        </th>
+        <th data-col="end_contract"
+        class="sortable <?= ($sort === 'end_contract') ? ($order === 'asc' ? 'sorted-asc' : 'sorted-desc') : '' ?>">
+            <a
+            href="<?= site_url('company/virtual') . '?' . http_build_query(array_merge($_GET, ['sort' => 'end_contract', 'order' => ($sort === 'end_contract' && $order === 'asc') ? 'desc' : 'asc'])) ?>">
+              계약 만료일
+            </a>
+        </th>
         <th data-col="company_status">업체 상태</th>
         <th data-col="company_number">고유번호</th>
         <th data-col="company_type">사업자 유형</th>
         <th data-col="payment_day">결제일</th>
+        <th data-col="contract_day">계약일</th>
         <th data-col="contract_money">결제금액</th>
         <th data-col="payment_method">결제수단</th>
         <th data-col="payment_receipt">계산서발행</th>
@@ -27,6 +45,8 @@
         <th data-col="company_address">신규계약주소</th>
         <th data-col="sales_type">매출구분</th>
         <th data-col="intro_money">중개수수료</th>
+        <th data-col="coalition_company">제휴지점</th>
+        <th data-col="document_type">계약서</th>
         <th data-col="memo">메모</th>
       </tr>
     </thead>
@@ -50,12 +70,6 @@
             </td>
             <td data-col="start_contract"><?= esc($company['start_contract']) ?></td>
             <td data-col="end_contract"><?= esc($company['end_contract']) ?></td>
-            <td data-col="company_status">
-              <?php
-                $companystatus = [1 => '정상', 2 => '종료', 3 => '연장대상', 4 => '미수업체'];
-                echo esc($companystatus[$company['company_status']] ?? '-');
-              ?>
-            </td>
             <td data-col="company_number"><?= esc($company['company_number']) ?></td>
             <td data-col="company_type">
               <?php
@@ -64,6 +78,7 @@
               ?>
             </td>
             <td data-col="payment_day"><?= esc($company['payment_day']) ?></td>
+            <td data-col="contract_day"><?= esc($company['contract_day']) ?></td>
             <td data-col="contract_money"><?= esc($company['contract_money']) ?></td>
             <td data-col="payment_method">
               <?php
@@ -96,6 +111,17 @@
               ?>
             </td>
             <td data-col="intro_money"><?= esc($company['intro_money']) ?></td>
+            <td data-col="coalition_company"><?= esc($company['coalition_company']) ?></td>
+            <td data-col="document_type">
+              <?php
+              $documentTypes = [
+              'E' => '전자계약',
+              'P' => '서면계약',
+              'N' => '미작성',
+              ];
+              echo esc($documentTypes[$company['document_type']] ?? '-');
+              ?>
+            </td>
             <td data-col="memo"><?= esc($company['memo']) ?></td>
           </tr>
         <?php endforeach; ?>

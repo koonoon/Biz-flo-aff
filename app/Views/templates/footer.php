@@ -152,7 +152,9 @@
                             //'column_setting' => '컬럼설정',
                             'company_room'       => '호수',
                             'company_name'       => '사업자명',
+                            'company_type'       => '사업자유형',
                             'contract_type'      => '계약 상태',
+                            'contract_day'       => '계약일',
                             'start_contract'     => '계약 시작일',
                             'end_contract'       => '계약 만료일',
                             'contract_month'     => '계약 기간(월)',
@@ -164,11 +166,17 @@
                             'company_item'       => '업종',
                             'company_industry'   => '업태',
                             'company_businessnum' => '사업자등록번호',
+                            'corporation_number' => '법인등록번호',
                             'ceo_name'           => '대표자명',
                             'ceo_number'         => '대표자 연락처',
                             'company_address'    => '신규계약주소',
                             'sales_type'         => '매출구분',
                             'intro_money'        => '중개수수료',
+                            'document_type'      => '계약서',
+                            'coalition_company'  => '제휴지점',
+                            'costaff_name_1'     => '담당자1',
+                            'costaff_name_2'     => '담당자2',
+                            'costaff_name_3'     => '담당자3',
                         ];
 
                         // 기본적으로 체크 + 수정 불가 항목
@@ -242,7 +250,8 @@
                         'contract_month' => '계약 기간(월)',
                         'contract_money' => '결제금액',
                         'memo' => '메모',
-                        'company_occupancy' => '업체 유형',
+                        'contract_day' => '계약일',
+                        //'company_occupancy' => '업체 유형',
                         'company_type' => '사업자유형',
                         'company_room' => '호수',
                         'payment_day' => '결제일',
@@ -513,7 +522,7 @@
 <!-- 룸 등록 성공 모달 -->
 <div class="modal fade" id="roomSuccessModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
+        <div class="modal-content roommo">
             <div class="modal-body text-center pd-20">
                 <p id="roomSuccessMessage" class="mb-3">룸이 등록되었습니다.</p>
                 <button type="button" class="btn btn-primary btn-sm px-4" data-dismiss="modal">확인</button>
@@ -525,7 +534,7 @@
 <!-- 룸 삭제 성공 모달 -->
 <div class="modal fade" id="modalRoomDeleteSuccess" tabindex="-1" role="dialog">
     <div class="modal-dialog modal-sm" role="document">
-        <div class="modal-content bd-0 tx-14">
+        <div class="modal-content bd-0 tx-14 roommo">
             <div class="modal-body pd-20">
                 <p class="mg-b-5" id="roomDeleteSuccessMessage">룸이 삭제되었습니다.</p>
             </div>
@@ -839,7 +848,7 @@
     <div class="modal-dialog modal-md" role="document">
         <div class="modal-content bd-0 tx-14">
             <div class="modal-header pd-x-20">
-                <h6 class="tx-14 tx-bold mg-b-0">메모</h6>
+                <h6 class="tx-14 tx-bold mg-b-0">메1모</h6>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -847,6 +856,10 @@
 
             <div class="modal-body pd-20">
                 <textarea id="memoTextarea" rows="6" class="form-control"></textarea>
+
+                 <div class="text-right mt-2">
+                        <small><span id="memoCharCount">0</span> / 50,000자</small>
+                    </div>
                 <input type="hidden" id="memoCompanyId">
             </div>
 
@@ -919,20 +932,36 @@
     </div>
     </div>
 
-    <!-- 엑셀 형식 오류 모달 -->
-    <div class="modal fade" id="modalExcelDataError" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-md modal-dialog-centered" role="document">
-        <div class="modal-content p-4">
-        <h5 class="text-danger text-center mb-3">업체 등록 실패</h5>
-        <p class="text-center mb-2">엑셀 파일 내 데이터 형식이 올바르지 않습니다.</p>
-        <label class="small text-muted d-block mb-2">행 번호:</label>
-        <textarea id="excelDataErrorRows" class="form-control mb-4" rows="4" readonly></textarea>
-        <div class="text-center">
-            <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
-        </div>
-        </div>
+   <!-- 엑셀 형식 오류 모달 -->
+<div class="modal fade" id="modalExcelDataError" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered" role="document">
+    <div class="modal-content p-4">
+      <h5 class="text-danger text-center mb-3">업체 등록 실패</h5>
+      <p class="text-center mb-2">엑셀 파일 내 데이터 형식이 올바르지 않습니다.</p>
+
+      <!-- ✅ 시트1 오류 표시 영역 -->
+      <div id="sheet1ErrorBlock" style="display: none">
+        <label class="small text-muted d-block mb-2">시트1 (업체정보)</label>
+        <ul id="excelDataErrorListSheet1" class="text-left small mb-3"></ul>
+      </div>
+
+      <!-- ✅ 시트2 오류 표시 영역 -->
+      <div id="sheet2ErrorBlock" style="display: none">
+        <label class="small text-muted d-block mb-2">시트2 (계약정보)</label>
+        <ul id="excelDataErrorListSheet2" class="text-left small mb-3"></ul>
+      </div>
+
+      <!-- ✅ fallback: 리스트가 없을 경우만 텍스트에 행 번호 출력 -->
+      <label class="small text-muted d-block mb-2">행 번호:</label>
+      <textarea id="excelDataErrorRows" class="form-control mb-4" rows="4" readonly></textarea>
+
+      <div class="text-center">
+        <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
+      </div>
     </div>
-    </div>
+  </div>
+</div>
+
 
     <!-- 미수 선택 모달 -->
     <div class="modal fade" id="modalToUnpaid" tabindex="-1" aria-hidden="true">
@@ -940,11 +969,11 @@
             <div class="modal-content">
             <div class="modal-header"><h6 class="modal-title">확인</h6></div>
             <div class="modal-body">
-                업체 상태를 <b>“미수”</b>로 변경 시 해당 업체는<br>
-                미수 업체 관리로 이동됩니다. 계속하시겠습니까?
+                계약 상태를 <b>'미수'</b>로 변경 시 업체 정보가<br>
+                '미수 업체 관리' 메뉴로 이동합니다.
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="btnUnpaidCancel">취소</button>
+                <!--<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="btnUnpaidCancel">취소</button>-->
                 <button type="button" class="btn btn-primary btn-sm" id="btnUnpaidOk">확인</button>
             </div>
             </div>
@@ -957,11 +986,11 @@
             <div class="modal-content">
             <div class="modal-header"><h6 class="modal-title">확인</h6></div>
             <div class="modal-body">
-                업체 상태를 <b>“종료”</b>로 변경 시 해당 업체는<br>
-                종료 업체 관리로 이동됩니다. 계속하시겠습니까?
+                계약 상태를 <b>'종료'</b>로 변경 시 업체 정보가<br>
+                '종료 업체 관리' 메뉴로 이동합니다.
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="btnEndedCancel">취소</button>
+                <!--<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="btnEndedCancel">취소</button>-->
                 <button type="button" class="btn btn-primary btn-sm" id="btnEndedOk">확인</button>
             </div>
             </div>
