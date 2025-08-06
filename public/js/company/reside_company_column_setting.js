@@ -1,6 +1,27 @@
 document.addEventListener('DOMContentLoaded', function () {
   const checkboxes = document.querySelectorAll('#columnSettingsModalReside .column-toggle');
 
+  // ✅ 기본 고정 컬럼 (항상 체크 + 수정 불가)
+  const defaultCheckedReside = [
+    'room_number', 'room_type', 'room_status', 'company_name',
+    'contract_type', 'start_contract', 'end_contract',
+    'contract_month', 'contract_money', 'memo', 'column_setting'
+  ];
+
+  // ✅ 저장된 항목 있으면 체크박스 상태 반영
+  const savedColumns = JSON.parse(localStorage.getItem('visibleColumnsReside') || '[]');
+  checkboxes.forEach(cb => {
+    const col = cb.dataset.column;
+
+    if (defaultCheckedReside.includes(col)) {
+      cb.checked = true;
+      cb.disabled = true; // ✅ 고정
+    } else {
+      cb.checked = savedColumns.includes(col);
+      cb.disabled = false; // ✅ 사용자 수정 가능
+    }
+  });
+
   // ✅ 컬럼 적용 함수 (table 요소를 인자로 받음)
   function applyColumns(table) {
     const activeColumns = Array.from(checkboxes)
@@ -32,16 +53,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ✅ 저장된 항목 있으면 체크박스 상태 반영
-  const savedColumns = JSON.parse(localStorage.getItem('visibleColumnsReside') || '[]');
-  if (savedColumns.length) {
-    checkboxes.forEach(cb => {
-      if (!cb.disabled) {
-        cb.checked = savedColumns.includes(cb.dataset.column);
-      }
-    });
-  }
-
   // ✅ 적용 버튼 클릭 시
   const applyBtn = document.getElementById('applyColumnsReside');
   if (applyBtn) {
@@ -51,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
       $('#columnSettingsModalReside').modal('hide');
 
       const visibleColumns = Array.from(checkboxes)
-        .filter(cb => cb.checked)
+        .filter(cb => cb.checked && !cb.disabled) // ✅ 사용자 선택 항목만 저장
         .map(cb => cb.dataset.column);
 
       localStorage.setItem('visibleColumnsReside', JSON.stringify(visibleColumns));
@@ -62,13 +73,15 @@ document.addEventListener('DOMContentLoaded', function () {
   const resetBtn = document.getElementById('resetColumnsReside');
   if (resetBtn) {
     resetBtn.addEventListener('click', function () {
-      const defaultCheckedReside = [
-        'room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'column_setting'
-      ];
-
       checkboxes.forEach(cb => {
-        if (!cb.disabled) {
-          cb.checked = defaultCheckedReside.includes(cb.dataset.column);
+        const col = cb.dataset.column;
+
+        if (defaultCheckedReside.includes(col)) {
+          cb.checked = true;
+          cb.disabled = true;
+        } else {
+          cb.checked = false;
+          cb.disabled = false;
         }
       });
 
@@ -83,6 +96,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const initTable = document.querySelector('table');
   if (initTable) applyColumns(initTable);
 
+  // 🔄 AJAX 검색 결과에도 적용
   const form = document.getElementById('resideSearchForm');
   const searchBtn = document.getElementById('btnSearchReside');
   const tableWrapper = document.getElementById('companyTableWrapper');

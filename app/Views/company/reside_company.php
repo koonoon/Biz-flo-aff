@@ -196,6 +196,8 @@
                         <th data-col="sales_type">매출구분</th>
                         <th data-col="intro_money">중개수수료</th>
                         <th data-col="memo">메모</th>
+                        <th data-col="company_room">호수</th>
+                        <th data-col="contract_day">계약일</th>
                         <!--<th data-col="detail">상세보기</th>-->
                     </tr>
                 </thead>
@@ -306,7 +308,8 @@
                         </td>
                         <td data-col="intro_money"><?= esc($company['intro_money']) ?></td>
                         <td data-col="memo"><?= esc($company['memo']) ?></td>
-                        <td data-col="updated_at"><?= esc($company['updated_at']) ?></td>
+                        <td data-col="company_room"><?= esc($company['company_room']) ?></td>
+                        <td data-col="contract_day"><?= esc($company['contract_day']) ?></td>
                         <!--
               <td data-col="detail">
                 <a href="<?= site_url('company/detail/' . $company['company_id']) ?>" class="btn btn-info btn-sm">상세보기</a>

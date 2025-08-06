@@ -71,6 +71,24 @@ document.addEventListener('DOMContentLoaded', function () {
           if (!memoModal) return;
 
           memoModal.classList.add('show');
+          const memoText = memoModal.querySelector('#memoText');
+          const memoCharCount = memoModal.querySelector('#memoCharCount');
+          const MAX_LENGTH = 50000;
+
+          if (memoText && memoCharCount) {
+            memoCharCount.textContent = memoText.value.length;
+
+            memoText.addEventListener('input', function () {
+              const length = memoText.value.length;
+              memoCharCount.textContent = length;
+
+              if (length > MAX_LENGTH) {
+                memoCharCount.classList.add('text-danger');
+              } else {
+                memoCharCount.classList.remove('text-danger');
+              }
+            });
+          }
 
           // 🔸 모달 닫기 함수 정의
           function closeModal() {

@@ -23,6 +23,7 @@ class RoomModel extends Model
                 ci2.contract_type,
                 ci2.start_contract,
                 ci2.end_contract,
+                ci2.contract_day,
                 ci2.contract_money,
                 ci2.contract_month,
                 ci2.payment_method,
@@ -42,9 +43,9 @@ class RoomModel extends Model
                 'room_info.*',
                 'ci.id AS company_id',
                 'ci.user_id','ci.company_name', 'ci.company_status', 'ci.company_occupancy', 'ci.company_number', 'ci.company_type',
-                'ci.company_item', 'ci.company_industry', 'ci.company_businessnum', 'ci.corporation_number',
+                'ci.company_item', 'ci.company_industry', 'ci.company_businessnum', 'ci.corporation_number', 'ci.company_room',
                 'ci.ceo_name', 'ci.ceo_number', 'ci.company_address', 'ci.memo',
-                'ct.contract_type', 'ct.start_contract', 'ct.end_contract',
+                'ct.contract_type', 'ct.start_contract', 'ct.end_contract', 'ct.contract_day',
                 'ct.contract_money', 'ct.contract_month', 'ct.payment_method',
                 'ct.payment_receipt', 'ct.payment_day', 'ct.sales_type', 'ct.intro_money'
             ])
