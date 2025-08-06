@@ -11,6 +11,49 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // 🔹 모달 열린 후 초기화 작업
   $(document).on('shown.bs.modal', '#modalRegister', function () {
+    // ✅ "기타 정보" 섹션 기본적으로 접기
+    const employeeSection = document.querySelector('#section-employee');
+    const employeeToggleIcon = document.querySelector('[data-target="#section-employee"] .toggle-icon');
+    if (employeeSection && employeeToggleIcon) {
+      employeeSection.classList.add('collapsed');
+      employeeToggleIcon.classList.remove('fa-angle-up');
+      employeeToggleIcon.classList.add('fa-angle-down');
+    }
+
+    // ✅ 사업자등록번호 자동 하이픈
+    const bizInput = document.getElementById('company_businessnum');
+    if (bizInput) {
+      bizInput.addEventListener('input', function () {
+        let value = this.value.replace(/\D/g, '');
+        if (value.length > 10) value = value.slice(0, 10);
+        let formatted = '';
+        if (value.length <= 3) {
+          formatted = value;
+        } else if (value.length <= 5) {
+          formatted = `${value.slice(0, 3)}-${value.slice(3)}`;
+        } else {
+          formatted = `${value.slice(0, 3)}-${value.slice(3, 5)}-${value.slice(5)}`;
+        }
+        this.value = formatted;
+      });
+    }
+
+    // ✅ 법인등록번호 자동 하이픈
+    const corpInput = document.getElementById('corporation_number');
+    if (corpInput) {
+      corpInput.addEventListener('input', function () {
+        let value = this.value.replace(/\D/g, '');
+        if (value.length > 13) value = value.slice(0, 13);
+        let formatted = '';
+        if (value.length <= 6) {
+          formatted = value;
+        } else {
+          formatted = `${value.slice(0, 6)}-${value.slice(6)}`;
+        }
+        this.value = formatted;
+      });
+    }
+
     // ✅ 섹션 토글 바인딩
     document.querySelectorAll('.section-toggle').forEach(header => {
       header.addEventListener('click', function () {
@@ -99,7 +142,7 @@ document.addEventListener('DOMContentLoaded', function () {
           // 🔹 취소 버튼 바인딩
           const CancelBtn = memoModal.querySelector('#cancelMemoBtn');
           if (CancelBtn) {
-              CancelBtn.addEventListener('click', closeModal);
+            CancelBtn.addEventListener('click', closeModal);
           }
 
           // 🔹 메모 폼 바인딩
