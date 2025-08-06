@@ -75,6 +75,7 @@ class ContractModel extends Model
      public function getNewContractsByCompanyType(int $userId, string $occupancy): int
     {
         return $this->db->table('contract_info')
+            ->select('company_info.id')
             ->join('company_info', 'company_info.id = contract_info.company_id')
             ->where('company_info.user_id', $userId)
             ->where('company_info.company_occupancy', $occupancy) // 'Y' = 상주, 'N' = 비상주
@@ -87,18 +88,22 @@ class ContractModel extends Model
     public function getUnpaidContractsThisMonth(int $userId, string $occupancy): int
     {
         return $this->db->table('contract_info')
+            ->select('COUNT(DISTINCT company_info.id) AS total')
             ->join('company_info', 'company_info.id = contract_info.company_id')
             ->where('company_info.user_id', $userId)
             ->where('company_info.company_occupancy', $occupancy)
-            ->where('contract_type', 6)
+            ->where('contract_type', 6) // 미수 상태
             ->where('YEAR(receivable_date)', date('Y'))
             ->where('MONTH(receivable_date)', date('m'))
-            ->countAllResults();
+            ->get()
+            ->getRow()
+            ->total ?? 0;
     }
 
     public function getCompanyTypeStats(int $userId): array
     {
-        $builder = $this->select('company_info.company_type, COUNT(*) as total')
+        $builder = $this->db->table('contract_info')
+            ->select('company_info.company_type, COUNT(DISTINCT company_info.id) as total')
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
             ->where('contract_info.contract_type !=', 5)
@@ -125,6 +130,7 @@ class ContractModel extends Model
     public function getCompanyOccupancyStats(int $userId): array
     {
         $builder = $this->select('company_info.company_occupancy, COUNT(*) as total')
+            ->select('company_info.company_occupancy, COUNT(DISTINCT company_info.id) as total')
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
             ->where('contract_info.contract_type !=', 5)
@@ -149,7 +155,7 @@ class ContractModel extends Model
 
     public function getMonthlyExtendedCount(int $userId, string $occupancy): int
     {
-        return $this->select('contract_info.id')
+        return $this->select('DISTINCT contract_info.id')
             ->join('company_info', 'company_info.id = contract_info.company_id')
             ->where('company_info.user_id', $userId)
             ->where('contract_info.contract_type', 3)

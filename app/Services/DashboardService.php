@@ -81,23 +81,39 @@ class DashboardService
 
     public function getExtendCompanyCount(int $extendMonths): array
     {
-        $userId = auth()->id(); // 로그인 유저 ID
+        $userId = auth()->id();
         $baseDate = date('Y-m-d', strtotime("+{$extendMonths} months"));
 
-        $builder = $this->db->table('contract_info')
-            ->select('company_info.company_occupancy, COUNT(*) as count')
-            ->join('company_info', 'company_info.id = contract_info.company_id')
-            ->where('company_info.user_id', $userId)
-            ->where('DATE(contract_info.end_contract) <=', $baseDate)
-            ->where('contract_info.contract_type !=', 5)
-            ->groupBy('company_info.company_occupancy');
+        $sql = "
+            SELECT ci.company_occupancy, COUNT(*) AS count
+            FROM contract_info c
+            INNER JOIN (
+                SELECT company_id, MAX(id) AS latest_id
+                FROM contract_info
+                GROUP BY company_id
+            ) latest ON c.id = latest.latest_id
+            INNER JOIN company_info ci ON ci.id = c.company_id
+            WHERE ci.user_id = ?
+            AND DATE(c.end_contract) <= ?
+            AND c.contract_type NOT IN (5, 6)
+            GROUP BY ci.company_occupancy
+        ";
 
-        $result = $builder->get()->getResultArray();
+        $result = $this->db->query($sql, [$userId, $baseDate])->getResultArray();
 
-        return [
-            'in' => (int) ($result[0]['count'] ?? 0),
-            'out' => (int) ($result[1]['count'] ?? 0)
-        ];
+        // 결과 정리
+        $counts = ['in' => 0, 'out' => 0];
+        foreach ($result as $row) {
+            if ($row['company_occupancy'] === 'Y') {
+                $counts['in'] = (int)$row['count'];
+            } elseif ($row['company_occupancy'] === 'N') {
+                $counts['out'] = (int)$row['count'];
+            }
+        }
+
+        return $counts;
     }
+
+
 
 }
