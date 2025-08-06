@@ -41,7 +41,7 @@
                     <option value="">선택</option>
                     <option value="P">개인사업자</option>
                     <option value="C">법인사업자</option>
-                    <option value="F">프리랜서</option>
+                    <!--<option value="F">프리랜서</option>-->
                     <option value="E">기타</option>
                 </select>
                 </div>

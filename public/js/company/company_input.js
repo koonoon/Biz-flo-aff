@@ -15,4 +15,11 @@ document.addEventListener('DOMContentLoaded', function () {
       })
       .catch(err => console.error('모달 로딩 실패:', err));
   });
+
+  // ✅ 모달 중첩 시 스크롤 복원
+  $(document).on('hidden.bs.modal', function () {
+    if ($('.modal.show').length > 0) {
+      $('body').addClass('modal-open');
+    }
+  });
 });

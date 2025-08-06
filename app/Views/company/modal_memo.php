@@ -9,6 +9,10 @@
                 <div class="custom-modal-body">
                     <textarea id="memoText" name="memo" class="form-control"
                         rows="5"><?= esc($row['memo'] ?? '') ?></textarea>
+
+                    <div class="text-right mt-2">
+                        <small><span id="memoCharCount">0</span> / 50,000자</small>
+                    </div>
                     <input type="hidden" id="memoCompanyId" name="company_id" value="<?= esc($row['id'] ?? '') ?>">
                 </div>
                 <div class="custom-modal-footer">

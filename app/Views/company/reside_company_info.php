@@ -69,8 +69,14 @@
             <div class="row">
               <div class="col-sm-6 mb-2">입주룸: <?= esc($company['room_number']) ?> - <?= esc($company['room_type']) ?></div>
               <div class="col-sm-6 mb-2">호수: <?= esc($company['company_room']) ?></div>
-            
-              <div class="col-sm-6 mb-2">사업자유형: <?= esc($company['company_type']) ?></div>
+              <?php
+                $companyTypes = [
+                  'C' => '법인사업자',
+                  'P' => '개인사업자',
+                  'E' => '기타',
+                ];
+              ?>
+              <div class="col-sm-6 mb-2">사업자 유형: <?= esc($companyTypes[$company['company_type']] ?? '-') ?></div>
               <div class="col-sm-6 mb-2">대표자명: <?= esc($company['ceo_name']) ?></div>
 
               <div class="col-sm-6 mb-2">사업자등록번호: <?= esc($company['company_businessnum']) ?: '-' ?></div>
@@ -111,6 +117,7 @@
                 <select class="form-control" name="company_type">
                     <option value="C" <?= $company['company_type'] === 'C' ? 'selected' : '' ?>>법인사업자</option>
                     <option value="P" <?= $company['company_type'] === 'P' ? 'selected' : '' ?>>개인사업자</option>
+                    <option value="E" <?= $company['company_type'] === 'E' ? 'selected' : '' ?>>기타</option>
                 </select>
                 </div>
 
@@ -328,7 +335,7 @@
                 ];
               ?>
               <td><?= esc($paymentReceipt[$contract['payment_receipt']] ?? '-') ?></td>
-              <td>매월 1일</td>
+              <td><?= esc($contract['payment_day']) ?></td>
               <?php
                 $salesTypes = [
                   'IP' => '외부로소개(개인)',

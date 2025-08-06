@@ -102,7 +102,6 @@ class ContractModel extends Model
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
             ->where('contract_info.contract_type !=', 5)
-            ->where('DATE(contract_info.contract_day)', date('Y-m-d'))
             ->groupBy('company_info.company_type')
             ->get();
 

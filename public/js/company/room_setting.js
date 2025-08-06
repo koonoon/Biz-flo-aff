@@ -43,14 +43,14 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(response => response.json())
         .then(data => {
           if (data.status === 'success') {
-            $('#roomSettingModal').modal('hide');
+            //$('#roomSettingModal').modal('hide');
             form.reset();
             roomIdInput.value = '';
             btnSubmit.textContent = '룸 추가';
 
             const msgEl = document.getElementById('roomSuccessMessage');
             if (msgEl) {
-              msgEl.textContent = `룸 ${roomNumber}가 ${roomId ? '수정' : '등록'}되었습니다.`;
+              msgEl.textContent = `룸 [${roomNumber}] 가 ${roomId ? '수정' : '등록'}되었습니다.`;
             }
 
             $('#roomSuccessModal').modal('show');

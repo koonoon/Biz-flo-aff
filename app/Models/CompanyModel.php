@@ -48,17 +48,12 @@ class CompanyModel extends Model
         $sortField = $allowedSortFields[$sort] ?? 'company_info.created_at';
         $order = strtolower($order) === 'desc' ? 'ASC' : 'DESC';
 
-        // 2. 담당자 서브쿼리
-        $staffSub = $this->db->table('company_staff')
-            ->select('company_id, GROUP_CONCAT(costaff_name SEPARATOR ", ") AS costaff_names')
-            ->groupBy('company_id');
-
-        // 3. 최신 계약 1건만 서브쿼리 구성
+        // 최신 계약 1건만 서브쿼리 구성
         $contractSub = $this->db->table('contract_info ci1')
             ->select('*')
             ->where('ci1.id = (SELECT MAX(id) FROM contract_info ci2 WHERE ci2.company_id = ci1.company_id)');
 
-        // 4. 메인 쿼리
+        // 메인 쿼리
         $builder = $this->select('
                 company_info.id AS company_id,
                 company_info.company_name,
@@ -92,14 +87,11 @@ class CompanyModel extends Model
                 contract.document_file,
                 contract.sales_type,
                 contract.intro_money,
-                contract.coalition_company,
-
-                staff.costaff_names
+                contract.coalition_company
             ')
             ->join("({$contractSub->getCompiledSelect()}) contract", 'contract.company_id = company_info.id', 'left')
-            ->join("({$staffSub->getCompiledSelect()}) staff", 'staff.company_id = company_info.id', 'left')
-            //->where('company_info.company_occupancy', 'N')
             ->orderBy($sortField, $order);
+
         if ($userId) {
             $builder->where('company_info.user_id', $userId);
         }
@@ -109,12 +101,10 @@ class CompanyModel extends Model
             ->orWhereNotIn('contract.contract_type', ['5', '6'])
             ->groupEnd();
 
-        // 5. 검색/필터 조건
+        // 검색/필터
         if (!empty($filters['search_type']) && $filters['search_type'] === 'name_all' && !empty($filters['keyword'])) {
-            $builder->groupStart()
-                ->like('company_info.ceo_name', $filters['keyword'])
-                ->orLike('staff.costaff_names', $filters['keyword'])
-                ->groupEnd();
+            // 이름 전체 검색일 경우 -> 담당자 이름은 나중에 별도 필터링
+            $builder->like('company_info.ceo_name', $filters['keyword']);
         }
 
         if (!empty($filters['company_occupancy'])) {
@@ -164,10 +154,27 @@ class CompanyModel extends Model
             }
         }
 
-        // 6. 페이징
-        return $builder->paginate($perPage);
-    }
+        // ✅ paginate() 먼저 호출
+        $results = $builder->paginate($perPage);
+        $staffModel = new \App\Models\CompanyStaffModel();
 
+        // ✅ 각 결과에 담당자 3명까지 추가
+        foreach ($results as &$company) {
+            $staffs = $staffModel
+                ->where('company_id', $company['company_id'])
+                ->orderBy('created_at', 'ASC')
+                ->findAll(3);
+
+            for ($i = 0; $i < 3; $i++) {
+                $company["costaff_name_" . ($i + 1)]   = $staffs[$i]['costaff_name']   ?? '';
+                $company["costaff_email_" . ($i + 1)]  = $staffs[$i]['costaff_email']  ?? '';
+                $company["costaff_mobile_" . ($i + 1)] = $staffs[$i]['costaff_mobile'] ?? '';
+            }
+        }
+        unset($company);
+
+        return $results;
+    }
 
     //비상주 업체 상세보기
     public function getDetailById(int $id)
