@@ -798,7 +798,7 @@
                         'intro_money'        => '중개수수료',
                         'receivable_date'        => '미수 업체 등록일',
                     ];
-                    $defaultCheckedReceivable = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'receivable_date', 'column_setting'];
+                    $defaultCheckedReceivable = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'memo', 'receivable_date', 'column_setting'];
                     ?>
                     <?php foreach ($columns as $key => $label): ?>
                     <div class="col-6 mb-2">

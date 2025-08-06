@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const defaultChecked = [
         'memo', 'company_room', 'company_name', 'company_occupancy',
-        'end_contract', 'contract_month', 'contract_money',
+        'end_contract', 'contract_money',
         'ceo_name', 'ceo_number', 'receivable_date', 'column_setting'
     ];
 

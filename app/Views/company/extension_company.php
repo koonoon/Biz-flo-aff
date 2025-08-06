@@ -34,7 +34,7 @@
                     <option value="company_name" <?= ($search_type ?? '') === 'company_name' ? 'selected' : '' ?>>
                         사업자명</option>
                     <option value="company_room" <?= ($search_type ?? '') === 'company_room' ? 'selected' : '' ?>>
-                        룸호수</option>
+                        호수</option>
                 </select>
 
                 <input type="text" id="keywordInput" name="keyword" class="form-control wd-200"
@@ -61,12 +61,12 @@
     <!-- 탭 필터 -->
     <ul class="nav nav-line flex-nowrap mg-b-20 weekfilter">
         <?php for ($i = 1; $i <= $totalWeeks; $i++): ?>
-        <?php
-      $key = 'week' . $i;
-      $active = ($period ?? 'week1') === $key ? 'active' : '';
-      $url = site_url("extension?period={$key}&extend_months=" . ($filters['extend_months'] ?? 1));
-      ?>
-        <li class="nav-item"><a href="<?= $url ?>" class="nav-link <?= $active ?>"><?= $i ?>주 후 만료</a></li>
+            <?php
+            $key = 'week' . $i;
+            $active = ($period ?? 'week1') === $key ? 'active' : '';
+            $url = site_url("extension?period={$key}&extend_months=" . ($filters['extend_months'] ?? 1));
+            ?>
+            <li class="nav-item"><a href="<?= $url ?>" class="nav-link custom-nav-link <?= $active ?>"><?= $i ?>주 후 만료</a></li>
         <?php endfor; ?>
     </ul>
 
@@ -113,125 +113,125 @@
                 </thead>
                 <tbody>
                     <?php if (!empty($companies)): ?>
-                    <?php foreach ($companies as $row): ?>
-                    <tr>
-                        <td class="text-center"></td>
-                        <td class="text-truncate clickable" data-company-id="<?= $row['id'] ?>"
-                            data-memo="<?= esc($row['memo'] ?? '') ?>" data-col="memo">
-                            <?= esc(mb_strimwidth($row['memo'] ?? '-', 0, 30, '...')) ?>
-                        </td>
-                        <td data-col="company_room"><?= esc($row['company_room'] ?? '-') ?></td>
-                        <td data-col="company_name">
-                            <?php
-                  $occupancy = $row['company_occupancy'] ?? '';
-                  $companyId = $row['id'];
-                  $companyName = esc($row['company_name'] ?? '-');
-                  $detailUrl = ($occupancy === 'Y')
-                    ? site_url("company/reside-detail/{$companyId}")
-                    : site_url("company/detail/{$companyId}");
-                  ?>
-                            <a href="<?= $detailUrl ?>" class="tx-dark d-block">
-                                <?= $companyName ?>
-                            </a>
-                        </td>
-                        <td data-col="company_occupancy">
-                            <?php
-                  $typeLabel = ($row['company_occupancy'] ?? '') === 'Y' ? '상주' : '비상주';
-                  $badge = ($typeLabel === '상주') ? 'badge-outline-primary statusbadge inr' : 'badge-success statusbadge outr';
-                  ?>
-                            <span class="badge <?= $badge ?>"><?= $typeLabel ?></span>
-                        </td>
-                        <td data-col="end_contract"><?= esc($row['end_contract'] ?? '-') ?></td>
-                        <td data-col="contract_month"><?= esc($row['contract_month'] ?? '-') ?></td>
-                        <td data-col="contract_money"><?= number_format($row['contract_money'] ?? 0) ?></td>
-                        <td data-col="ceo_name"><?= esc($row['ceo_name'] ?? '-') ?></td>
-                        <td data-col="ceo_number"><?= esc($row['ceo_number'] ?? '-') ?></td>
+                        <?php foreach ($companies as $row): ?>
+                            <tr>
+                                <td class="text-center"></td>
+                                <td class="text-truncate clickable" data-company-id="<?= $row['id'] ?>"
+                                    data-memo="<?= esc($row['memo'] ?? '') ?>" data-col="memo">
+                                    <?= esc(mb_strimwidth($row['memo'] ?? '-', 0, 30, '...')) ?>
+                                </td>
+                                <td data-col="company_room"><?= esc($row['company_room'] ?? '-') ?></td>
+                                <td data-col="company_name">
+                                    <?php
+                                    $occupancy = $row['company_occupancy'] ?? '';
+                                    $companyId = $row['id'];
+                                    $companyName = esc($row['company_name'] ?? '-');
+                                    $detailUrl = ($occupancy === 'Y')
+                                        ? site_url("company/reside-detail/{$companyId}")
+                                        : site_url("company/detail/{$companyId}");
+                                    ?>
+                                    <a href="<?= $detailUrl ?>" class="tx-dark d-block">
+                                        <?= $companyName ?>
+                                    </a>
+                                </td>
+                                <td data-col="company_occupancy">
+                                    <?php
+                                    $typeLabel = ($row['company_occupancy'] ?? '') === 'Y' ? '상주' : '비상주';
+                                    $badge = ($typeLabel === '상주') ? 'badge-outline-primary statusbadge inr' : 'badge-success statusbadge outr';
+                                    ?>
+                                    <span class="badge <?= $badge ?>"><?= $typeLabel ?></span>
+                                </td>
+                                <td data-col="end_contract"><?= esc($row['end_contract'] ?? '-') ?></td>
+                                <td data-col="contract_month"><?= esc($row['contract_month'] ?? '-') ?></td>
+                                <td data-col="contract_money"><?= number_format($row['contract_money'] ?? 0) ?></td>
+                                <td data-col="ceo_name"><?= esc($row['ceo_name'] ?? '-') ?></td>
+                                <td data-col="ceo_number"><?= esc($row['ceo_number'] ?? '-') ?></td>
 
-                        <td data-col="room_number"><?= esc($row['room_number'] ?? '-') ?></td>
-                        <td data-col="room_type"><?= esc($row['room_type'] ?? '-') ?></td>
-                        <td data-col="room_status">
-                            <?php
-                  $roomStatus = [
-                    'F' => '입주중',
-                    'E' => '공실',
-                  ];
-                  echo esc($roomStatus[$row['room_status']] ?? '-');
-                  ?>
-                        </td>
-                        <td data-col="contract_type">
-                            <?php
-                  $contracttypes = [
-                    1 => '정상',
-                    2 => '이전',
-                    3 => '연장',
-                    4 => '재계약',
-                    5 => '종료',
-                    6 => '미수'
-                  ];
-                  echo esc($contracttypes[$row['contract_type']] ?? '-');
-                  ?>
-                        </td>
-                        <td data-col="start_contract"><?= esc($row['start_contract'] ?? '-') ?></td>
-                        <td data-col="company_type">
-                            <?php
-                  $companyTypes = [
-                    'P' => '개인사업자',
-                    'C' => '법인사업자',
-                    //'F' => '프리랜서',
-                    'E' => '기타'
-                  ];
-                  echo esc($companyTypes[$row['company_type']] ?? '-');
-                  ?>
-                        </td>
-                        <td data-col="payment_day"><?= esc($row['payment_day'] ?? '-') ?></td>
-                        <td data-col="payment_method">
-                            <?php
-                  $paymentMethod = [
-                    'A' => '자동이체',
-                    'C' => '카드',
-                    'B' => '계좌이체',
-                    'V' => '방문카드',
-                    'S' => '스마트스토어',
-                    'J' => '자사몰'
-                  ];
-                  echo esc($paymentMethod[$row['payment_method']] ?? '-');
-                  ?>
-                        </td>
-                        <td data-col="payment_receipt">
-                            <?php
-                  $paymentReceipt = [
-                    1 => '미발행',
-                    2 => '세금계산서발행',
-                    3 => '현금영수증발행'
-                  ];
-                  echo esc($paymentReceipt[$row['payment_receipt']] ?? '-');
-                  ?>
-                        </td>
-                        <td data-col="company_item"><?= esc($row['company_item'] ?? '-') ?></td>
-                        <td data-col="company_industry"><?= esc($row['company_industry'] ?? '-') ?></td>
-                        <td data-col="company_businessnum"><?= esc($row['company_businessnum'] ?? '-') ?></td>
-                        <td data-col="corporation_number"><?= esc($row['corporation_number'] ?? '-') ?></td>
-                        <td data-col="company_address"><?= esc($row['company_address'] ?? '-') ?></td>
-                        <td data-col="sales_type">
-                            <?php
-                  $salesTypes = [
-                    'IP' => '외부로소개(개인)',
-                    'IC' => '외부로소개(법인)',
-                    'RP' => '외부소개(개인)',
-                    'RC' => '외부소개(법인)',
-                    'SF' => '자체',
-                    'SE' => '부가서비스'
-                  ];
-                  echo esc($paymentReceipt[$row['sales_type']] ?? '-');
-                  ?>
-                        </td>
-                        <td data-col="intro_money"><?= esc($row['intro_money'] ?? '-') ?></td>
-                    </tr>
-                    <?php endforeach; ?>
+                                <td data-col="room_number"><?= esc($row['room_number'] ?? '-') ?></td>
+                                <td data-col="room_type"><?= esc($row['room_type'] ?? '-') ?></td>
+                                <td data-col="room_status">
+                                    <?php
+                                    $roomStatus = [
+                                        'F' => '입주중',
+                                        'E' => '공실',
+                                    ];
+                                    echo esc($roomStatus[$row['room_status']] ?? '-');
+                                    ?>
+                                </td>
+                                <td data-col="contract_type">
+                                    <?php
+                                    $contracttypes = [
+                                        1 => '정상',
+                                        2 => '이전',
+                                        3 => '연장',
+                                        4 => '재계약',
+                                        5 => '종료',
+                                        6 => '미수'
+                                    ];
+                                    echo esc($contracttypes[$row['contract_type']] ?? '-');
+                                    ?>
+                                </td>
+                                <td data-col="start_contract"><?= esc($row['start_contract'] ?? '-') ?></td>
+                                <td data-col="company_type">
+                                    <?php
+                                    $companyTypes = [
+                                        'P' => '개인사업자',
+                                        'C' => '법인사업자',
+                                        //'F' => '프리랜서',
+                                        'E' => '기타'
+                                    ];
+                                    echo esc($companyTypes[$row['company_type']] ?? '-');
+                                    ?>
+                                </td>
+                                <td data-col="payment_day"><?= esc($row['payment_day'] ?? '-') ?></td>
+                                <td data-col="payment_method">
+                                    <?php
+                                    $paymentMethod = [
+                                        'A' => '자동이체',
+                                        'C' => '카드',
+                                        'B' => '계좌이체',
+                                        'V' => '방문카드',
+                                        'S' => '스마트스토어',
+                                        'J' => '자사몰'
+                                    ];
+                                    echo esc($paymentMethod[$row['payment_method']] ?? '-');
+                                    ?>
+                                </td>
+                                <td data-col="payment_receipt">
+                                    <?php
+                                    $paymentReceipt = [
+                                        1 => '미발행',
+                                        2 => '세금계산서발행',
+                                        3 => '현금영수증발행'
+                                    ];
+                                    echo esc($paymentReceipt[$row['payment_receipt']] ?? '-');
+                                    ?>
+                                </td>
+                                <td data-col="company_item"><?= esc($row['company_item'] ?? '-') ?></td>
+                                <td data-col="company_industry"><?= esc($row['company_industry'] ?? '-') ?></td>
+                                <td data-col="company_businessnum"><?= esc($row['company_businessnum'] ?? '-') ?></td>
+                                <td data-col="corporation_number"><?= esc($row['corporation_number'] ?? '-') ?></td>
+                                <td data-col="company_address"><?= esc($row['company_address'] ?? '-') ?></td>
+                                <td data-col="sales_type">
+                                    <?php
+                                    $salesTypes = [
+                                        'IP' => '외부로소개(개인)',
+                                        'IC' => '외부로소개(법인)',
+                                        'RP' => '외부소개(개인)',
+                                        'RC' => '외부소개(법인)',
+                                        'SF' => '자체',
+                                        'SE' => '부가서비스'
+                                    ];
+                                    echo esc($paymentReceipt[$row['sales_type']] ?? '-');
+                                    ?>
+                                </td>
+                                <td data-col="intro_money"><?= esc($row['intro_money'] ?? '-') ?></td>
+                            </tr>
+                        <?php endforeach; ?>
                     <?php else: ?>
-                    <tr>
-                        <td colspan="18" class="text-center">검색 결과가 없습니다.</td>
-                    </tr>
+                        <tr>
+                            <td colspan="18" class="text-center">검색 결과가 없습니다.</td>
+                        </tr>
                     <?php endif; ?>
                 </tbody>
             </table>

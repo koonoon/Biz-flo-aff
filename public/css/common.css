@@ -404,9 +404,17 @@ td.open-memo-cell {
 }
 
 .nav-link.active {
-  /*background-color: #f1f1f1;
+  font-weight: bold;
+}
+
+.custom-nav-link {
+  border: 1px solid #f5f3f3;
+  background-color: #ffffff;
+}
+
+.custom-nav-link.active {
   color: #226BEF;
-  border-bottom: 2px solid #007bff;*/
+  border-bottom: 2px solid #007bff;
   font-weight: bold;
 }
 
