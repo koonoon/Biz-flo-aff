@@ -15,9 +15,10 @@
     </a>
 
     <!-- 계약 업체 관리 (그룹 토글 링크) -->
-    <?php $contractsOpen = url_is('company/*') || url_is('extension'); ?>
+    <?php $contractsOpen = true; ?>
     <a href="#" class="br-menu-link with-sub <?= $contractsOpen ? 'show-sub' : '' ?>">
       <div class="br-menu-item">
+        <i class="fa fa-th-list"></i>
         <span class="menu-item-label">계약 업체 관리</span>
         <i class="menu-item-arrow fa fa-angle-down"></i>
       </div>

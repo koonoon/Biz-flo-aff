@@ -1,5 +1,4 @@
 <div class="modal fade" id="modalRegisterReside" tabindex="-1" role="dialog">
-<<<<<<< HEAD
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content bd-0 tx-14">
             <div class="modal-header pd-x-20">
@@ -44,7 +43,6 @@
                                     <option value="">선택</option>
                                     <option value="P">개인사업자</option>
                                     <option value="C">법인사업자</option>
-                                    <option value="F">프리랜서</option>
                                     <option value="E">기타</option>
                                 </select>
                             </div>
@@ -314,7 +312,6 @@
                         <textarea name="memo" rows="4" class="form-control"
                             placeholder="업체 관련 특이사항이나 추가 정보를 입력하세요."></textarea>
                     </div>
-
 
                     <div class="text-right mt-4">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal" id="btnCancel">취소</button>
