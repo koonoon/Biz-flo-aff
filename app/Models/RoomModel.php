@@ -88,7 +88,36 @@ class RoomModel extends Model
 
         $builder->orderBy($sort, $order);
 
-        return $builder->paginate($perPage);
+        // ✅ 페이지네이션 실행
+        $results = $builder->paginate($perPage);
+
+        // ✅ 담당자 후처리 추가
+        $staffModel = new \App\Models\CompanyStaffModel();
+
+        foreach ($results as &$company) {
+            if (!empty($company['company_id'])) {
+                $staffs = $staffModel
+                    ->where('company_id', $company['company_id'])
+                    ->orderBy('created_at', 'ASC')
+                    ->findAll(3);
+
+                for ($i = 0; $i < 3; $i++) {
+                    $company["costaff_name_" . ($i + 1)]   = $staffs[$i]['costaff_name']   ?? '';
+                    $company["costaff_email_" . ($i + 1)]  = $staffs[$i]['costaff_email']  ?? '';
+                    $company["costaff_mobile_" . ($i + 1)] = $staffs[$i]['costaff_mobile'] ?? '';
+                }
+            } else {
+                // 공실인 경우에도 기본값 채움
+                for ($i = 0; $i < 3; $i++) {
+                    $company["costaff_name_" . ($i + 1)] = '';
+                    $company["costaff_email_" . ($i + 1)] = '';
+                    $company["costaff_mobile_" . ($i + 1)] = '';
+                }
+            }
+        }
+        unset($company);
+
+        return $results;
     }
 
 
