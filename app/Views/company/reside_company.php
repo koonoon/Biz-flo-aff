@@ -198,6 +198,9 @@
                         <th data-col="memo">메모</th>
                         <th data-col="company_room">호수</th>
                         <th data-col="contract_day">계약일</th>
+                        <th data-col="costaff_name_1">담당자1</th>
+                        <th data-col="costaff_name_2">담당자2</th>
+                        <th data-col="costaff_name_3">담당자3</th>
                         <!--<th data-col="detail">상세보기</th>-->
                     </tr>
                 </thead>
@@ -310,6 +313,9 @@
                         <td data-col="memo"><?= esc($company['memo']) ?></td>
                         <td data-col="company_room"><?= esc($company['company_room']) ?></td>
                         <td data-col="contract_day"><?= esc($company['contract_day']) ?></td>
+                        <td><?= esc($company['costaff_name_1']) ?></td>
+                        <td><?= esc($company['costaff_name_2']) ?></td>
+                        <td><?= esc($company['costaff_name_3']) ?></td>
                         <!--
               <td data-col="detail">
                 <a href="<?= site_url('company/detail/' . $company['company_id']) ?>" class="btn btn-info btn-sm">상세보기</a>
