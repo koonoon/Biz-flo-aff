@@ -613,6 +613,10 @@ class CompanyController extends BaseController
         $db = \Config\Database::connect();
         $db->transStart();
 
+        $originalCompany = $companyModel->find($id);
+        $originalRoomId = $originalCompany['room_id'] ?? null;
+        
+
         // ─────────────────────────────────────
         // 1) 업체 정보 업데이트
         $companyData = [
@@ -636,6 +640,27 @@ class CompanyController extends BaseController
             $db->transRollback();
             return redirect()->back()->withInput()->with('save_result', 'fail');
         }
+
+        $newRoomId = $request->getPost('room_id');
+
+        if ($originalRoomId != $newRoomId) {
+            $roomModel = new \App\Models\RoomModel();
+
+            if (!empty($originalRoomId)) {
+                $roomModel->update($originalRoomId, [
+                    'room_status' => 'E',
+                    'updated_at'  => date('Y-m-d H:i:s'),
+                ]);
+            }
+
+            if (!empty($newRoomId)) {
+                $roomModel->update($newRoomId, [
+                    'room_status' => 'F',
+                    'updated_at'  => date('Y-m-d H:i:s'),
+                ]);
+            }
+        }
+        
 
         // ─────────────────────────────────────
         // 2) 담당자 전량 교체

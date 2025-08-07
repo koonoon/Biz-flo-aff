@@ -266,6 +266,9 @@
                         'company_address'    => '신규계약주소',
                         'sales_type'         => '매출구분',
                         'intro_money'        => '중개수수료',
+                        'costaff_name_1'     => '담당자1',
+                        'costaff_name_2'     => '담당자2',
+                        'costaff_name_3'     => '담당자3',
                     ];
                     $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'company_occupancy', 'column_setting'];
                     ?>
