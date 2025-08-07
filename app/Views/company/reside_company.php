@@ -345,8 +345,8 @@
 
 <div id="modalContainer"></div>
 
-<?= $this->include('company/room_setting_modal'); ?>
-<?= $this->include('company/modal_excel_reside_upload'); ?>
+<?= $this->include('modal/room_setting'); ?>
+<?= $this->include('modal/reside_excel_upload'); ?>
 <?= $this->endSection(); ?>
 
 <?= $this->section('script_add'); ?>
@@ -354,7 +354,7 @@
 <script src="<?= base_url('js/company/reside_company_search.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_search.js'); ?>"></script>
 <script src="<?= base_url('js/company/reside_company_column_setting.js'); ?>"></script>
-<script src="<?= base_url('js/company/room_setting.js'); ?>"></script>
+<script src="<?= base_url('js/company/reside_room_setting.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_reside.js'); ?>"></script>
 <script src="<?= base_url('js/company/excel_reside_upload.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>

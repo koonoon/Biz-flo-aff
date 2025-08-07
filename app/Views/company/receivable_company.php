@@ -226,6 +226,6 @@
 <?= $this->section('script_add'); ?>
 <script src="<?= base_url('js/company/company_search.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
-<script src="<?= base_url('js/company/company_receivable_column.js'); ?>"></script>
+<script src="<?= base_url('js/company/receivable_column_setting.js'); ?>"></script>
 
 <?= $this->endSection(); ?>

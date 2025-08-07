@@ -330,16 +330,16 @@
 </div>
 
 <div id="modalContainer"></div>
-        <?= view('company/modal_excel_upload'); ?>              
+        <?= view('modal/virtual_excel_upload'); ?>              
         <?= $this->endSection(); ?>
 
         <?= $this->section('script_add'); ?>
         <script src="<?= base_url('js/company/company_search.js'); ?>"></script>
         <script src="<?= base_url('js/company/company_input.js'); ?>"></script>
-        <script src="<?= base_url('js/company/contract_day.js'); ?>"></script>
+        <script src="<?= base_url('js/contract/day.js'); ?>"></script>
         <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
         <script src="<?= base_url('js/company/company_staff.js'); ?>"></script>
-        <script src="<?= base_url('js/company/company_column_setting.js'); ?>"></script>
+        <script src="<?= base_url('js/company/virtual_column_setting.js'); ?>"></script>
         <script src="<?= base_url('js/company/excel_upload.js'); ?>"></script>
 
 
