@@ -149,7 +149,7 @@
 
       <!-- 담당자 정보 -->
       <div class="col-sm-4">
-        <div class="card pd-20">
+        <div class="card custom-card pd-20">
           <h6 class="tx-bold mb-3">담당자 정보</h6>
           
           <!-- 보기 모드 -->
@@ -206,7 +206,7 @@
 
       <!-- 메모 -->
       <div class="col-sm-4">
-        <div class="card pd-20">
+        <div class="card custom-card card-scroll pd-20">
           <h6 class="tx-bold mb-3">메모</h6>
 
           <!-- 보기 모드 -->
