@@ -57,7 +57,6 @@
           <option value="">전체</option>
           <option value="P" <?= ($company_type ?? '') === 'P' ? 'selected' : '' ?>>개인사업자</option>
           <option value="C" <?= ($company_type ?? '') === 'C' ? 'selected' : '' ?>>법인사업자</option>
-          <option value="F" <?= ($company_type ?? '') === 'F' ? 'selected' : '' ?>>프리랜서</option>
           <option value="E" <?= ($company_type ?? '') === 'E' ? 'selected' : '' ?>>기타</option>
         </select>
       </div>
@@ -209,7 +208,7 @@
                     <tr>
                         <td data-col="column_setting"></td>
                         <td data-col="company_room"><?= esc($company['company_room']) ?></td>
-                        <td data-col="company_name"><a
+                        <td data-col="company_name" class="company_name"><a
                                 href="<?= site_url('company/detail/' . $company['company_id']) ?>"><?= esc($company['company_name']) ?></a>
                         </td>
                         <td data-col="contract_type">
@@ -233,7 +232,6 @@
                           $companyTypes = [
                             'P' => '개인사업자',
                             'C' => '법인사업자',
-                            'F' => '프리랜서',
                             'E' => '기타'
                           ];
                           echo esc($companyTypes[$company['company_type']] ?? '-');
@@ -298,7 +296,15 @@
                         echo esc($documentTypes[$company['document_type']] ?? '-');
                         ?>
                         </td>
-                        <td data-col="memo"><?= esc($company['memo']) ?></td>
+                        <?php
+                            $memo = trim($company['memo'] ?? '');
+                            $hasMemo = $memo !== '';
+                            ?>
+
+                        <td <?= $hasMemo ? 'class="open-memo-cell"' : '' ?> data-id="<?= $company['company_id'] ?>"
+                            data-memo="<?= esc($company['memo'] ?? '') ?>" data-col="memo">
+                            <?= esc($hasMemo ? mb_strimwidth($memo, 0, 16, '...') : '-') ?>
+                        </td>
                         <td><?= esc($company['costaff_name_1']) ?></td>
                         <td><?= esc($company['costaff_name_2']) ?></td>
                         <td><?= esc($company['costaff_name_3']) ?></td>
