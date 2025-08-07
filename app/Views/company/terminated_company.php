@@ -155,7 +155,6 @@
                                 $companyTypes = [
                                     'P' => '개인사업자',
                                     'C' => '법인사업자',
-                                    //'F' => '프리랜서',
                                     'E' => '기타'
                                 ];
                                 echo esc($companyTypes[$row['company_type']] ?? '-');

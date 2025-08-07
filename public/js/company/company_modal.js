@@ -167,6 +167,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 .then(data => {
                   if (data.success) {
                     alert('메모가 저장되었습니다.');
+                    
+                    location.reload(true);
 
                     const targetCell = document.querySelector(`.open-memo-cell[data-id="${companyId}"]`);
                     if (targetCell) {

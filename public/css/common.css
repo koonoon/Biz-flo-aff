@@ -62,15 +62,17 @@ input[type="number"] {
 }
 
 .section-content {
-  transition: all 0.2s ease-in-out;
+  transition: max-height 0.3s ease;
+  overflow: hidden;
+  max-height: 1000px;
 }
 
 .section-content.collapsed {
-  display: none;
+  max-height: 0;
 }
 
 .collapsed {
-  display: none !important;
+  max-height: 0;
 }
 
 .ckbox span {
@@ -489,9 +491,12 @@ h3.tx-bold {
 }
 
 .weekfilter {
-  width: fit-content;   /* 내용에 맞게 너비 자동 조절 */
-  margin-left: 0;       /* 좌측 정렬 */
-  padding-left: 0;      /* 필요 시 패딩 제거 */
+  width: fit-content;
+  /* 내용에 맞게 너비 자동 조절 */
+  margin-left: 0;
+  /* 좌측 정렬 */
+  padding-left: 0;
+  /* 필요 시 패딩 제거 */
 }
 
 .h-74 {
@@ -523,7 +528,7 @@ h3.tx-bold {
   gap: 10px;
 }
 
-.upload-dropzone{
+.upload-dropzone {
   border: 2px dashed #cbd5e0;
   border-radius: .5rem;
   padding: 2rem 1rem;
@@ -531,40 +536,55 @@ h3.tx-bold {
   transition: .15s;
 }
 
-.upload-dropzone:hover{ border-color:#5b93ff; }
-
-.upload-dropzone.is-dragover{
-  border-color:#5b93ff;
-  background:#f5f8ff;
+.upload-dropzone:hover {
+  border-color: #5b93ff;
 }
 
-.upload-dropzone.has-file{
-  border-color:#28a745;
-  background:#f6fff8;
+.upload-dropzone.is-dragover {
+  border-color: #5b93ff;
+  background: #f5f8ff;
 }
 
-#modalLoading .modal-content{
+.upload-dropzone.has-file {
+  border-color: #28a745;
+  background: #f6fff8;
+}
+
+#modalLoading .modal-content {
   border-radius: .75rem;
-  box-shadow: 0 10px 30px rgba(0,0,0,.15);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
 }
 
 #modalExcelSuccess .modal-content,
 #modalExcelSystemError .modal-content,
 #modalExcelDataError .modal-content {
   border-radius: .75rem;
-  box-shadow: 0 10px 30px rgba(0,0,0,.15);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
 }
 
-.loading-ring { width: 72px; height: 72px; }
-.loading-ring .ring-track { stroke: rgba(0,0,0,.08); }     /* 회색 트랙 */
-.loading-ring .ring-spin  { 
-  stroke: #3b82f6; /* 파란색(원하는 색으로 변경) */
-  stroke-dasharray: 90 113; /* 보이는 구간 길이 */
+.loading-ring {
+  width: 72px;
+  height: 72px;
+}
+
+.loading-ring .ring-track {
+  stroke: rgba(0, 0, 0, .08);
+}
+
+/* 회색 트랙 */
+.loading-ring .ring-spin {
+  stroke: #3b82f6;
+  /* 파란색(원하는 색으로 변경) */
+  stroke-dasharray: 90 113;
+  /* 보이는 구간 길이 */
   transform-origin: 50% 50%;
   animation: loading-rotate 1s linear infinite;
 }
+
 @keyframes loading-rotate {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .edit-top {
@@ -577,4 +597,55 @@ h3.tx-bold {
 
 .roommo {
   border: 2px solid rgba(0, 0, 0, 0.2);
+}
+
+#modalRegister,
+#modalRegisterReside {
+
+  .modal-header {
+    position: relative;
+    background: #fff;
+    padding: 20px;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .modal.show .modal-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0 !important;
+    width: 100%;
+    max-width: 800px;
+    height: 600px;           
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-content {
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modal-body {
+    overflow-y: auto;
+    flex: 1 1 auto;
+  }
+}
+
+.custom-card {
+  height: 290px;
+  display: block;
+}
+
+.hrline {
+  border-top: 1px solid #B9B9B9;
+  margin-top: 1.5rem;
+}
+
+.card-scroll {
+  overflow-y: scroll;
 }
