@@ -637,7 +637,6 @@ h3.tx-bold {
 }
 
 .custom-card {
-  height: 290px;
   display: block;
 }
 
@@ -648,4 +647,5 @@ h3.tx-bold {
 
 .card-scroll {
   overflow-y: scroll;
+  height: 285px;
 }
