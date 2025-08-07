@@ -255,7 +255,7 @@
 <?= $this->section('script_add'); ?>
 <script src="<?= base_url('js/company/company_search.js'); ?>"></script>
 <script src="<?= base_url('js/company/extension_company.js'); ?>"></script>
-<script src="<?= base_url('js/company/extension_company_column.js'); ?>"></script>
+<script src="<?= base_url('js/company/extension_column_setting.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
 
 <?= $this->endSection(); ?>

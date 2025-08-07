@@ -474,16 +474,16 @@
     </div>
 </form>
 
-<?= $this->include('company/modal_contract_extend_reside') ?>
-<?= $this->include('company/modal_reside_contract_end') ?>
+<?= $this->include('modal/reside_contract_add') ?>
+<?= $this->include('modal/reside_contract_end') ?>
 <?= $this->endSection(); ?>
 
 
 <?= $this->section('script_add'); ?>
 <script src="<?= base_url('js/company/company_detail.js'); ?>"></script>
-<script src="<?= base_url('js/company/contract_extend_reside.js'); ?>"></script>
+<script src="<?= base_url('js/contract/reside_contract_add.js'); ?>"></script>
 <script src="<?= base_url('js/company/reside_contract_end.js'); ?>"></script>
-<script src="<?= base_url('js/company/contract_nopayment.js'); ?>"></script>
-
+<script src="<?= base_url('js/contract/receivable_contract.js'); ?>"></script>
+<script src="<?= base_url('js/contract/filter.js'); ?>"></script>
 
 <?= $this->endSection(); ?>

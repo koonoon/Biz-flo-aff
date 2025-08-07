@@ -17,7 +17,7 @@
     <td><?= number_format($contract['contract_money']) ?> 원</td>
     <td><?= esc($paymentmethod[$contract['payment_method']] ?? '-') ?></td>
     <td><?= esc($paymentReceipt[$contract['payment_receipt']] ?? '-') ?></td>
-    <td>매월 1일</td>
+    <td><?= esc($contract['payment_day']) ?></td>
     <td><?= esc($salesTypes[$contract['sales_type']] ?? '-') ?></td>
     <td><?= number_format($contract['intro_money']) ?></td>
     <td><?= esc($contract['coalition_company']) ?></td>
