@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main_layout'); ?>
 <?= $this->section('content'); ?>
 
-<form id="formUpdateCompany" method="post" action="<?= site_url('company/update/' . $company['company_id']) ?>">
+<form id="formUpdateCompany" method="post" action="<?= site_url('company/update/' . $company['id']) ?>">
   <?= csrf_field() ?>
 <div class="br-pagebody pd-x-20 pd-sm-x-30" data-save-result="<?= session('save_result') ?>">
   <div class="br-section-wrapper">
@@ -9,22 +9,13 @@
     <div class="d-flex justify-content-between align-items-start mb-4">
       <a href="<?= site_url('company/virtual') ?>" class="btn btn-secondary btn-sm">목록 보기</a>
       <div>
-        <!--
-        <p class="mg-b-0 tx-gray-600">고유번호: <?= esc($company['company_number']) ?> | 호수: <?= esc($company['company_room']) ?></p>
-        <p class="mg-b-0">최신 계약 기간: <?= esc($company['start_contract']) ?> ~ <?= esc($company['end_contract']) ?> 
-          <span class="tx-danger">(D-<?= (new DateTime())->diff(new DateTime($company['end_contract']))->days ?>)</span>
-        </p>
-        -->
       </div>
-        <div>
-          <!--<a href="<?= site_url('company/edit/' . $company['company_id']) ?>" class="btn btn-warning btn-sm">정보 수정</a>-->
-          
-        </div>
+
         <div id="editControls" class="d-flex gap-2 edit-top">
         <button type="button" class="btn btn-warning btn-sm editcompany" id="btnEditCompany">정보 수정</button>
         <button type="button" class="btn btn-success btn-sm"
                 id="btnExtendContract"
-                data-company-id="<?= esc($company['company_id']) ?>">
+                data-company-id="<?= esc($company['id']) ?>">
           + 계약 추가
         </button>
         <button type="button" class="btn btn-primary btn-sm d-none" id="btnSaveCompany">저장</button>
@@ -223,7 +214,7 @@
   </div>
   
   <!-- 계약 상태 필터 -->
-  <div id="contractSection" class="mb-3" data-company-id="<?= esc($company['company_id']) ?>">
+  <div id="contractSection" class="mb-3" data-company-id="<?= esc($company['id']) ?>">
     <label for="contract_status" class="d-block mb-1 tx-bold ">상태</label>
     <div class="d-flex gap-2 bot-search">
       <select id="contract_status" class="form-control form-control-sm wd-120 constatus">

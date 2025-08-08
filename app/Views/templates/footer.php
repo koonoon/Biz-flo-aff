@@ -13,15 +13,15 @@
             </div>
             <div class="modal-footer justify-content-center">
                 <button type="button"
-                    class="btn btn-primary tx-11 tx-uppercase pd-y-12 pd-x-25 tx-mont tx-medium btn-confirm-ok">확인</button>
+                    class="btn btn-primary tx-11 tx-uppercase pd-y-12 pd-x-25 tx-mont tx-medium btn-confirm-ok">확1인</button>
                 <button type="button" class="btn btn-secondary tx-11 tx-uppercase pd-y-12 pd-x-25 tx-mont tx-medium"
-                    data-dismiss="modal">취소</button>
+                    data-dismiss="modal">취1소</button>
             </div>
         </div>
     </div><!-- modal-dialog -->
 </div><!-- modal -->
 
-<!-- 메시지 얼럿 -->
+<!-- 로그인 실패 메시지 얼럿 -->
 <div id="modalAlertMsg" class="modal fade">
     <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content bd-0 tx-14">
@@ -51,11 +51,11 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
                 <i class="icon ion-ios-checkmark-outline tx-100 tx-success lh-1 mg-t-20 d-inline-block"></i>
-                <h4 class="tx-success tx-semibold mg-b-20">성공</h4>
+                <h4 class="tx-success tx-semibold mg-b-20">성3공</h4>
                 <p class="mg-b-20 mg-x-20 msgSuccessArea"></p>
                 <button type="button"
                     class="btn btn-success tx-11 tx-uppercase pd-y-12 pd-x-25 tx-mont tx-medium mg-b-20"
-                    data-dismiss="modal" aria-label="Close">확인</button>
+                    data-dismiss="modal" aria-label="Close">확3인</button>
             </div><!-- modal-body -->
         </div><!-- modal-content -->
     </div><!-- modal-dialog -->
@@ -74,13 +74,13 @@
                 <p class="mg-b-20 mg-x-20 msgErrorDetailArea"></p>
                 <button type="button"
                     class="btn btn-danger tx-11 tx-uppercase pd-y-12 pd-x-25 tx-mont tx-medium mg-b-20"
-                    data-dismiss="modal" aria-label="Close">확인</button>
+                    data-dismiss="modal" aria-label="Close">확4인</button>
             </div><!-- modal-body -->
         </div><!-- modal-content -->
     </div><!-- modal-dialog -->
 </div><!-- modal -->
 
-<!-- 확인/취소 모달 (취소 버튼용) -->
+<!-- 비상주 등록 취소 모달 (취소 버튼용) -->
 <div class="modal fade" id="modalCancelConfirm" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content text-center">
@@ -507,7 +507,7 @@
     <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content bd-0 tx-14">
             <div class="modal-header pd-x-20">
-                <h6 class="tx-14 tx-bold">SOMS</h6>
+                <h6 class="tx-14 tx-bold">Bizflo</h6>
                 <button type="button" class="close" data-dismiss="modal" aria-label="닫기">
                     <span aria-hidden="true">&times;</span>
                 </button>

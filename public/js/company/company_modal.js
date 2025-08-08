@@ -109,6 +109,9 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(html => {
           const container = document.getElementById('modalContainer');
           container.innerHTML = html;
+          window.updateCsrf(
+            modalContainer.querySelector('input[name="'+window.csrf.name+'"]')?.value
+          );
 
           const memoModal = document.getElementById('memoModal');
           if (!memoModal) return;

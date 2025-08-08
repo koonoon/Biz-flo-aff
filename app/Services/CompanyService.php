@@ -6,6 +6,8 @@ use App\Models\CompanyModel;
 use App\Models\ContractModel;
 use App\Models\RoomModel;
 use App\Models\CompanyStaffModel;
+use App\Libraries\FileHandler;
+use CodeIgniter\HTTP\Files\UploadedFile;
 use Config\Database;
 use CodeIgniter\Database\Exceptions\DatabaseException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -13,42 +15,359 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class CompanyService
 {
     protected $companyModel;
+    protected $staffModel;
+    protected $roomModel;
 
-    public function generateNextCompanyNumber(): string
+    public function __construct()
     {
-        $model = new \App\Models\CompanyModel();
-
-        // 가장 큰 company_number 가져오기
-        $latest = $model->select('company_number')
-            ->like('company_number', 'VCO-')
-            ->orderBy('company_number', 'DESC')
-            ->first();
-
-        if ($latest && preg_match('/VCO-(\d+)/', $latest['company_number'], $matches)) {
-            $nextNumber = (int)$matches[1] + 1;
-        } else {
-            $nextNumber = 1;
-        }
-
-        return 'VCO-' . str_pad($nextNumber, 5, '0', STR_PAD_LEFT);
+        $this->companyModel = new CompanyModel();
+        $this->staffModel   = new CompanyStaffModel();
+        $this->roomModel   = new RoomModel();
     }
 
-    public function generateNextContractId(): string
+
+    //비상주 목록 페이지
+    public function getVirtualCompanyList(array $search, string $sort, string $order, int $perPage, ?int $userId):array
     {
-        $model = new \App\Models\ContractModel();
+        $search['company_occupancy'] = $search['company_occupancy'] ?? 'N'; //업체 상태 비상주만
 
-        $latest = $model->select('contract_id')
-            ->orderBy('contract_id', 'DESC')
-            ->first();
+        $sortMap = [
+            'start_contract'    => 'contract.start_contract',
+            'end_contract'      => 'contract.end_contract',
+            'contract_day'      => 'contract.contract_day',
+            'company_name'      => 'company_info.company_name',
+            'company_room'      => 'company_info.company_room',
+            'company_status'    => 'company_info.company_status',
+            'created_at'         => 'company_info.created_at',
+            'company_id'        => 'company_info.id',
+        ];
+        $sortCol = $sortMap[$sort] ?? 'company_info.id';
+        $orderDir = strtolower($order) === 'desc' ? 'DESC' : 'ASC';
 
-        if ($latest && preg_match('/(\d+)/', $latest['contract_id'], $matches)) {
-            $nextNumber = (int)$matches[1] + 1;
-        } else {
-            $nextNumber = 1;
+        $companies = $this->companyModel->getVirtualCompanyList($search, $sortCol, $orderDir, $perPage, $userId);
+        $pager = $this->companyModel->pager;
+
+        if(!$companies) {
+            return [[], $pager];
         }
 
-        return str_pad($nextNumber, 3, '0', STR_PAD_LEFT); // "001", "002", ...
+        // 담당자 조회 추가
+        $companiesIds = array_column($companies, 'company_id');
+        $staffRows = $this->staffModel
+            ->whereIn('company_id', $companiesIds)
+            ->orderBy('company_id', 'ASC')
+            ->orderBy('created_at', 'ASC')
+            ->findAll();
+
+        $bucket = [];
+        foreach ($staffRows as $row) {
+            $cid = (int)$row['company_id'];
+            if (!isset($bucket[$cid])) $bucket[$cid] = [];
+            if (count($bucket[$cid]) < 3) {
+                $bucket[$cid][] = [
+                    'name'  => $row['costaff_name'] ?? '',
+                    'email' => $row['costaff_email'] ?? '',
+                    'mobile' => $row['costaff_mobile'] ?? '',
+                ];
+            } 
+        }
+
+        //조회한 담당자 최대 3명까지 컬럼 추가
+        foreach ($companies as &$company) {
+            $cid = (int)$company['company_id'];
+            $list = $bucket[$cid] ?? [];
+            for ($i = 0; $i < 3; $i++) {
+                $company['costaff_name_'.($i+1)]    = $list[$i]['name'] ?? '';
+                $company['costaff_email_'.($i+1)]    = $list[$i]['email'] ?? '';
+                $company['costaff_mobile_'.($i+1)]    = $list[$i]['mobile'] ?? '';
+            }
+        }
+        unset($company);
+
+        return [$companies, $pager];
     }
+
+    // 비상주 업체 신규 등록
+     public function registerVirtual(array $post, ?UploadedFile $documentFile, int $userId): bool
+    {
+        $companyModel  = new CompanyModel();
+
+        // 회사번호 (company_number) 생성
+        $companyNumber = $companyModel->generateNextCompanyNumberVirtual();
+
+        // 계약번호 (contract_id) 생성 
+        $contractBase = $companyNumber;
+
+        // 파일 업로드
+        $uploadedPath = null;
+        if ($documentFile && $documentFile->isValid() && ! $documentFile->hasMoved()) {
+            $uploadedPath = (new FileHandler())->uploadFile(
+                $documentFile,
+                'biz_no',
+                ['jpg', 'jpeg', 'png', 'pdf'],
+                1024
+            );
+            if ($uploadedPath === false) {
+                return false;
+            }
+        }
+
+        // 업체 정보
+        $company = [
+            'user_id'             => $userId,
+            'company_name'        => $post['company_name'],
+            'company_type'        => $post['company_type'],
+            'company_occupancy'   => $post['company_occupancy'] ?? '',
+            'company_room'        => $post['company_room'] ?? '',
+            'company_businessnum' => $post['company_businessnum'] ?? '',
+            'company_number'      => $companyNumber,
+            'company_status'      => '1',
+            'corporation_number'  => $post['corporation_number'] ?? '',
+            'ceo_name'            => $post['ceo_name'] ?? '',
+            'ceo_number'          => $post['ceo_number'] ?? '',
+            'company_item'        => $post['company_item'] ?? '',
+            'company_industry'    => $post['company_industry'] ?? '',
+            'company_address'     => $post['company_address'] ?? '',
+            'resident_number'     => $post['resident_number'] ?? '',
+            'memo'                => $post['memo'] ?? '',
+            'created_at'          => date('Y-m-d H:i:s'),
+        ];
+
+        // 계약 정보
+        $contract = [
+            'contract_day'      => $post['contract_day'],
+            'start_contract'    => $post['start_contract'],
+            'end_contract'      => $post['end_contract'],
+            'contract_month'    => $post['contract_month'],
+            'contract_money'    => preg_replace('/[^0-9]/', '', $post['contract_money']),
+            'payment_method'    => $post['payment_method'],
+            'payment_day'       => $post['payment_day'] ?? null,
+            'payment_receipt'   => $post['payment_receipt'],
+            'contract_type'     => $post['contract_type'],
+            'document_type'     => $post['document_type'] ?? null,
+            'sales_type'        => $post['sales_type'] ?? null,
+            'intro_money'       => preg_replace('/[^0-9]/', '', $post['intro_money'] ?? '0'),
+            'coalition_company' => $post['coalition_company'] ?? '',
+            'created_at'        => date('Y-m-d H:i:s'),
+        ];
+        if ($uploadedPath !== null) {
+            $contract['document_file'] = $uploadedPath;
+        }
+
+        // 담당자 정보
+        $staffs = [];
+        $i = 0;
+        while (isset($post["costaff_name_{$i}"])) {
+            $name = trim($post["costaff_name_{$i}"]);
+            if ($name !== '') {
+                $staffs[] = [
+                    'costaff_name'   => $name,
+                    'costaff_email'  => $post["costaff_email_{$i}"]  ?? '',
+                    'costaff_mobile' => $post["costaff_mobile_{$i}"] ?? '',
+                    'created_at'     => date('Y-m-d H:i:s'),
+                ];
+            }
+            $i++;
+        }
+
+        return $companyModel->registerVirtual($company, $contract, $staffs);
+    }
+
+    // 비상주 업체 상세보기
+    public function detailVirtual(int $companyId, ?string $contractStatus = null): ?array
+    {
+        $model = new CompanyModel();
+        return $model->detailVirtual($companyId, $contractStatus);
+    }
+
+    //비상주 업체 정보 수정
+    public function updateVirtual(int $companyId, array $payload): bool
+    {
+        $model = new CompanyModel();
+
+        $company = array_filter($payload['company'] ?? [], fn($v) => $v !== null);
+        $staffs = $payload['staffs'] ?? [];
+        $contracts = $payload['contracts'] ?? [];
+        $contractTop = $payload['contractTop'] ?? ($payload['contract'] ?? []);
+        
+        return $model->updateVirtual (
+            $companyId,
+            $company,
+            $staffs,
+            $contracts,
+            $contractTop
+        );
+    }
+
+    // 상주 업체 신규 등록 모달
+    public function resideModal(int $userId): array
+    {
+        return $this->roomModel->resideModal($userId);
+    }
+
+    // 상주 업체 신규 등록
+    public function registerReside(array $post, ?string $uploadedPath): bool
+    {
+        // 회사번호 생성
+        $companyNumber = $this->companyModel->generateNextCompanyNumberReside('VCO-', 5);
+        $toInt = static fn($v) => ($v === null || $v === '') ? null : (int)preg_replace('/[^\d-]/', '', (string)$v);
+
+        // 데이터 가공
+        $data = [
+            'company' => [
+                'user_id'             => auth()->user()->id,
+                'company_name'        => $post['company_name']        ?? '',
+                'company_type'        => $post['company_type']        ?? null,
+                'company_occupancy'   => 'Y',           // 상주
+                'company_room'        => $post['company_room']        ?? '',
+                'room_id'             => $post['room_id'],            
+                'company_number'      => $companyNumber,
+                'company_status'      => '1',
+                'company_businessnum' => $post['company_businessnum'] ?? null,
+                'corporation_number'  => $post['corpororation_number'] ?? ($post['corporation_number'] ?? null),
+                'ceo_number'          => $post['ceo_number']          ?? null,
+                'ceo_name'            => $post['ceo_name']            ?? '',
+                'company_item'        => $post['company_item']        ?? null,
+                'company_industry'    => $post['company_industry']    ?? null,
+                'company_address'     => $post['company_address']     ?? null,
+                'resident_number'     => $post['resident_number']     ?? null,
+                'memo'                => $post['memo']                ?? null,
+                'created_at'          => date('Y-m-d H:i:s'),
+            ],
+            'contract' => [
+                'start_contract'    => $post['start_contract']    ?? null,
+                'end_contract'      => $post['end_contract']      ?? null,
+                'contract_day'      => $post['contract_day']      ?? null,
+                'contract_month'    => $toInt($post['contract_month'] ?? null),
+                'payment_method'    => $post['payment_method']    ?? null,
+                'payment_day'       => $post['payment_day']       ?? null,
+                'payment_receipt'   => $post['payment_receipt']   ?? null,
+                'contract_type'     => $post['contract_type']     ?? null,
+                'sales_type'        => $post['sales_type']        ?? null,
+                'intro_money'       => $toInt($post['intro_money'] ?? null),
+                'coalition_company' => $post['coalition_company'] ?? null,
+                'contract_money'    => $toInt($post['contract_money'] ?? null),
+                'contract_id'       => $companyNumber . '-001',
+                'created_at'        => date('Y-m-d H:i:s'),
+            ],
+            'staffs' => [],
+        ];
+
+        if ($uploadedPath) {
+            $data['contract']['document_file'] = $uploadedPath;
+        }
+
+        // 담당자 부분
+        $i = 0;
+        while (isset($post["costaff_name_$i"])) {
+            $name = trim((string)($post["costaff_name_$i"] ?? ''));
+            if ($name !== '') {
+                $data['staffs'][] = [
+                    'costaff_name'   => $name,
+                    'costaff_email'  => $post["costaff_email_$i"]  ?? '',
+                    'costaff_mobile' => $post["costaff_mobile_$i"] ?? '',
+                    'created_at'     => date('Y-m-d H:i:s'),
+                ];
+            }
+            $i++;
+        }
+        return $this->companyModel->registerReside($data);
+    }
+
+    // 상주 업체 상세 보기
+    public function detailReside(int $companyId, int $userId, ?string $filterStatus, bool $includeRooms = false): array
+    {
+        return $this->companyModel->detailReside($companyId, $userId, $filterStatus, $includeRooms);
+    }
+
+    // 상주 업체 수정
+    public function updateReside(int $companyId, array $post): bool
+    {
+        helper('normalize');
+
+        $company = [
+            'room_id'             => isset($post['room_id']) ? (int)$post['room_id'] : null,
+            'company_room'        => clean_str_or_null($post['company_room']        ?? null),
+            'company_type'        => clean_str_or_null($post['company_type']        ?? null),
+            'ceo_name'            => clean_str_or_null($post['ceo_name']            ?? null),
+            'company_businessnum' => clean_str_or_null($post['company_businessnum'] ?? null),
+            'corporation_number'  => clean_str_or_null($post['corporation_number']  ?? null),
+            'ceo_number'          => clean_str_or_null($post['ceo_number']          ?? null),
+            'resident_number'     => clean_str_or_null($post['resident_number']     ?? null),
+            'company_item'        => clean_str_or_null($post['company_item']        ?? null),
+            'company_industry'    => clean_str_or_null($post['company_industry']    ?? null),
+            'company_address'     => clean_str_or_null($post['company_address']     ?? null),
+            'memo'                => clean_str_or_null($post['memo']                ?? null),
+            'updated_at'          => date('Y-m-d H:i:s'),
+        ];
+
+        // 담당자 부분
+        $staffs = [];
+        foreach ($post as $key => $value) {
+            if (preg_match('/^costaff_name_(\d+)$/', $key, $m)) {
+                $i    = (int) $m[1];
+                $name = clean_str_or_null($value);
+                if ($name === null) continue;
+                $staffs[] = [
+                    'costaff_name'   => $name,
+                    'costaff_email'  => clean_str_or_null($post["costaff_email_$i"]  ?? null) ?? '',
+                    'costaff_mobile' => clean_str_or_null($post["costaff_mobile_$i"] ?? null) ?? '',
+                    'created_at'     => date('Y-m-d H:i:s'),
+                ];
+            }
+        }
+
+        // 계약 부분
+        $contracts = [];
+        $contractsPost = $post['contracts'] ?? [];
+        if (is_array($contractsPost)) {
+            foreach ($contractsPost as $row) {
+                $rowId = isset($row['id']) ? (int)$row['id'] : 0;
+                if ($rowId <= 0) continue;
+
+                $payload = [
+                    'id'                => $rowId,
+                    'contract_type'     => norm_contract_type($row['contract_type'] ?? null),
+                    'contract_day'      => norm_date_or_null($row['contract_day']   ?? null),
+                    'start_contract'    => norm_date_or_null($row['start_contract'] ?? null),
+                    'end_contract'      => norm_date_or_null($row['end_contract']   ?? null),
+                    'contract_month'    => to_int_or_null($row['contract_month']    ?? null),
+                    'contract_money'    => to_int_or_null($row['contract_money']    ?? null),
+                    'payment_method'    => clean_str_or_null($row['payment_method'] ?? null),
+                    'payment_receipt'   => clean_str_or_null($row['payment_receipt']?? null),
+                    'payment_day'       => clean_str_or_null($row['payment_day']    ?? null),
+                    'sales_type'        => clean_str_or_null($row['sales_type']     ?? null),
+                    'intro_money'       => to_int_or_null($row['intro_money']       ?? null),
+                    'coalition_company' => clean_str_or_null($row['coalition_company'] ?? null),
+                    'document_type'     => clean_str_or_null($row['document_type']  ?? null),
+                    'updated_at'        => date('Y-m-d H:i:s'),
+                ];
+                // id는 유지하고 나머지는 null/'' 제거
+                $payload = array_filter(
+                    $payload,
+                    fn($k) => $k === 'id' || ($payload[$k] !== null && $payload[$k] !== ''),
+                    ARRAY_FILTER_USE_KEY
+                );
+
+                $contracts[] = $payload;
+            }
+        }
+
+        // 상단 계약 타입
+        $contractTypeTop = norm_contract_type($post['contract_type'] ?? null);
+
+        $data = [
+            'company'           => $company,
+            'staffs'            => $staffs,
+            'contracts'         => $contracts,
+            'room_id'           => $company['room_id'] ?? null, // 방 이동 판단
+            'contract_type_top' => $contractTypeTop,
+        ];
+
+        return $this->companyModel->updateReside($companyId, $data);
+    }
+
+    // 계약 추가 (상세페이지 계약 추가 버튼) 
     public function register(array $data): bool
     {
         $db = \Config\Database::connect();
@@ -86,116 +405,6 @@ class CompanyService
             return false;
         }
     }
-
-    //비상주 업체 정보 수정
-    public function update(int $companyId, array $data): bool
-    {
-        $db = \Config\Database::connect();
-        $db->transStart();
-
-        try {
-            // ───────────────────────────────────────────────
-            // 0) 헬퍼
-            $normInt = static function ($v) {
-                if ($v === null || $v === '') return null;
-                return (int)preg_replace('/[^\d-]/', '', (string)$v);
-            };
-
-            // ───────────────────────────────────────────────
-            // 1) 회사 정보 업데이트
-            $companyModel = new CompanyModel();
-            $companyPayload = $data['company'] ?? [];
-            $companyPayload['updated_at'] = date('Y-m-d H:i:s');
-            if ($companyModel->update($companyId, $companyPayload) === false) {
-                throw new \RuntimeException('회사 정보 업데이트 실패');
-            }
-
-            // ───────────────────────────────────────────────
-            // 2) 담당자 삭제 후 재삽입
-            $staffModel = new CompanyStaffModel();
-            $staffModel->where('company_id', $companyId)->delete();
-
-            if (!empty($data['staffs']) && is_array($data['staffs'])) {
-                foreach ($data['staffs'] as $staff) {
-                    if (!empty($staff['costaff_name'])) {
-                        $staff['company_id'] = $companyId;
-                        if ($staffModel->insert($staff) === false) {
-                            throw new \RuntimeException('담당자 삽입 실패');
-                        }
-                    }
-                }
-            }
-
-            // ───────────────────────────────────────────────
-            // 3) 계약 수정만 수행 (신규 추가 금지)
-            $contractModel = new ContractModel();
-            $pk = $contractModel->primaryKey ?? 'id';
-
-            if (!empty($data['contracts']) && is_array($data['contracts'])) {
-                foreach ($data['contracts'] as $row) {
-                    $rowId = $row[$pk] ?? $row['id'] ?? null;
-                    $rowId = is_numeric($rowId) ? (int)$rowId : 0;
-                    if ($rowId <= 0) continue; // insert 금지
-
-                    // 존재 확인 및 권한 검증
-                    $existing = $contractModel
-                        ->where($pk, $rowId)
-                        ->where('company_id', $companyId)
-                        ->first();
-
-                    if (!$existing) {
-                        throw new \RuntimeException("권한 없는 계약 수정 시도: {$rowId}");
-                    }
-
-                    $payload = [
-                        'contract_type'     => $row['contract_type']     ?? null,
-                        'contract_day'      => $row['contract_day']      ?? null,
-                        'start_contract'    => $row['start_contract']    ?? null,
-                        'end_contract'      => $row['end_contract']      ?? null,
-                        'contract_month'    => $normInt($row['contract_month'] ?? null),
-                        'contract_money'    => $normInt($row['contract_money'] ?? null),
-                        'payment_method'    => $row['payment_method']    ?? null,
-                        'payment_receipt'   => $row['payment_receipt']   ?? null,
-                        'payment_day'       => $row['payment_day']       ?? null,
-                        'sales_type'        => $row['sales_type']        ?? null,
-                        'intro_money'       => $normInt($row['intro_money'] ?? null),
-                        'coalition_company' => $row['coalition_company'] ?? null,
-                        'document_type'     => $row['document_type']        ?? null,
-                        'updated_at'        => date('Y-m-d H:i:s'),
-                    ];
-
-                    $oldType = (int)($exists['contract_type'] ?? 0);
-                    $newType = isset($row['contract_type']) ? (int)$row['contract_type'] : $oldType;
-                    if ($oldType !== 6 && $newType === 6) {
-                        $payload['receivable_date'] = date('Y-m-d');
-                    }
-
-                    $contractModel->where($pk, $rowId)
-                                ->where('company_id', $companyId)
-                                ->set($payload)
-                                ->update();
-
-                    if ($contractModel->update($rowId, $payload) === false) {
-                        throw new \RuntimeException("계약 업데이트 실패: {$rowId}");
-                    }
-                }
-            }
-            $db->transComplete();
-            return $db->transStatus();
-        } catch (Throwable $e) {
-            $db->transRollback();
-            log_message('error', '업체 수정 실패: ' . $e->getMessage());
-            return false;
-        }
-    }
-
-
-    // 종료 업체 관리 - 생성자 서비스 인스턴스 생성
-    public function __construct()
-    {
-        $this->companyModel = new CompanyModel();
-    }
-
     // 종료 업체 관리
     public function getTerminatedCompanies(?string $searchType = null, ?string $keyword = null, ?int $userId = null)
     {
@@ -237,35 +446,6 @@ class CompanyService
         }
 
         return $result;
-    }
-
-    public function registerResideCompany(array $data): bool
-    {
-        $companyModel = new \App\Models\CompanyModel();
-        $contractModel = new \App\Models\ContractModel();
-        $staffModel = new \App\Models\CompanyStaffModel();
-
-        $db = \Config\Database::connect();
-        $db->transBegin();
-
-        try {
-            $companyId = $companyModel->insert($data['company']);
-            $data['contract']['company_id'] = $companyId;
-
-            $contractModel->insert($data['contract']);
-
-            foreach ($data['staffs'] as $staff) {
-                $staff['company_id'] = $companyId;
-                $staffModel->insert($staff);
-            }
-
-            $db->transCommit();
-            return true;
-        } catch (\Exception $e) {
-            $db->transRollback();
-            log_message('error', '[상주업체 등록 실패] ' . $e->getMessage());
-            return false;
-        }
     }
 
     // 미수 업체 관리

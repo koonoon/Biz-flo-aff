@@ -34,16 +34,15 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     $routes->get('dashboard/extend-count', 'DashboardController::extendCount');
 
     // 비상주 업체
-    $routes->get('company/virtual', 'Company\CompanyController::virtual');
-    $routes->get('company/register-modal', 'Company\CompanyController::registerModal');
-    $routes->post('company/store', 'Company\CompanyController::store');        // 슬래시 제거 통일
-    $routes->get('company/detail/(:num)', 'Company\CompanyController::detail/$1');
-    $routes->get('company/edit/(:num)', 'Company\CompanyController::edit/$1');
-    $routes->post('company/update/(:num)', 'Company\CompanyController::update/$1');
+    $routes->get('company/virtual', 'Company\CompanyController::getVirtualCompanyList');
+    $routes->get('company/register-modal', 'Company\CompanyController::virtualregisterModal');
+    $routes->post('company/store', 'Company\CompanyController::registerVirtual');
+    $routes->get('company/detail/(:num)', 'Company\CompanyController::detailVirtual/$1');
+    $routes->post('company/update/(:num)', 'Company\CompanyController::updateVirtual/$1');
 
     // 계약
     $routes->post('contract/update/(:any)', 'Contract\ContractController::update/$1');
-    $routes->post('contract/register', 'Contract\ContractController::register'); // ✅ 중복 정의 제거(아래 동일 라우트 삭제)
+    $routes->post('contract/register', 'Contract\ContractController::register');
     $routes->get('contract/get/(:segment)', 'Contract\ContractController::get/$1');
     $routes->post('contract/end', 'Contract\ContractController::end');
 
@@ -56,11 +55,11 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     $routes->post('company/updateMemo', 'Company\CompanyController::updateMemo');
 
     // 상주 업체
-    $routes->get('company/reside', 'Company\CompanyController::reside');               // ✅ 중복 라우트 제거(아래 동일 정의 삭제)
+    $routes->get('company/reside', 'Company\CompanyController::getResideCompanyList');    
     $routes->get('company/reside-modal', 'Company\CompanyController::resideModal');
-    $routes->post('company/reg_reside', 'Company\CompanyController::storeReside');
-    $routes->get('company/reside-detail/(:num)', 'Company\CompanyController::resideDetail/$1');
-    $routes->post('company/reside-update/(:num)', 'Company\CompanyController::resideUpdate/$1');
+    $routes->post('company/reg_reside', 'Company\CompanyController::registerReside');
+    $routes->get('company/reside-detail/(:num)', 'Company\CompanyController::detailReside/$1');
+    $routes->post('company/reside-update/(:num)', 'Company\CompanyController::updateReside/$1');
 
     // 룸
     $routes->post('room/create', 'Room\RoomController::create');

@@ -2,7 +2,7 @@
   <div class="modal-dialog" role="document">
     <form id="formEndContract" method="post" action="<?= site_url('contract/end') ?>">
       <?= csrf_field() ?>
-        <input type="hidden" name="company_id" value="<?= esc($company['company_id']) ?>">
+        <input type="hidden" name="company_id" value="<?= esc($company['id']) ?>">
         <input type="hidden" name="contract_id" value="<?= esc($latestContract['contract_id'] ?? '') ?>">
         <input type="hidden" name="contract_day" value="<?= esc($latestContract['contract_day'] ?? '') ?>">
         <input type="hidden" name="contract_month" value="<?= esc($latestContract['contract_month'] ?? '') ?>">

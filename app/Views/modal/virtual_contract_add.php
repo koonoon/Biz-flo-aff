@@ -96,7 +96,7 @@
                 <input type="text" name="coalition_company" class="form-control">
                 </div>
 
-                <input type="hidden" name="company_id" value="<?= esc($company['company_id']) ?>">
+                <input type="hidden" name="company_id" value="<?= esc($company['id']) ?>">
                 <div class="col-sm-6 form-group">
                 <label>계약 유형 *</label>
                     <select name="contract_type" class="form-control" required>

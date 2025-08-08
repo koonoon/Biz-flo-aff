@@ -13,11 +13,16 @@ class ContractService
         $this->contractModel = new ContractModel();
     }
 
-    public function updateContract($contractId, $data)
+    // 상주 / 비상주 상세페이지 계약 필터링
+    public function getFilteredContractsForCompany(int $companyId, ?string $statusRaw, int $userId): array
     {
-        return $this->contractModel
-            ->where('contract_id', $contractId)
-            ->set($data)
-            ->update();
+        $status = ($statusRaw === null || $statusRaw === '' || strtolower($statusRaw) === 'all')
+            ? null : (int)$statusRaw;
+
+        return $this->contractModel->getFilteredForUserCompany(
+            $companyId,
+            $userId,
+            $status
+        );
     }
 }

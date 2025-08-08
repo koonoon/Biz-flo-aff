@@ -214,7 +214,7 @@
                         <td data-col="contract_type">
                           <?php
                           $contracttypes = [
-                            1 => '정상',
+                            1 => '신규',
                             2 => '이전',
                             3 => '연장',
                             4 => '재계약',
@@ -305,9 +305,9 @@
                             data-memo="<?= esc($company['memo'] ?? '') ?>" data-col="memo">
                             <?= esc($hasMemo ? mb_strimwidth($memo, 0, 16, '...') : '-') ?>
                         </td>
-                        <td><?= esc($company['costaff_name_1']) ?></td>
-                        <td><?= esc($company['costaff_name_2']) ?></td>
-                        <td><?= esc($company['costaff_name_3']) ?></td>
+                        <td><?= esc($company['costaff_name_1'] ?? '') ?></td>
+                        <td><?= esc($company['costaff_name_2'] ?? '') ?></td>
+                        <td><?= esc($company['costaff_name_3'] ?? '') ?></td>
                         <!--
               <td data-col="detail">
                 <a href="<?= site_url('company/detail/' . $company['company_id']) ?>" class="btn btn-info btn-sm">상세보기</a>
