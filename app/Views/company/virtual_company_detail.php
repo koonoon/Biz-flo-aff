@@ -437,6 +437,7 @@
 <?= $this->section('script_add'); ?>
 <script src="<?= base_url('js/company/company_detail.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_update.js'); ?>"></script>
+<script src="<?= base_url('js/contract/detail.js'); ?>"></script>
 <script src="<?= base_url('js/contract/filter.js'); ?>"></script>
 <script src="<?= base_url('js/contract/update.js'); ?>"></script>
 <script src="<?= base_url('js/contract/end.js'); ?>"></script>
