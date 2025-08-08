@@ -428,20 +428,18 @@
     </div>
   </div>
 </form>
-<?= $this->include('company/modal_edit_contract'); ?>
-<?= $this->include('company/modal_register_contract'); ?>
-<?= $this->include('company/modal_end_contract'); ?>
+
+<?= $this->include('modal/virtual_contract_add'); ?>
+<?= $this->include('modal/virtual_contract_end'); ?>
 <?= $this->endSection(); ?>
 
 
 <?= $this->section('script_add'); ?>
 <script src="<?= base_url('js/company/company_detail.js'); ?>"></script>
-<script src="<?= base_url('js/company/contract_detail.js'); ?>"></script>
-<!--<script src="<?= base_url('js/company/contract_input.js'); ?>"></script>-->
 <script src="<?= base_url('js/company/company_update.js'); ?>"></script>
-<script src="<?= base_url('js/company/contract_filter.js'); ?>"></script>
-<script src="<?= base_url('js/company/contract_update.js'); ?>"></script>
-<script src="<?= base_url('js/company/contract_end.js'); ?>"></script>
-<script src="<?= base_url('js/company/contract_nopayment.js'); ?>"></script>
+<script src="<?= base_url('js/contract/filter.js'); ?>"></script>
+<script src="<?= base_url('js/contract/update.js'); ?>"></script>
+<script src="<?= base_url('js/contract/end.js'); ?>"></script>
+<script src="<?= base_url('js/contract/receivable_contract.js'); ?>"></script>
 
 <?= $this->endSection(); ?>

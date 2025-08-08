@@ -72,7 +72,7 @@ class CompanyController extends BaseController
         ] + $search;
 
         if ($this->request->isAJAX()) {
-            return view('company/virtual_partial', $data);
+            return view('partials/virtual_company_partials', $data);
         }
 
         return view('company/virtual_company', $data);
@@ -82,7 +82,7 @@ class CompanyController extends BaseController
     //비상주 업체 등록
     public function registerModal()
     {
-        return view('company/modal_register_company');
+        return view('modal/virtual_register');
     }
 
     public function store()
@@ -217,7 +217,7 @@ class CompanyController extends BaseController
             ->orderBy('created_at', 'DESC')
             ->first();
 
-        return view('company/company_info', [
+        return view('company/virtual_company_detail', [
             'company'             => $company,
             'contracts'           => $contracts,
             'filterStatus'        => $filterStatus,
@@ -314,7 +314,7 @@ class CompanyController extends BaseController
 
         $contracts = $query->orderBy('contract_id', 'desc')->findAll();
 
-        return view('company/contract_rows', ['contracts' => $contracts]);
+        return view('partials/contract_type_partials', ['contracts' => $contracts]);
     }
 
 
@@ -354,7 +354,7 @@ class CompanyController extends BaseController
             $company['id'] = $company['company_id'];
         }
 
-        return view('company/modal_memo', ['row' => $company]);
+        return view('modal/memo', ['row' => $company]);
     }
 
     // 종료 업체 관리 - 메모 수정
@@ -403,7 +403,7 @@ class CompanyController extends BaseController
 
         // ✅ AJAX 요청이면 partial 뷰만 반환
         if ($this->request->isAJAX()) {
-            return view('company/reside_partial', $data);
+            return view('partials/reside_company_partials', $data);
         }
 
         return view('company/reside_company', $data);
@@ -420,7 +420,7 @@ class CompanyController extends BaseController
             ->get()
             ->getResultArray();
 
-        return view('company/modal_register_reside', [
+        return view('modal/reside_register', [
             'rooms' => $rooms
         ]);
     }
@@ -572,7 +572,7 @@ class CompanyController extends BaseController
             ->orderBy('created_at', 'DESC')
             ->first();
 
-        return view('company/reside_company_info', [
+        return view('company/reside_company_detail', [
             'company'             => $company,
             'contracts'           => $contracts,
             'filterStatus'        => $filterStatus,

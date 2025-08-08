@@ -34,12 +34,12 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     $routes->get('dashboard/extend-count', 'DashboardController::extendCount');
 
     // 비상주 업체
-    $routes->get('company/virtual', 'company\CompanyController::virtual');
-    $routes->get('company/register-modal', 'company\CompanyController::registerModal');
-    $routes->post('company/store', 'company\CompanyController::store');        // 슬래시 제거 통일
-    $routes->get('company/detail/(:num)', 'company\CompanyController::detail/$1');
-    $routes->get('company/edit/(:num)', 'company\CompanyController::edit/$1');
-    $routes->post('company/update/(:num)', 'company\CompanyController::update/$1');
+    $routes->get('company/virtual', 'Company\CompanyController::virtual');
+    $routes->get('company/register-modal', 'Company\CompanyController::registerModal');
+    $routes->post('company/store', 'Company\CompanyController::store');        // 슬래시 제거 통일
+    $routes->get('company/detail/(:num)', 'Company\CompanyController::detail/$1');
+    $routes->get('company/edit/(:num)', 'Company\CompanyController::edit/$1');
+    $routes->post('company/update/(:num)', 'Company\CompanyController::update/$1');
 
     // 계약
     $routes->post('contract/update/(:any)', 'Contract\ContractController::update/$1');
@@ -48,19 +48,19 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     $routes->post('contract/end', 'Contract\ContractController::end');
 
     // 업체 상세 계약 필터
-    $routes->get('company/getFilteredContracts/(:num)', 'company\CompanyController::getFilteredContracts/$1');
+    $routes->get('company/getFilteredContracts/(:num)', 'Company\CompanyController::getFilteredContracts/$1');
 
     // 종료 업체
-    $routes->get('company/terminated', 'company\CompanyController::terminatedList');
-    $routes->get('company/getMemoModal', 'company\CompanyController::getMemoModal');
-    $routes->post('company/updateMemo', 'company\CompanyController::updateMemo');
+    $routes->get('company/terminated', 'Company\CompanyController::terminatedList');
+    $routes->get('company/getMemoModal', 'Company\CompanyController::getMemoModal');
+    $routes->post('company/updateMemo', 'Company\CompanyController::updateMemo');
 
     // 상주 업체
-    $routes->get('company/reside', 'company\CompanyController::reside');               // ✅ 중복 라우트 제거(아래 동일 정의 삭제)
-    $routes->get('company/reside-modal', 'company\CompanyController::resideModal');
-    $routes->post('company/reg_reside', 'company\CompanyController::storeReside');
-    $routes->get('company/reside-detail/(:num)', 'company\CompanyController::resideDetail/$1');
-    $routes->post('company/reside-update/(:num)', 'company\CompanyController::resideUpdate/$1');
+    $routes->get('company/reside', 'Company\CompanyController::reside');               // ✅ 중복 라우트 제거(아래 동일 정의 삭제)
+    $routes->get('company/reside-modal', 'Company\CompanyController::resideModal');
+    $routes->post('company/reg_reside', 'Company\CompanyController::storeReside');
+    $routes->get('company/reside-detail/(:num)', 'Company\CompanyController::resideDetail/$1');
+    $routes->post('company/reside-update/(:num)', 'Company\CompanyController::resideUpdate/$1');
 
     // 룸
     $routes->post('room/create', 'Room\RoomController::create');
@@ -69,19 +69,19 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     $routes->post('room/delete/(:num)', 'Room\RoomController::delete/$1');
 
     // 연장 업체
-    $routes->get('company/extension', 'company\CompanyController::extension');
-    $routes->get('extension', 'company\ExtensionCompanyController::index');
-    $routes->post('company/updatextensionMemo/(:num)', 'company\CompanyController::updatextensionMemo/$1');
+    $routes->get('company/extension', 'Company\CompanyController::extension');
+    $routes->get('extension', 'Company\ExtensionCompanyController::index');
+    $routes->post('company/updatextensionMemo/(:num)', 'Company\CompanyController::updatextensionMemo/$1');
 
     // 미수 업체
-    $routes->get('company/receivable', 'company\CompanyController::receivableList');
+    $routes->get('company/receivable', 'Company\CompanyController::receivableList');
 
     // 엑셀
-    $routes->post('company/excel-upload', 'company\CompanyController::excelUpload');
-    $routes->get('company/template', 'company\CompanyController::downloadTemplate');
+    $routes->post('company/excel-upload', 'Company\CompanyController::excelUpload');
+    $routes->get('company/template', 'Company\CompanyController::downloadTemplate');
 
     // 상주 엑셀
-    $routes->post('company/excel-upload-reside', 'company\CompanyController::excelUploadReside');
+    $routes->post('company/excel-upload-reside', 'Company\CompanyController::excelUploadReside');
 });
 
 // 404
