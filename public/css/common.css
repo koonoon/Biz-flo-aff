@@ -649,3 +649,13 @@ h3.tx-bold {
   overflow-y: scroll;
   height: 285px;
 }
+
+.roomListContainer {
+  overflow-y: scroll;
+  height: 500px;
+}
+
+.roomodal {
+  width: 27%;
+  max-width: 600px !important;
+}

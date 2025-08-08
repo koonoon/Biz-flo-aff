@@ -1,6 +1,6 @@
 <div class="modal fade" id="roomSettingModal" tabindex="-1" role="dialog" aria-labelledby="roomSettingModalLabel" aria-hidden="true">
 
-  <div class="modal-dialog" role="document">
+  <div class="modal-dialog roomodal" role="document">
     <div class="modal-content">
 
       <div class="modal-header">
@@ -32,7 +32,7 @@
 
         <div class="room-list mt-4">
             <h6 class="tx-bold">등록된 룸 목록</h6>
-            <div id="roomListContainer">
+            <div id="roomListContainer" class="roomListContainer">
                 
             </div>
         </div>
