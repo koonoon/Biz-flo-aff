@@ -1,0 +1,126 @@
+<?php
+
+if (! function_exists('label_contract_type')) {
+    function label_contract_type(?int $code): string {
+        $map = [
+            1 => '신규',
+            2 => '이전',
+            3 => '연장',
+            4 => '재계약',
+            5 => '종료',
+            6 => '미수',
+        ];
+        return $map[$code] ?? '-';
+    }
+}
+
+if (! function_exists('label_company_type')) {
+    function label_company_type(?string $code): string {
+        $map = [
+            'P' => '개인사업자',
+            'C' => '법인사업자',
+            'E' => '기타',
+        ];
+        return $map[$code] ?? '-';
+    }
+}
+
+if (! function_exists('label_room_status')) {
+    function label_room_status(?string $code): string {
+        $map = [
+            'F' => '입주중',
+            'E' => '공실',
+        ];
+        return $map[$code] ?? '-';
+    }
+}
+
+if (! function_exists('label_payment_method')) {
+    function label_payment_method(?string $code): string {
+        $map = [
+            'A' => '자동이체',
+            'C' => '카드',
+            'B' => '계좌이체',
+            'V' => '방문카드',
+            'S' => '스마트스토어',
+            'J' => '자사몰',
+        ];
+        return $map[$code] ?? '-';
+    }
+}
+
+if (! function_exists('label_payment_receipt')) {
+    function label_payment_receipt(?int $code): string {
+        $map = [
+            1 => '미발행',
+            2 => '세금계산서발행',
+            3 => '현금영수증발행',
+        ];
+        return $map[$code] ?? '-';
+    }
+}
+
+if (! function_exists('label_sales_type')) {
+    function label_sales_type(?string $code): string {
+        $map = [
+            'IP' => '외부로소개(개인)',
+            'IC' => '외부로소개(법인)',
+            'RP' => '외부소개(개인)',
+            'RC' => '외부소개(법인)',
+            'SF' => '자체',
+            'SE' => '부가서비스',
+        ];
+        return $map[$code] ?? '-';
+    }
+}
+
+if (! function_exists('label_document_type')) {
+    function label_document_type(?string $code): string {
+        $map = [
+            'E' => '전자계약',
+            'P' => '서면계약',
+            'N' => '미작성',
+        ];
+        return $map[$code] ?? '-';
+    }
+}
+
+if (! function_exists('short_memo')) {
+    function short_memo(?string $memo, int $limit = 16): string {
+        $memo = trim((string)$memo);
+        if ($memo === '') return '-';
+        return (mb_strlen($memo) > $limit)
+            ? mb_strimwidth($memo, 0, $limit, '...')
+            : $memo;
+    }
+}
+
+if (! function_exists('label_contract_type_top')) {
+    function label_contract_type_top(?string $type): string
+    {
+        $labels = [
+            '1' => '신규',
+            '2' => '이전',
+            '3' => '연장',
+            '4' => '재계약',
+            '5' => '종료',
+            '6' => '미수',
+        ];
+        return $labels[$type] ?? '-';
+    }
+}
+
+if (! function_exists('class_contract_type_top')) {
+    function class_contract_type_top(?string $type): string
+    {
+        $classes = [
+            '1' => 'contract-newtop',
+            '2' => 'contract-extendtop',
+            '3' => 'contract-prevtop',
+            '4' => 'contract-renewtop',
+            '5' => 'contract-endtop',
+            '6' => 'contract-nometop',
+        ];
+        return $classes[$type] ?? '';
+    }
+}

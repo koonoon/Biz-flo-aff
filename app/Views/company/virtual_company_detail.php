@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main_layout'); ?>
 <?= $this->section('content'); ?>
-
-<form id="formUpdateCompany" method="post" action="<?= site_url('company/update/' . $company['company_id']) ?>">
+<?php helper('company'); ?>
+<form id="formUpdateCompany" method="post" action="<?= site_url('company/update/' . $company['id']) ?>">
   <?= csrf_field() ?>
 <div class="br-pagebody pd-x-20 pd-sm-x-30" data-save-result="<?= session('save_result') ?>">
   <div class="br-section-wrapper">
@@ -9,22 +9,13 @@
     <div class="d-flex justify-content-between align-items-start mb-4">
       <a href="<?= site_url('company/virtual') ?>" class="btn btn-secondary btn-sm">목록 보기</a>
       <div>
-        <!--
-        <p class="mg-b-0 tx-gray-600">고유번호: <?= esc($company['company_number']) ?> | 호수: <?= esc($company['company_room']) ?></p>
-        <p class="mg-b-0">최신 계약 기간: <?= esc($company['start_contract']) ?> ~ <?= esc($company['end_contract']) ?> 
-          <span class="tx-danger">(D-<?= (new DateTime())->diff(new DateTime($company['end_contract']))->days ?>)</span>
-        </p>
-        -->
       </div>
-        <div>
-          <!--<a href="<?= site_url('company/edit/' . $company['company_id']) ?>" class="btn btn-warning btn-sm">정보 수정</a>-->
-          
-        </div>
+
         <div id="editControls" class="d-flex gap-2 edit-top">
         <button type="button" class="btn btn-warning btn-sm editcompany" id="btnEditCompany">정보 수정</button>
         <button type="button" class="btn btn-success btn-sm"
                 id="btnExtendContract"
-                data-company-id="<?= esc($company['company_id']) ?>">
+                data-company-id="<?= esc($company['id']) ?>">
           + 계약 추가
         </button>
         <button type="button" class="btn btn-primary btn-sm d-none" id="btnSaveCompany">저장</button>
@@ -38,34 +29,12 @@
       <div class="col-sm-4">
         <div class="card pd-20">
         <div class="companytop"><h5 class="tx-bold"><?= esc($company['company_name']) ?></h5> 
-        <?php
-            $statusLabels = [
-              '1' => '신규',
-              '2' => '이전',
-              '3' => '연장',
-              '4' => '재계약',
-              '5' => '종료',
-              '6' => '미수',
-            ];
-
-            $statusClasses = [
-              '1' => 'contract-newtop',
-              '2' => 'contract-extendtop',
-              '3' => 'contract-prevtop',
-              '4' => 'contract-renewtop',
-              '5' => 'contract-endtop',
-              '6' => 'contract-nometop',
-            ];
-
-            $contractTypeKey = $latestContractType ?? $company['contract_type'] ?? '';
-            $statusText  = $statusLabels[$contractTypeKey] ?? '-';
-            $statusClass = $statusClasses[$contractTypeKey] ?? '';
-
-            $contractTypeSelected = $latestContractType ?? $company['contract_type'] ?? '';
-        ?>
+          <?php
+          $contractTypeKey = $latestContractType ?? $company['contract_type'] ?? '';
+          ?>
            <!-- ✅ 보기 모드 라벨 -->
-          <span class="status-badge <?= esc($statusClass) ?>">
-            <?= esc($statusText) ?>
+          <span class="status-badge <?= esc(class_contract_type_top($contractTypeKey)) ?>">
+            <?= esc(label_contract_type_top($contractTypeKey)) ?>
           </span>
 
         </div>
@@ -78,14 +47,8 @@
           <div class="view-mode">
             <div class="row">
               <div class="col-sm-6 mb-2">사업자명: <?= esc($company['company_name']) ?></div>
-              <?php
-              $companyTypes = [
-                'C' => '법인사업자',
-                'P' => '개인사업자',
-                'E' => '기타',
-              ];
-            ?>
-              <div class="col-sm-6 mb-2">사업자 유형: <?= esc($companyTypes[$company['company_type']] ?? '-') ?></div>
+              
+              <div class="col-sm-6 mb-2">사업자 유형: <?= esc(label_company_type($company['company_type'] ?? null)) ?></div>
 
               <div class="col-sm-6 mb-2">사업자등록번호: <?= esc($company['company_businessnum']) ?: '-' ?></div>
               <div class="col-sm-6 mb-2">법인등록번호: <?= esc($company['corporation_number']) ?></div>
@@ -223,7 +186,7 @@
   </div>
   
   <!-- 계약 상태 필터 -->
-  <div id="contractSection" class="mb-3" data-company-id="<?= esc($company['company_id']) ?>">
+  <div id="contractSection" class="mb-3" data-company-id="<?= esc($company['id']) ?>">
     <label for="contract_status" class="d-block mb-1 tx-bold ">상태</label>
     <div class="d-flex gap-2 bot-search">
       <select id="contract_status" class="form-control form-control-sm wd-120 constatus">
@@ -270,29 +233,11 @@
                 </a>
               </td>-->
               <?php
-                $contractTypeLabels = [
-                  1 => '신규',
-                  2 => '이전',
-                  3 => '연장',
-                  4 => '재계약',
-                  5 => '종료',
-                  6 => '미수',
-                ];
-
-               $contractTypeClasses = [
-                  1 => 'contract-new',
-                  2 => 'contract-extend',
-                  3 => 'contract-prev',
-                  4 => 'contract-renew',
-                  5 => 'contract-end',
-                  6 => 'contract-nome',
-                ];
-
-                $type = $contract['contract_type'];
+              $contractTypeKey = $latestContractType ?? $company['contract_type'] ?? '';
               ?>
               <td>
-                <span class="contract-badge <?= esc($contractTypeClasses[$type] ?? '') ?>">
-                  <?= esc($contractTypeLabels[$type] ?? '-') ?>
+                <span class="contract-badge <?= esc(class_contract_type_top($contractTypeKey)) ?>">
+                  <?= esc(label_contract_type_top($contractTypeKey)) ?>
                 </span>
               </td>
               <td><?= esc($contract['contract_day']) ?></td>
@@ -300,47 +245,13 @@
               <td><?= esc($contract['end_contract']) ?></td>
               <td><?= esc($contract['contract_month']) ?>개월</td>
               <td><?= number_format($contract['contract_money']) ?> 원</td>
-              <?php
-                $paymentmethod = [
-                  'A' => '자동이체',
-                  'C' => '카드',
-                  'B' => '계좌이체',
-                  'V' => '방문카드',
-                  'S' => '스마트스토어',
-                  'J' => '자사몰'
-                ];
-              ?>
-              <td><?= esc($paymentmethod[$contract['payment_method']] ?? '-') ?></td>
-              <?php
-                $paymentReceipt = [
-                  1 => '미발행',
-                  2 => '세금계산서발행',
-                  3 => '현금영수증발행'
-                ];
-              ?>
-              <td><?= esc($paymentReceipt[$contract['payment_receipt']] ?? '-') ?></td>
+              <td><?= esc(label_payment_method($contract['payment_method'] ?? null)) ?></td>
+              <td><?= esc(label_payment_receipt($contract['payment_receipt'] ?? null)) ?></td>
               <td><?= esc($contract['payment_day']) ?></td>
-              <?php
-                $salesTypes = [
-                  'IP' => '외부로소개(개인)',
-                  'IC' => '외부로소개(법인)',
-                  'RP' => '외부소개(개인)',
-                  'RC' => '외부소개(법인)',
-                  'SF' => '자체',
-                  'SE' => '부가서비스'
-                ];
-              ?>
-              <td><?= esc($salesTypes[$contract['sales_type']] ?? '-') ?></td>
+              <td><?= esc(label_sales_type($contract['sales_type'] ?? null)) ?></td>
               <td><?= number_format($contract['intro_money']) ?></td>
               <td><?= esc($contract['coalition_company']) ?></td>
-              <?php
-                $documentTypes = [
-                  'E' => '전자계약',
-                  'P' => '서면계약',
-                  'N' => '미작성'
-                ];
-              ?>
-              <td><?= esc($documentTypes[$contract['document_type']] ?? '-') ?></td>
+              <td><?= esc(label_document_type($contract['document_type'] ?? null)) ?></td>
             </tr>
           <?php endforeach; ?>
         </tbody>

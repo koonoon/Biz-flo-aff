@@ -17,6 +17,23 @@ class ContractModel extends Model
     public $timestamps = false;
 
 
+    // 상주 / 비상주 상세페이지 계약 필터링
+    public function getFilteredForUserCompany(int $companyId, int $userId, ?int $status = null): array
+    {
+        $builder = $this->select('contract_info.*')
+            ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
+            ->where('contract_info.company_id', $companyId)
+            ->where('company_info.user_id', $userId);
+
+        if ($status !== null) {
+            $builder->where('contract_info.contract_type', $status);
+        }
+
+        return $builder->orderBy('contract_info.contract_day', 'DESC')
+                    ->orderBy('contract_info.id', 'DESC')
+                    ->findAll();
+    }
+
     public function getNextContractSequenceForCompany(string $companyNumber): string
     {
         $builder = $this->builder();
