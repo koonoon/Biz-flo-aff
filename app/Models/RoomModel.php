@@ -14,111 +14,122 @@ class RoomModel extends Model
     ];
     protected $useTimestamps = false; 
 
-    public function getResideCompanyList(string $sort = 'room_info.id', string $order = 'desc', int $perPage = 10, array $filters = [], ?int $userId = null)
+    // 상주 업체 목록
+    public function getResideCompanyList(string $sort = 'room_number', string $order = 'asc', int $perPage = 10, array $filters = [], ?int $userId = null) 
     {
-        $lastSub = $this->db->table('contract_info ci2')
-            ->select("
-                ci2.company_id,
-                ci2.id AS last_contract_id,
-                ci2.contract_type,
-                ci2.start_contract,
-                ci2.end_contract,
-                ci2.contract_day,
-                ci2.contract_money,
-                ci2.contract_month,
-                ci2.payment_method,
-                ci2.payment_receipt,
-                ci2.payment_day,
-                ci2.sales_type,
-                ci2.intro_money
-            ")
+        $sortMap = [
+            'room_number'    => 'room_info.room_number',
+            'company_room'   => 'ci.company_room',
+            'company_name'   => 'ci.company_name',
+            'end_contract'   => 'ct.end_contract',
+            'contract_month' => 'ct.contract_month',
+            'contract_money' => 'ct.contract_money',
+            'updated_at'     => 'ci.updated_at',
+            'id'             => 'room_info.id',
+        ];
+        $sortCol = $sortMap[$sort] ?? 'room_info.room_number';
+        $order   = strtolower($order) === 'desc' ? 'DESC' : 'ASC';
+
+        // 최신 계약: contract_day DESC, 동일일자면 id DESC
+        $latestIds = $this->db->table('contract_info t')
+            ->select('t.company_id, MAX(t.id) AS max_id')
             ->join(
-                '(SELECT company_id, MAX(id) AS max_id FROM contract_info GROUP BY company_id) mx',
-                'mx.company_id = ci2.company_id AND mx.max_id = ci2.id',
+                '(SELECT company_id, MAX(contract_day) AS max_day FROM contract_info GROUP BY company_id) d',
+                'd.company_id = t.company_id AND d.max_day = t.contract_day',
                 'inner'
-            );
+            )
+            ->groupBy('t.company_id');
+        $latestIdsSql = $latestIds->getCompiledSelect(false);
+
+        $lastSub = $this->db->table('contract_info ci2')
+            ->select('ci2.*')
+            ->join("($latestIdsSql) lid", 'lid.company_id = ci2.company_id AND lid.max_id = ci2.id', 'inner');
         $lastSql = $lastSub->getCompiledSelect(false);
 
         $builder = $this->select([
-                'room_info.*',
+                'room_info.*',                       
                 'ci.id AS company_id',
-                'ci.user_id','ci.company_name', 'ci.company_status', 'ci.company_occupancy', 'ci.company_number', 'ci.company_type',
-                'ci.company_item', 'ci.company_industry', 'ci.company_businessnum', 'ci.corporation_number', 'ci.company_room',
-                'ci.ceo_name', 'ci.ceo_number', 'ci.company_address', 'ci.memo',
-                'ct.contract_type', 'ct.start_contract', 'ct.end_contract', 'ct.contract_day',
-                'ct.contract_money', 'ct.contract_month', 'ct.payment_method',
-                'ct.payment_receipt', 'ct.payment_day', 'ct.sales_type', 'ct.intro_money'
+                'ci.user_id','ci.company_name','ci.company_status','ci.company_occupancy','ci.company_number','ci.company_type',
+                'ci.company_item','ci.company_industry','ci.company_businessnum','ci.corporation_number','ci.company_room',
+                'ci.ceo_name','ci.ceo_number','ci.company_address','ci.memo','ci.updated_at',
+                'ct.contract_type','ct.start_contract','ct.end_contract','ct.contract_day',
+                'ct.contract_money','ct.contract_month','ct.payment_method',
+                'ct.payment_receipt','ct.payment_day','ct.sales_type','ct.intro_money'
             ])
-            ->join('company_info ci', 'ci.room_id = room_info.id', 'left') // 모든 회사 조인
+            ->join('company_info ci', 'ci.room_id = room_info.id', 'left')
             ->join("($lastSql) ct", 'ct.company_id = ci.id', 'left');
 
-        // ✅ 로그인한 사용자로 소유 룸 필터
+        // 로그인 한 아이디가 등록한 룸만
         if ($userId) {
             $builder->where('room_info.user_id', $userId);
         }
 
-        // ✅ company_occupancy = 'Y' 필터 → 반드시 여기에 넣어야 함
-        $builder->groupStart()
-            ->where('ci.company_occupancy', 'Y')
-            ->orWhere('ci.id IS NULL') // 공실도 포함되게
+        // 상주 업체만, 공실도 포함
+        if (!empty($filters['company_occupancy']) && strtoupper($filters['company_occupancy']) === 'Y') {
+            $builder->groupStart()
+                ->where('ci.company_occupancy', 'Y')  // 상주 업체
+                ->orWhere('ci.id IS NULL')            // 공실
             ->groupEnd();
+        }
 
-        // 🔍 검색 조건 처리
+        // 검색
         if (!empty($filters['search_type']) && !empty($filters['keyword'])) {
             $type = $filters['search_type'];
-            $keyword = $filters['keyword'];
-
+            $kw   = trim((string)$filters['keyword']);
             if ($type === 'name_all') {
                 $builder->groupStart()
-                    ->like('ci.company_name', $keyword)
-                    ->orLike('ci.ceo_name', $keyword)
+                    ->like('ci.company_name', $kw)
+                    ->orLike('ci.ceo_name', $kw)
                     ->groupEnd();
             } elseif ($type === 'company_name') {
-                $builder->like('ci.company_name', $keyword);
+                $builder->like('ci.company_name', $kw);
             } elseif ($type === 'company_room') {
-                $builder->like('room_info.room_number', $keyword);
+                $builder->like('room_info.room_number', $kw);
             }
         }
 
-        // ✅ 계약 조건: NULL이거나 contract_type NOT IN (5,6)
-        $builder->groupStart()
-            ->where('ct.contract_type IS NULL')
-            ->orWhereNotIn('ct.contract_type', ['5', '6'])
-            ->groupEnd();
+        $builder->orderBy($sortCol, $order);
 
-        $builder->orderBy($sort, $order);
-
-        // ✅ 페이지네이션 실행
         $results = $builder->paginate($perPage);
 
-        // ✅ 담당자 후처리 추가
-        $staffModel = new \App\Models\CompanyStaffModel();
+        // 담당자 3명까지 조회 가능
+        $companyIds = array_values(array_filter(array_column($results, 'company_id')));
+        $staffByCompany = [];
+        if ($companyIds) {
+            $staffRows = $this->db->table('company_staff')
+                ->select('company_id, costaff_name, costaff_email, costaff_mobile, created_at')
+                ->whereIn('company_id', $companyIds)
+                ->orderBy('company_id', 'ASC')
+                ->orderBy('created_at', 'ASC')
+                ->get()->getResultArray();
 
-        foreach ($results as &$company) {
-            if (!empty($company['company_id'])) {
-                $staffs = $staffModel
-                    ->where('company_id', $company['company_id'])
-                    ->orderBy('created_at', 'ASC')
-                    ->findAll(3);
-
-                for ($i = 0; $i < 3; $i++) {
-                    $company["costaff_name_" . ($i + 1)]   = $staffs[$i]['costaff_name']   ?? '';
-                    $company["costaff_email_" . ($i + 1)]  = $staffs[$i]['costaff_email']  ?? '';
-                    $company["costaff_mobile_" . ($i + 1)] = $staffs[$i]['costaff_mobile'] ?? '';
-                }
-            } else {
-                // 공실인 경우에도 기본값 채움
-                for ($i = 0; $i < 3; $i++) {
-                    $company["costaff_name_" . ($i + 1)] = '';
-                    $company["costaff_email_" . ($i + 1)] = '';
-                    $company["costaff_mobile_" . ($i + 1)] = '';
-                }
+            foreach ($staffRows as $r) {
+                $cid = (int)$r['company_id'];
+                if (!isset($staffByCompany[$cid])) $staffByCompany[$cid] = [];
+                if (count($staffByCompany[$cid]) < 3) $staffByCompany[$cid][] = $r;
             }
         }
-        unset($company);
+
+        foreach ($results as &$row) {
+            $cid    = (int)($row['company_id'] ?? 0);
+            $staffs = $cid && isset($staffByCompany[$cid]) ? $staffByCompany[$cid] : [];
+            for ($i=0; $i<3; $i++) {
+                $row["costaff_name_".($i+1)]   = $staffs[$i]['costaff_name']   ?? '';
+                $row["costaff_email_".($i+1)]  = $staffs[$i]['costaff_email']  ?? '';
+                $row["costaff_mobile_".($i+1)] = $staffs[$i]['costaff_mobile'] ?? '';
+            }
+        }
+        unset($row);
 
         return $results;
     }
 
+    // 상주 업체 신규 등록 모달
+    public function resideModal(int $userId): array
+    {
+        return $this->where('room_status', 'E') // 사용 가능한 룸만
+                    ->where('user_id', $userId)
+                    ->findAll();
+    }
 
 }
