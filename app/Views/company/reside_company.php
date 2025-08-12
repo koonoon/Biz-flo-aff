@@ -168,7 +168,11 @@
 <div id="modalContainer"></div>
 
 <?= $this->include('modal/room_setting'); ?>
+<?= $this->include('modal/room_setting_confirm'); ?>
+<?= $this->include('modal/reside_column_setting'); ?>
 <?= $this->include('modal/reside_excel_upload'); ?>
+<?= $this->include('modal/company_register_confirm'); ?>
+<?= $this->include('modal/excel_upload_confirm'); ?>
 <?= $this->endSection(); ?>
 
 <?= $this->section('script_add'); ?>

@@ -41,9 +41,10 @@
 <?php
 $bodyClass = auth()->loggedIn() ? 'bg-br-primary main' : '';
 $registerSuccess = session()->getFlashdata('success') ? 'data-register-success="1"' : '';
+$registerFail = session()->getFlashdata('error') ? 'data-register-fail="1"' : '';
 ?>
 
-<body class="<?= $bodyClass ?>" <?= $registerSuccess ?>>
+<body class="<?= $bodyClass ?>" <?= $registerSuccess ?> <?= $registerFail ?>>
     <div class="loading" id="loading">
         <div class="d-flex">
             <div class="sk-circle">

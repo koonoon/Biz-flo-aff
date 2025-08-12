@@ -8,7 +8,7 @@
     </div>
     <div id="searchFilterArea" class="mg-t-20">
         <form id="virtualSearchForm" method="get" action="<?= site_url('company/terminated') ?>">
-            <!-- ✅ 검색박스 줄 -->
+            <!-- 검색박스 줄 -->
             <div class="form-group">
                 <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10 shadow-bottom">
                     <select id="searchTypeSelect" name="search_type" class="form-control wd-150 ht-40">
@@ -53,7 +53,6 @@
                         <th data-col="contract_money">결제 금액</th>
                         <th data-col="ceo_name">대표자</th>
                         <th data-col="ceo_number">대표자 연락처</th>
-
                         <th data-col="room_number">룸 번호</th>
                         <th data-col="room_type">룸 타입</th>
                         <th data-col="room_status">룸 상태</th>
@@ -169,7 +168,7 @@
     </div>
 </div>
 <div id="modalContainer"></div>
-
+<?= $this->include('modal/terminated_column_setting'); ?>
 <?= $this->endSection(); ?>
 
 <?= $this->section('script_add'); ?>

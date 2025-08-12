@@ -88,12 +88,6 @@
                                 <input type="date" class="form-control" name="contract_day" required>
                             </div>
 
-                            <!-- 계약 기간(일) 
-                <div class="col-md-6 mb-3">
-                <label for="contract_period" class="tx-bold">계약 기간(일)</label>
-                <input type="text" class="form-control bg-gray-200" id="contract_period" name="contract_period" readonly>
-                </div>-->
-
                             <!-- 계약 시작일 -->
                             <div class="col-md-6 mb-3">
                                 <label for="start_contract" class="tx-bold">계약 시작일 <span
@@ -117,9 +111,9 @@
 
                             <!-- 계약 기간(월) -->
                             <div class="col-md-6 mb-3">
-                                <label for="contract_month" class="tx-bold">계약 기간(월)</label>
+                                <label for="contract_month" class="tx-bold">계약 기간(월)<span class="tx-danger">*</span></label>
                                 <input type="text" class="form-control" name="contract_month"
-                                    placeholder="숫자만 입력: 예: 3">
+                                    placeholder="숫자만 입력: 예: 3" required>
                             </div>
 
                             <!-- 결제수단 -->

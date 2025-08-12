@@ -8,6 +8,19 @@ document.addEventListener('DOMContentLoaded', function () {
       $('#modalRegisterSuccess').modal('show');
     }
   }
+  if (body && body.dataset.registerFail === "1") {
+    const openForm = () => {
+      $('#modalRegister').modal('show');                   //  폼 모달 재오픈
+      const failModal = document.getElementById('modalRegisterFail');
+      if (failModal) setTimeout(() => $('#modalRegisterFail').modal('show'), 250);
+    };
+    if (!document.getElementById('modalRegister')) {
+      const url = document.getElementById('modalContainer').dataset.registerModalUrl;
+      $('#modalContainer').load(url, openForm);
+    } else {
+      openForm();
+    }
+  }
 
   // 🔹 모달 열린 후 초기화 작업
   $(document).on('shown.bs.modal', '#modalRegister', function () {
