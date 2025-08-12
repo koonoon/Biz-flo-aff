@@ -32,7 +32,7 @@
           <?php
           $contractTypeKey = $latestContractType ?? $company['contract_type'] ?? '';
           ?>
-           <!-- ✅ 보기 모드 라벨 -->
+           <!-- 보기 모드 라벨 -->
           <span class="status-badge <?= esc(class_contract_type_top($contractTypeKey)) ?>">
             <?= esc(label_contract_type_top($contractTypeKey)) ?>
           </span>
@@ -43,7 +43,7 @@
             <!--button type="button" class="btn btn-xs btn-secondary toggle-edit-btn">편집</button>-->
           </h6>
 
-          <!-- ✅ 보기 모드 -->
+          <!-- 보기 모드 -->
           <div class="view-mode">
             <div class="row">
               <div class="col-sm-6 mb-2">사업자명: <?= esc($company['company_name']) ?></div>
@@ -63,7 +63,7 @@
             </div>
           </div>
 
-          <!-- ✅ 편집 모드 -->
+          <!-- 편집 모드 -->
           <div class="edit-mode d-none">
             <div class="form-group">
               <label>사업자명</label>
@@ -272,7 +272,7 @@
                 <option value="3" <?= $c['contract_type']=='3'?'selected':'' ?>>연장</option>
                 <option value="4" <?= $c['contract_type']=='4'?'selected':'' ?>>재계약</option>
                 <?php if ($isLast): ?>
-                <!-- ✅ 마지막 계약에서만 선택 가능 -->
+                <!-- 마지막 계약에서만 선택 가능 -->
                 <option value="5" <?= $c['contract_type']=='5'?'selected':'' ?>>종료</option>
                 <option value="6" <?= $c['contract_type']=='6'?'selected':'' ?>>미수</option>
               <?php endif; ?>
@@ -342,6 +342,7 @@
 
 <?= $this->include('modal/virtual_contract_add'); ?>
 <?= $this->include('modal/virtual_contract_end'); ?>
+<?= $this->include('modal/company_detail'); ?>
 <?= $this->endSection(); ?>
 
 

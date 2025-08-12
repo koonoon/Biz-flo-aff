@@ -25,7 +25,7 @@
     </a>
 
     <!-- 하위 메뉴 -->
-    <ul class="br-menu-sub nav flex-column" style="display: <?= $contractsOpen ? 'block' : 'none' ?>;">
+    <ul class="br-menu-sub nav flex-column">
       <li class="nav-item"><a href="<?= site_url('company/reside') ?>"      class="nav-link <?= url_is('company/reside*')      ? 'active' : '' ?>">상주 업체 관리</a></li>
       <li class="nav-item"><a href="<?= site_url('company/virtual') ?>"     class="nav-link <?= url_is('company/virtual*')     ? 'active' : '' ?>">비상주 업체 관리</a></li>
       <li class="nav-item"><a href="<?= site_url('company/extension') ?>"   class="nav-link <?= url_is('company/extension*')   ? 'active' : '' ?>">연장 업체 관리</a></li>

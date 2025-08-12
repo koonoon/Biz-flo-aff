@@ -98,16 +98,16 @@
 
                 <input type="hidden" name="company_id" value="<?= esc($company['id']) ?>">
                 <div class="col-sm-6 form-group">
-                <label>계약 유형 *</label>
-                    <select name="contract_type" class="form-control" required>
-                        <option value="1">신규</option>
-                        <option value="2">이전</option>
-                        <option value="3" selected>연장</option> 
-                        <option value="4">재계약</option>
-                    </select>
+                    <label>계약 유형 *</label>
+                        <select name="contract_type" class="form-control" required>
+                            <option value="1">신규</option>
+                            <option value="2">이전</option>
+                            <option value="3" selected>연장</option> 
+                            <option value="4">재계약</option>
+                        </select>
                 </div>
             </div>
-            </div>
+        </div>
 
             <div class="modal-footer justify-content-end">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">취소</button>

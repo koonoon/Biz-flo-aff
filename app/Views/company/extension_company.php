@@ -6,13 +6,13 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="tx-gray-800 tx-uppercase tx-bold mg-b-0">연장 업체 관리</h4>
     </div>
-    <!-- 🔍 ① 검색 필터 영역 -->
-    <!-- 🔍 검색 + 연장 기준 설정 박스 -->
+    <!-- 검색 필터 영역 -->
+    <!-- 검색 + 연장 기준 설정 박스 -->
     <div class="card border rounded p-3 mb-3 bg-white shadow-bottom">
         <div class="tx-gray-800 tx-bold">업체 유형</div>
         <div class="d-flex justify-content-between flex-wrap align-items-start gap-3">
 
-            <!-- ✅ 왼쪽: 검색 필터 -->
+            <!-- 왼쪽: 검색 필터 -->
             <form method="get" action="<?= site_url('extension') ?>"
                 class="d-flex align-items-center flex-wrap gap-2 mb-2 mb-lg-0" id="extensionSearchForm">
                 <meta name="csrf-token" content="<?= csrf_hash() ?>">
@@ -44,7 +44,7 @@
                 <a href="<?= site_url('extension') ?>" class="btn btn-secondary">초기화</a>
             </form>
 
-            <!-- ✅ 오른쪽: 연장 기준 설정 -->
+            <!-- 오른쪽: 연장 기준 설정 -->
             <div class="d-flex flex-column">
                 <div class="tx-bold mb-1">연장 대상 기준일 설정 <small class="tx-gray-600">(계약 만료 N개월 전)</small></div>
                 <div class="d-flex align-items-center gap-2">
@@ -77,7 +77,6 @@
             <table id="extensionTable" class="table table-hover table-bordered mg-b-0 vir-table">
                 <thead class="custom-bg-gray">
                     <tr>
-
                         <th data-col="column_setting" class="columnth">
                             <button class="btn btn-light btn-sm columnicon" data-toggle="modal"
                                 data-target="#columnSettingsModalExtension">
@@ -93,7 +92,6 @@
                         <th data-col="contact_money">결제 금액</th>
                         <th data-col="ceo_name">대표자</th>
                         <th data-col="ceo_number">대표자 연락처</th>
-
                         <th data-col="room_number">룸 번호</th>
                         <th data-col="room_type">룸 타입</th>
                         <th data-col="room_status">룸 상태</th>
@@ -118,10 +116,10 @@
                     <tr>
                         <td class="text-center"></td>
                         <?php
-                                $company['id'] = $company['company_id'];
-                                $memo = trim($company['memo'] ?? '');
-                                $hasMemo = $memo !== '';
-                                ?>
+                            $company['id'] = $company['company_id'];
+                            $memo = trim($company['memo'] ?? '');
+                            $hasMemo = $memo !== '';
+                        ?>
 
                         <td <?= $hasMemo ? 'class="open-memo-cell"' : '' ?> data-id="<?= $company['company_id'] ?>"
                             data-memo="<?= esc($company['memo'] ?? '') ?>" data-col="memo">
@@ -130,22 +128,22 @@
                         <td data-col="company_room"><?= esc($company['company_room'] ?? '-') ?></td>
                         <td data-col="company_name" class="company_name">
                             <?php
-                                    $occupancy = $company['company_occupancy'] ?? '';
-                                    $companyId = $company['id'];
-                                    $companyName = esc($company['company_name'] ?? '-');
-                                    $detailUrl = ($occupancy === 'Y')
-                                        ? site_url("company/reside-detail/{$companyId}")
-                                        : site_url("company/detail/{$companyId}");
-                                    ?>
+                                $occupancy = $company['company_occupancy'] ?? '';
+                                $companyId = $company['id'];
+                                $companyName = esc($company['company_name'] ?? '-');
+                                $detailUrl = ($occupancy === 'Y')
+                                    ? site_url("company/reside-detail/{$companyId}")
+                                    : site_url("company/detail/{$companyId}");
+                            ?>
                             <a href="<?= $detailUrl ?>">
                                 <?= $companyName ?>
                             </a>
                         </td>
                         <td data-col="company_occupancy">
                             <?php
-                                    $typeLabel = ($company['company_occupancy'] ?? '') === 'Y' ? '상주' : '비상주';
-                                    $badge = ($typeLabel === '상주') ? 'badge-outline-primary statusbadge inr' : 'badge-success statusbadge outr';
-                                    ?>
+                                $typeLabel = ($company['company_occupancy'] ?? '') === 'Y' ? '상주' : '비상주';
+                                $badge = ($typeLabel === '상주') ? 'badge-outline-primary statusbadge inr' : 'badge-success statusbadge outr';
+                            ?>
                             <span class="badge <?= $badge ?>"><?= $typeLabel ?></span>
                         </td>
                         <td data-col="end_contract"><?= esc($company['end_contract'] ?? '-') ?></td>
@@ -199,7 +197,7 @@
 </div>
 
 <div id="modalContainer"></div>
-
+<?= $this->include('modal/extension_column_setting'); ?>
 <?= $this->endSection(); ?>
 
 <?= $this->section('script_add'); ?>

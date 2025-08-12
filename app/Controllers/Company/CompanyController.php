@@ -98,9 +98,16 @@ class CompanyController extends BaseController
 
         $ok = $this->companyService->registerVirtual($post, $documentFile, auth()->user()->id);
 
-        return $ok 
-            ? redirect()->to('company/virtual')->with('success','등록완료')
-            : redirect()->back()->withInput()->with('error','등록 실패. 다시 시도해주세요.');
+       if ($ok) {
+        return redirect()
+            ->to(site_url('company/virtual'))
+            ->with('success', 1);                
+        }
+
+        return redirect()
+            ->to(site_url('company/virtual'))
+            ->withInput()
+            ->with('error', 1);                  
     }
 
     //비상주 업체 상세보기
@@ -252,9 +259,15 @@ class CompanyController extends BaseController
         $ok = $service->registerReside($post, $uploadedPath);
 
         if ($ok) {
-            return redirect()->to('/company/reside')->with('success', '상주 업체 등록 완료');
+        return redirect()
+            ->to(site_url('company/reside'))
+            ->with('success', 1);                
         }
-        return redirect()->back()->withInput()->with('error', '등록 실패');
+
+        return redirect()
+            ->to(site_url('company/reside'))
+            ->withInput()
+            ->with('error', 1);    
     }
 
 
@@ -423,7 +436,7 @@ class CompanyController extends BaseController
         }
 
         try {
-            $service = new CompanyService(); // 또는 service('companyService')
+            $service = new CompanyService();
             $res = $service->importVirtualExcel($file, auth()->id());
 
             if (!($res['ok'] ?? false)) {
@@ -500,6 +513,4 @@ class CompanyController extends BaseController
         }
         return $this->response->download($path, null);
     }
-
-
 }

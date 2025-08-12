@@ -8,7 +8,7 @@
     </div>
     <div id="searchFilterArea" class="mg-t-20">
         <form id="virtualSearchForm" method="get" action="<?= site_url('company/receivable') ?>">
-            <!-- ✅ 검색박스 줄 -->
+            <!-- 검색박스 줄 -->
             <div class="form-group">
                 <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10 shadow-bottom">
                     <select id="searchTypeSelect" name="search_type" class="form-control wd-150 ht-40">
@@ -36,7 +36,6 @@
             <table id="Receivabletable" class="table table-hover table-bordered mg-b-0 vir-table">
                 <thead class="custom-bg-gray">
                     <tr>
-
                         <th data-col="column_setting" class="columnth">
                             <button class="btn btn-light btn-sm" data-toggle="modal"
                                 data-target="#columnSettingsModalReceivable">
@@ -53,7 +52,6 @@
                         <th data-col="contract_money">결제 금액</th>
                         <th data-col="ceo_name">대표자</th>
                         <th data-col="ceo_number">대표자 연락처</th>
-
                         <th data-col="room_number">룸 번호</th>
                         <th data-col="room_type">룸 타입</th>
                         <th data-col="room_status">룸 상태</th>
@@ -81,7 +79,6 @@
                                 $memo = trim($row['memo'] ?? '');
                                 $hasMemo = $memo !== '';
                                 ?>
-
                                 <td <?= $hasMemo ? 'class="open-memo-cell"' : '' ?> data-id="<?= $row['company_id'] ?>"
                                     data-memo="<?= esc($row['memo'] ?? '') ?>" data-col="memo">
                                     <?= esc(short_memo($memo, 16)) ?>
@@ -124,7 +121,6 @@
                                     }
                                     ?>
                                 </td>
-
                                 <td data-col="room_number"><?= esc($row['room_number'] ?? '-') ?></td>
                                 <td data-col="room_type"><?= esc($row['room_type'] ?? '-') ?></td>
                                 <td data-col="room_status">
@@ -170,7 +166,7 @@
 </div>
 
 <div id="modalContainer"></div>
-
+<?= $this->include('modal/receivable_column_setting'); ?>
 <?= $this->endSection(); ?>
 
 <?= $this->section('script_add'); ?>
