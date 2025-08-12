@@ -193,7 +193,7 @@ class CompanyModel extends Model
     }
 
 
-    //비상주 업체 상세보기
+    // 비상주 업체 상세보기
     public function detailVirtual(int $id, ?string $contractStatus = null): ?array
     {
         // 1) 회사 기본 정보 (없으면 null)
@@ -555,87 +555,97 @@ class CompanyModel extends Model
         return $prefix . $next;
     }
 
-    //연장 업체 관리 목록
+    // 연장 업체 관리 목록
     public function getExtensionCompanyList(array $filters, int $perPage = 10, ?int $userId = null)
     {
-        // 최신 계약 서브쿼리 
-        $subQuery = $this->db->table('contract_info ci1')
-            ->select('ci1.*')
-            ->join(
-                '(SELECT company_id, MAX(id) AS latest_id FROM contract_info WHERE end_contract IS NOT NULL GROUP BY company_id) ci2',
-                'ci1.company_id = ci2.company_id AND ci1.id = ci2.latest_id'
-            );
+        // 업체 별 가장 최신 계약 종료일
+        $latestSql = $this->db->table('contract_info')
+            ->select('company_id, MAX(end_contract) AS max_end')
+            ->groupBy('company_id')
+            ->getCompiledSelect();
 
-        $builder = $this->select([
-            'company_info.*',
-            'contract_info.contract_type',
-            'contract_info.end_contract',
-            'contract_info.contract_month',
-            'contract_info.contract_money',
-            'contract_info.payment_method',
-            'contract_info.payment_receipt',
-            'contract_info.sales_type',
-            'room_info.room_number',
-            'room_info.room_type',
-            'room_info.room_status',
-        ])
-            ->join('(' . $subQuery->getCompiledSelect() . ') AS contract_info', 'contract_info.company_id = company_info.id', 'left')
-            ->join('company_staff', 'company_staff.company_id = company_info.id', 'left')
-            ->join('room_info', 'room_info.id = company_info.room_id', 'left')
-            ->where('company_info.company_occupancy IS NOT NULL')
-            ->whereNotIn('contract_info.contract_type', ['5', '6']);
+        $this->select("
+            company_info.id AS company_id,
+            company_info.company_name,
+            company_info.company_type,
+            company_info.company_room,
+            company_info.company_status,
+            company_info.user_id,
+            company_info.memo,
 
-        if ($userId) {
-            $builder->where('company_info.user_id', $userId);
+            ri.room_status,     
+            ri.room_type,       
+
+            ci.contract_id,
+            ci.contract_day,
+            ci.start_contract,
+            ci.end_contract,
+            ci.contract_month,
+            ci.contract_money,
+            ci.payment_method,
+            ci.payment_receipt,
+            ci.contract_type,
+            ci.sales_type,
+            ci.document_type
+        ");
+
+        $this->join('contract_info ci', 'ci.company_id = company_info.id', 'inner')
+             ->join('room_info ri', 'ri.id = company_info.room_id', 'left')
+             ->join("($latestSql) lc", 'lc.company_id = ci.company_id AND ci.end_contract = lc.max_end', 'inner', false);
+
+        // 로그인 사용자 제한
+        if ($userId !== null) {
+            $this->where('company_info.user_id', $userId);
         }
 
-        // 전체 만료 기간 (extend_months 기준)
-        $extendMonths = (int) ($filters['extend_months'] ?? 1);
-        $today = date('Y-m-d');
-        $endDate = date('Y-m-d', strtotime("+{$extendMonths} months"));
+        // 종료 계약 제외(규칙에 맞게 조정 가능)
+        $this->where('ci.contract_type !=', 5);
 
-        $builder->where("contract_info.end_contract >=", $today)
-            ->where("contract_info.end_contract <=", $endDate);
-
-        // n주차 필터
-        if (!empty($filters['start_range']) && !empty($filters['end_range'])) {
-            $builder->where("contract_info.end_contract >=", $filters['start_range'])
-                ->where("contract_info.end_contract <", $filters['end_range']);
+        // 기간(종료일) 필터
+        if (!empty($filters['start_range'])) {
+            $this->where('ci.end_contract >=', $filters['start_range']);
+        }
+        if (!empty($filters['end_range'])) {
+            $this->where('ci.end_contract <=', $filters['end_range']);
         }
 
+        // 회사 타입 필터
+        if (!empty($filters['company_type'])) {
+            $this->where('company_info.company_type', $filters['company_type']);
+        }
 
         // 검색 필터
-        if (!empty($filters['company_occupancy'])) {
-            $builder->where('company_info.company_occupancy', $filters['company_occupancy']);
-        }
+        $keyword    = $filters['keyword'] ?? '';
+        $searchType = $filters['search_type'] ?? 'name_all';
 
-        if (!empty($filters['search_type']) && !empty($filters['keyword'])) {
-            $keyword = $filters['keyword'];
-            $searchType = $filters['search_type'];
-
-            if ($searchType === 'name_all') {
-                $builder->groupStart()
-                    ->like('company_info.ceo_name', $keyword)
-                    ->orLike('company_staff.costaff_name', $keyword)
+        if ($keyword !== '') {
+            switch ($searchType) {
+                case 'company_name':
+                    $this->like('company_info.company_name', $keyword);
+                    break;
+                case 'ceo_name':
+                    $this->like('company_info.ceo_name', $keyword);
+                    break;
+                case 'company_room':
+                    $this->like('company_info.company_room', $keyword);
+                    break;
+                case 'name_all':
+                default:
+                    $this->groupStart()
+                        ->like('company_info.company_name', $keyword)
+                        ->orLike('company_info.ceo_name', $keyword)
+                        ->orLike('company_info.company_room', $keyword)
+                        ->orLike('company_info.company_businessnum', $keyword)
                     ->groupEnd();
-            } else {
-                $field = match ($searchType) {
-                    'company_name'  => 'company_info.company_name',
-                    'ceo_name'      => 'company_info.ceo_name',
-                    'company_room'  => 'company_info.company_room',
-                    default         => null,
-                };
-
-                if ($field) {
-                    $builder->like($field, $keyword);
-                }
+                    break;
             }
         }
 
-        $builder->groupBy('company_info.id');
-        $builder->orderBy('contract_info.end_contract', 'ASC');
+        // 정렬: 종료일 임박 우선
+        $this->orderBy('ci.end_contract', 'ASC')
+             ->orderBy('company_info.company_name', 'ASC');
 
-        return $builder->paginate($perPage);
+        return $this->paginate($perPage);
     }
 
     // 종료 업체 관리    
@@ -703,6 +713,33 @@ class CompanyModel extends Model
 
         return $builder->orderBy('company_info.id', 'desc')->paginate($perPage);
     }
+
+    // 업체 관리 리스트 메모 모달 가져오기
+    public function getCompanyById(int $id, int $userId): ?array
+    {
+        return $this->asArray()
+            ->select('id, company_name, memo')
+            ->where('id', $id)
+            ->where('user_id', $userId)
+            ->first() ?: null;
+    }
+
+    // 메모 수정
+    public function updateCompanyMemo(int $companyId, int $userId, string $memo): bool
+    {
+        $builder = $this->db->table('company_info');
+
+        $ok = $builder
+            ->set('memo', $memo)
+            ->set('updated_at', date('Y-m-d H:i:s'))
+            ->where('id', $companyId)
+            ->where('user_id', $userId)
+            ->limit(1)
+            ->update();
+
+        return (bool) $ok;
+    }
+
     public function getReceivableList($perPage = 10, ?string $searchType = null, ?string $keyword = null, ?int $userId = null)
     {
         $builder = $this->select('
@@ -750,12 +787,12 @@ class CompanyModel extends Model
             ->where('contract_info.contract_type', '6')
             ->groupBy('company_info.id');
 
-        // ✅ 로그인한 사용자로 필터링
+        // 로그인한 사용자로 필터링
         if (!is_null($userId)) {
             $builder->where('company_info.user_id', $userId);
         }
 
-        // 🔍 검색 조건
+        // 검색 조건
         if (!empty($searchType) && !empty($keyword)) {
             switch ($searchType) {
                 case 'name_all':
@@ -774,5 +811,264 @@ class CompanyModel extends Model
         }
 
         return $builder->orderBy('company_info.id', 'desc')->paginate($perPage);
+    }
+    
+    // 비상주 엑셀 업로드 호수 중복 여부
+    public function getExistingRoomsNorm(int $userId, array $roomsNorm): array
+    {
+        if (empty($roomsNorm)) return [];
+        helper('excel');
+
+        $in     = implode(',', array_fill(0, count($roomsNorm), '?'));
+        $params = array_merge([$userId], $roomsNorm);
+
+        $sql = "SELECT company_room
+                  FROM {$this->table}
+                 WHERE user_id = ?
+                   AND REPLACE(REPLACE(company_room,' ',''),'호','') IN ($in)";
+
+        $rows = $this->db->query($sql, $params)->getResultArray();
+
+        $out = [];
+        foreach ($rows as $r) {
+            $out[xl_norm_room($r['company_room'] ?? '')] = true;
+        }
+        return $out;
+    }
+
+    // 비상주 엑셀 업로드
+    public function importVirtualFromParsed(array $parsed, int $userId): array
+    {
+        helper('excel');
+
+        // DB 중복 조회
+        $existing = $this->getExistingRoomsNorm($userId, $parsed['roomsNorm'] ?? []);
+
+        $staffModel    = new CompanyStaffModel($this->db);
+        $contractModel = new ContractModel($this->db);
+
+        $inserted       = 0;
+        $keyToId        = [];   
+        $seenInFile     = []; 
+        $errorsCompany  = [];
+        $errorsContract = [];
+
+        $this->db->transBegin();
+
+        try {
+            // 1) 회사 + 담당자 저장
+            foreach ($parsed['companies'] as $c) {
+                $roomNorm = $c['roomNorm'];
+
+                if (isset($existing[$roomNorm]) || isset($seenInFile[$roomNorm])) {
+                    $errorsCompany[] = ['row' => $c['rowNo'], 'reason' => '중복: 호수(DB 또는 파일 내)'];
+                    continue;
+                }
+
+                // 회사 insert
+                $companyData = $c['company'] + [
+                    'user_id'    => $userId,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ];
+                $companyId = $this->insert($companyData, true);
+                if (!$companyId) {
+                    throw new \RuntimeException('회사 저장 실패');
+                }
+
+                $inserted++;
+                $seenInFile[$roomNorm]  = true;
+                $keyToId[$c['key']]     = $companyId;
+
+                // 담당자 insert
+                foreach ($c['staffs'] as $s) {
+                    $ok = $staffModel->insert([
+                        'company_id'     => $companyId,
+                        'costaff_name'   => $s['name'],
+                        'costaff_email'  => $s['email'],
+                        'costaff_mobile' => $s['mobile'],
+                        'created_at'     => date('Y-m-d H:i:s'),
+                    ]);
+                    if ($ok === false) {
+                        throw new \RuntimeException('담당자 저장 실패');
+                    }
+                }
+            }
+
+            // 2) 계약 저장
+            foreach ($parsed['contracts'] as $ct) {
+                $companyId = $keyToId[$ct['key']] ?? null;
+                if (!$companyId) {
+                    $errorsContract[] = ['row' => $ct['rowNo'], 'reason' => '형식 오류: 시트1과 업체 매칭 실패'];
+                    continue;
+                }
+
+                $ok = $contractModel->insert($ct['data'] + [
+                    'company_id' => $companyId,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ]);
+                if ($ok === false) {
+                    throw new \RuntimeException('계약 저장 실패');
+                }
+            }
+
+            // 3) 에러 있으면 전체 롤백 후 상세 반환
+            if ($errorsCompany || $errorsContract) {
+                $this->db->transRollback();
+                return [
+                    'ok'             => false,
+                    'errorsCompany'  => $errorsCompany,
+                    'errorsContract' => $errorsContract,
+                ];
+            }
+
+            $this->db->transCommit();
+            return ['ok' => true, 'inserted' => $inserted];
+
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            return ['ok' => false, 'message' => $e->getMessage()];
+        }
+    }
+
+    // 상주 업체 엑셀 업로드
+    public function importResideFromParsed(array $parsed, int $userId): array
+    {
+        $db = $this->db;
+        $db->transBegin();
+
+        $staffModel    = new \App\Models\CompanyStaffModel($db);
+        $contractModel = new \App\Models\ContractModel($db);
+
+        $errorsCompany  = [];
+        $errorsContract = [];
+        $inserted       = 0;
+        $keyToCompanyId = [];
+
+        try {
+            // room_number -> id 매핑 (정확 일치)
+            $roomRows = $db->table('room_info')
+                ->select('id, room_number')
+                ->where('user_id', $userId)
+                ->get()->getResultArray();
+
+            $roomMap     = []; 
+            $roomMapNorm = []; 
+            foreach ($roomRows as $r) {
+                $raw = trim((string)$r['room_number']);
+                $roomMap[$raw] = (int)$r['id'];
+
+                $norm = xl_norm_room($raw);
+                $roomMapNorm[$norm] = (int)$r['id'];
+            }
+
+            $seenRoomIds = [];
+
+            // 업체 저장
+            foreach ($parsed['companies'] as $c) {
+                $rowNo       = $c['rowNo'];
+                $roomNumber  = trim((string)($c['roomNumber'] ?? ''));   
+                $roomNumberN = xl_norm_room($roomNumber);              
+
+                if ($roomNumber === '') {
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>'룸번호 누락(시트1)'];
+                    continue;
+                }
+
+                $roomId = $roomMap[$roomNumber] 
+                    ?? ($roomMapNorm[$roomNumberN] ?? null);
+
+                if (!$roomId) {
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>"룸번호 매칭 실패: {$roomNumber}"];
+                    continue;
+                }
+                // 해당 룸에 이미 입주중인 업체가 있는지
+                $exists = $this->where('user_id', $userId)
+                   ->where('room_id', $roomId)
+                   ->groupStart()
+                       ->where('company_status', 1)            // 활성
+                       ->orWhere('company_occupancy', 'Y')     // 입주중 플래그
+                   ->groupEnd()
+                   ->first();
+
+                if ($exists) {
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>'중복: 해당 룸번호에 기존 업체가 존재'];
+                    continue;
+                }
+
+                // 방 자체가 이미 입주중 표시인지
+                $roomRow = $db->table('room_info')->select('room_status')
+                            ->where('id', $roomId)->get()->getRowArray();
+                if (($roomRow['room_status'] ?? '') === 'F') {
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>'중복: 해당 룸번호는 현재 입주중(room_status=F)'];
+                    continue;
+                }
+                if (isset($seenRoomIds[$roomId])) {
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>"중복: 동일 룸번호가 파일 내 여러 업체에 매핑됨"];
+                    continue;
+                }
+
+                $companyData = $c['company'] + [
+                    'user_id'    => $userId,
+                    'room_id'    => $roomId,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ];
+
+                $companyId = $this->insert($companyData, true);
+                if (!$companyId) {
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>"회사 저장 실패(룸번호: {$roomNumber})"];
+                    continue;
+                }
+
+                // 방 상태: 입주중(F)
+                $db->table('room_info')->where('id', $roomId)->update([
+                    'room_status' => 'F',
+                    'updated_at'  => date('Y-m-d H:i:s'),
+                ]);
+
+                $seenRoomIds[$roomId]   = true;
+                $keyToCompanyId[$c['key']] = $companyId;
+                $inserted++;
+
+                // 담당자
+                foreach ($c['staffs'] as $s) {
+                    if (empty($s['name'])) continue;
+                    $staffModel->insert([
+                        'company_id'     => $companyId,
+                        'costaff_name'   => $s['name'],
+                        'costaff_email'  => $s['email'] ?? null,
+                        'costaff_mobile' => $s['mobile'] ?? null,
+                        'created_at'     => date('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
+
+            // 계약들 저장
+            foreach ($parsed['contracts'] as $ct) {
+                $companyId = $keyToCompanyId[$ct['key']] ?? null;
+                if (!$companyId) {
+                    $errorsContract[] = ['row'=>$ct['rowNo'], 'reason'=>'시트1과 업체 매칭 실패'];
+                    continue;
+                }
+                $ok = $contractModel->insert($ct['data'] + [
+                    'company_id' => $companyId,
+                    'created_at' => date('Y-m-d H:i:s'),
+                ], true);
+                if (!$ok) {
+                    $errorsContract[] = ['row'=>$ct['rowNo'], 'reason'=>'계약 저장 실패'];
+                }
+            }
+
+            if ($errorsCompany || $errorsContract) {
+                $db->transRollback();
+                return ['ok'=>false, 'errorsCompany'=>$errorsCompany, 'errorsContract'=>$errorsContract];
+            }
+
+            $db->transCommit();
+            return ['ok'=>true, 'inserted'=>$inserted];
+
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            return ['ok'=>false, 'message'=>$e->getMessage()];
+        }
     }
 }

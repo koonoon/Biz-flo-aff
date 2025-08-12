@@ -109,9 +109,11 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(html => {
           const container = document.getElementById('modalContainer');
           container.innerHTML = html;
-          window.updateCsrf(
-            modalContainer.querySelector('input[name="'+window.csrf.name+'"]')?.value
-          );
+          const tokenInput = container.querySelector('input[name^="csrf_"]');
+          if (tokenInput) {
+            window.csrf = { name: tokenInput.name, value: tokenInput.value };
+            window.updateCsrf?.(tokenInput.value);
+          }
 
           const memoModal = document.getElementById('memoModal');
           if (!memoModal) return;

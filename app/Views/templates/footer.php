@@ -717,6 +717,7 @@
                         'room_type' => '룸 타입',
                         'room_status' => '룸 상태',
                         'company_name' => '사업자명',
+                        'company_occupancy' => '업체 유형',
                         'contract_type' => '계약 상태',
                         'start_contract' => '계약 시작일',
                         'end_contract' => '계약 만료일',
@@ -738,7 +739,7 @@
                         'sales_type'         => '매출구분',
                         'intro_money'        => '중개수수료',
                     ];
-                    $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'column_setting'];
+                    $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'company_occupancy', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'column_setting'];
                     ?>
                     <?php foreach ($columns as $key => $label): ?>
                     <div class="col-6 mb-2">
@@ -780,6 +781,7 @@
                         'room_status' => '룸 상태',
                         'company_name' => '사업자명',
                         'contract_type' => '계약 상태',
+                        'company_occupancy' => '업체 유형',
                         'start_contract' => '계약 시작일',
                         'end_contract' => '계약 만료일',
                         'contract_month' => '계약 기간(월)',
@@ -801,7 +803,7 @@
                         'intro_money'        => '중개수수료',
                         'receivable_date'        => '미수 업체 등록일',
                     ];
-                    $defaultCheckedReceivable = ['room_number', 'room_type', 'room_status', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'memo', 'receivable_date', 'column_setting'];
+                    $defaultCheckedReceivable = ['room_number', 'room_type', 'room_status', 'company_occupancy', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'memo', 'receivable_date', 'column_setting'];
                     ?>
                     <?php foreach ($columns as $key => $label): ?>
                     <div class="col-6 mb-2">
@@ -851,7 +853,7 @@
     <div class="modal-dialog modal-md" role="document">
         <div class="modal-content bd-0 tx-14">
             <div class="modal-header pd-x-20">
-                <h6 class="tx-14 tx-bold mg-b-0">메1모</h6>
+                <h6 class="tx-14 tx-bold mg-b-0">메모</h6>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -936,34 +938,42 @@
     </div>
 
    <!-- 엑셀 형식 오류 모달 -->
-<div class="modal fade" id="modalExcelDataError" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-md modal-dialog-centered" role="document">
-    <div class="modal-content p-4">
-      <h5 class="text-danger text-center mb-3">업체 등록 실패</h5>
-      <p class="text-center mb-2">엑셀 파일 내 데이터 형식이 올바르지 않습니다.</p>
+    <div class="modal fade" id="modalExcelDataError" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-md modal-dialog-centered" role="document">
+            <div class="modal-content p-4">
+            <h5 class="text-danger text-center mb-3">업체 등록 실패</h5>
+            <p class="text-center mb-2">엑셀 파일 내 데이터 형식이 올바르지 않습니다.</p>
 
-      <!-- ✅ 시트1 오류 표시 영역 -->
-      <div id="sheet1ErrorBlock" style="display: none">
-        <label class="small text-muted d-block mb-2">시트1 (업체정보)</label>
-        <ul id="excelDataErrorListSheet1" class="text-left small mb-3"></ul>
-      </div>
+            <!-- 시트1 오류 표시 영역 -->
+            <div id="sheet1ErrorBlock" style="display: none">
+                <label class="small text-muted d-block mb-2">시트1 (업체정보)</label>
+                <ul id="excelDataErrorListSheet1" class="text-left small mb-3">
+                    <?php foreach ($errCompany as $e): ?>
+                        <li><?= esc($e['row'] ?? '?') ?>행 — <?= esc($e['reason'] ?? '') ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
 
-      <!-- ✅ 시트2 오류 표시 영역 -->
-      <div id="sheet2ErrorBlock" style="display: none">
-        <label class="small text-muted d-block mb-2">시트2 (계약정보)</label>
-        <ul id="excelDataErrorListSheet2" class="text-left small mb-3"></ul>
-      </div>
+            <!-- 시트2 오류 표시 영역 -->
+            <div id="sheet2ErrorBlock" style="display: none">
+                <label class="small text-muted d-block mb-2">시트2 (계약정보)</label>
+                <ul id="excelDataErrorListSheet2" class="text-left small mb-3">
+                    <?php foreach ($errContract as $e): ?>
+                        <li><?= esc($e['row'] ?? '?') ?>행 — <?= esc($e['reason'] ?? '') ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
 
-      <!-- ✅ fallback: 리스트가 없을 경우만 텍스트에 행 번호 출력 -->
-      <label class="small text-muted d-block mb-2">행 번호:</label>
-      <textarea id="excelDataErrorRows" class="form-control mb-4" rows="4" readonly></textarea>
+            <!-- fallback: 리스트가 없을 경우만 텍스트에 행 번호 출력 -->
+            <label class="small text-muted d-block mb-2">행 번호:</label>
+            <textarea id="excelDataErrorRows" class="form-control mb-4" rows="4" readonly></textarea>
 
-      <div class="text-center">
-        <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
-      </div>
+            <div class="text-center">
+                <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
+            </div>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
 
 
     <!-- 미수 선택 모달 -->
