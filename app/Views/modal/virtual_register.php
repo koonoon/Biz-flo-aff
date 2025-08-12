@@ -1,4 +1,4 @@
-<div class="modal fade" id="modalRegister" tabindex="-1" role="dialog">
+<div class="modal fade" id="modalRegister" tabindex="-1" role="dialog" data-backdrop="static" data-keyboard="false">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content bd-0 tx-14">
             <div class="modal-header pd-x-20">
