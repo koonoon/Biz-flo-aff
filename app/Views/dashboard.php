@@ -6,7 +6,7 @@
 
 <div class="pd-30">
     <h2 class="tx-gray-800 mg-b-5">대시보드</h2>
-</div><!-- d-flex -->
+</div>
 
 <div class="br-pagebody pd-x-20 pd-sm-x-30">
 
@@ -64,7 +64,7 @@
 
     <h6 class="tx-bold custom-bg-dash mb-3">계약 현황</h6>
 
-    <!-- ✅ 1줄 상단 카드 4개 (우측 카드가 2칸 차지) -->
+    <!-- 1줄 상단 카드 4개 (우측 카드가 2칸 차지) -->
     <div class="row row-sm">
         <!-- 카드 1: 신규 계약 -->
         <div class="col-md-3 mb-3 tx-dark">
@@ -123,7 +123,7 @@
 
     </div>
 
-    <!-- ✅ 2줄 하단 카드 2개 -->
+    <!-- 2줄 하단 카드 2개 -->
     <div class="row row-sm dashdown">
 
         <!-- 카드 5: 계약 업체 현황 -->

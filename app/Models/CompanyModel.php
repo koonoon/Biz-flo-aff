@@ -155,24 +155,37 @@ class CompanyModel extends Model
         $this->db->transBegin();
 
         try {
-            // 1) 회사 저장
+            // 호수 중복 체크
+            if (!empty($company['company_room'])) {
+                $dup = $this->builder() 
+                    ->select('id')
+                    ->where('user_id', $company['user_id'])
+                    ->where('company_room', $company['company_room'])
+                    ->where('company_status !=', '5') 
+                    ->get(1)->getRowArray();
+
+                if ($dup) {
+                    throw new \RuntimeException('이미 등록된 호수');
+                }
+            }
+            // 회사 저장
             $companyId = $this->insert($company, true);
             if (! $companyId) {
                 throw new \RuntimeException('회사 저장 실패');
             }
 
-            // 2) 계약번호 생성
+            // 계약번호 생성
             $seq = $this->getNextContractSequenceForBase($company['company_number']);
             $contract['company_id']  = $companyId;
             $contract['contract_id'] = "{$company['company_number']}-{$seq}";
 
-            // 3) 계약 저장
+            // 계약 저장
             $contractModel = new ContractModel($this->db);
             if (! $contractModel->insert($contract, true)) {
                 throw new \RuntimeException('계약 저장 실패');
             }
 
-            // 4) 담당자 저장
+            // 담당자 저장
             if (! empty($staffs)) {
                 $staffModel = new CompanyStaffModel($this->db);
                 foreach ($staffs as &$s) {
@@ -343,38 +356,57 @@ class CompanyModel extends Model
     // 상주 업체 신규 등록
     public function registerReside(array $data): bool
     {
-    $db = $this->db;
+        $db = $this->db;
         $db->transBegin();
 
         try {
-            // 1) 회사 등록
-            $db->table('company_info')->insert($data['company']);
+            $ok1 = $db->table('company_info')->insert($data['company']);
+            if (!$ok1) {
+                $err = $db->error();
+                throw new \RuntimeException('company insert fail: '.$err['message']);
+            }
             $companyId = $db->insertID();
 
-            // 2) 계약 등록
+            // 2) contract_info
             $contract = $data['contract'];
             $contract['company_id'] = $companyId;
-            $db->table('contract_info')->insert($contract);
 
-            // 3) 담당자 등록
+            $ok2 = $db->table('contract_info')->insert($contract);
+            if (!$ok2) {
+                $err = $db->error();
+                throw new \RuntimeException('contract insert fail: '.$err['message']);
+            }
+
             if (!empty($data['staffs'])) {
                 foreach ($data['staffs'] as &$s) {
                     $s['company_id'] = $companyId;
+                    $s['created_at'] = $s['created_at'] ?? date('Y-m-d H:i:s');
                 }
-                $db->table('company_staff')->insertBatch($data['staffs']);
+                $ok3 = $db->table('company_staff')->insertBatch($data['staffs']);
+                if (!$ok3) {
+                    $err = $db->error();
+                    throw new \RuntimeException('staff insert fail: '.$err['message']);
+                }
             }
 
-            // 4) 룸 상태 업데이트: 입주중(E)
-            $db->table('room_info')
+            // 룸 입주중 상태로 변경 (F)
+            $ok4 = $db->table('room_info')
                 ->where('id', $data['company']['room_id'])
                 ->update(['room_status' => 'F', 'updated_at' => date('Y-m-d H:i:s')]);
+            if (!$ok4) {
+                $err = $db->error();
+                throw new \RuntimeException('room update fail: '.$err['message']);
+            }
 
             $db->transCommit();
             return true;
 
         } catch (\Throwable $e) {
             $db->transRollback();
-            log_message('error', 'CompanyModel::registerResideCompany failed: '.$e->getMessage());
+            //log_message('error', 'registerReside failed: '.$e->getMessage());
+            if (method_exists($db, 'getLastQuery')) {
+                log_message('error', 'last query: '.$db->getLastQuery());
+            }
             return false;
         }
     }
@@ -540,7 +572,7 @@ class CompanyModel extends Model
     }
 
     // 상주 업체 신규 등록 시 업체 고유번호 생성
-    public function generateNextCompanyNumber(string $prefix = 'VCO-', int $width = 5): string
+    public function generateNextCompanyNumberReside(string $prefix = 'VCO-', int $width = 5): string
     {
         $start = strlen($prefix) + 1;
 

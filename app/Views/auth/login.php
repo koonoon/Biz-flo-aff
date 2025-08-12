@@ -51,7 +51,7 @@
 
     </div><!-- login-wrapper -->
 </div><!-- d-flex -->
-
+<?= view('modal/login'); ?>     
 <?= $this->endSection(); ?><!-- content 섹션을 종료 -->
 
 <?= $this->section('script_add'); ?><!-- script_add 섹션을 시작 -->

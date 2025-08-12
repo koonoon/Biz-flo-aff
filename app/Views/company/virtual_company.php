@@ -30,11 +30,6 @@
                     <input type="text" id="keywordInput" class="vir_keyword" name="keyword"
                         class="form-control mg-l-10 ht-40" placeholder="사업자명을 입력해주세요."
                         value="<?= esc($keyword ?? '') ?>">
-                    <!--
-        <button type="button" class="btn btn-light ht-40 d-flex align-items-center justify-content-center mg-l-10 px-3" id="clearKeyword">
-          <i class="fa fa-times tx-16"></i>
-        </button>
-        -->
                     <img src="/assets/img/clear.png" alt="Clear" id="clearBtn" class="clearBtn">
                     <button type="button" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
                     <a href="<?= site_url('company/virtual') ?>" class="btn btn-secondary mg-r-5"
@@ -143,17 +138,10 @@
     </div>
 
     <div class="br-section-wrapper shadow-bottom">
-        <!--
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <button class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#columnSettingsModal"> 컬럼 설정</button>
-  </div>
-  -->
-
         <div class="table-responsive" id="companyTableWrapper">
             <table class="table table-bordered table-hover tx-center vir-table">
                 <thead class="custom-bg-gray">
                     <tr>
-                        <!--<th data-col="column_setting" ><i class="fa fa-gear" data-toggle="modal" data-target="#columnSettingsModal"></i></th>-->
                         <th data-col="column_setting" class="columnth">
                             <button class="btn btn-light btn-sm" data-toggle="modal" data-target="#columnSettingsModal">
                                 <i class="fa fa-gear"></i>
@@ -276,8 +264,11 @@
     </div>
 </div>
 
-<div id="modalContainer"></div>
-        <?= view('modal/virtual_excel_upload'); ?>              
+<div id="modalContainer" data-register-modal-url="<?= site_url('company/register-modal') ?>"></div>
+        <?= view('modal/company_register_confirm'); ?>     
+        <?= view('modal/virtual_column_setting'); ?>
+        <?= view('modal/virtual_excel_upload'); ?>
+        <?= view('modal/excel_upload_confirm'); ?>
         <?= $this->endSection(); ?>
 
         <?= $this->section('script_add'); ?>
