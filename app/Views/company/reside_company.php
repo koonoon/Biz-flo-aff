@@ -8,33 +8,27 @@
     </div>
     <input type="hidden" id="csrfTokenField" name="<?= csrf_token() ?>" value="<?= csrf_hash() ?>">
     <div id="searchFilterArea" class="mg-t-20">
-
+        <form id="virtualSearchForm" method="get" action="<?= site_url('company/reside') ?>">
         <!-- 검색박스 줄 -->
-        <div class="form-group">
-            <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10 shadow-bottom">
-                <select id="searchTypeSelect" name="search_type" class="form-control wd-150 ht-40">
-                    <option value="name_all" <?= ($search_type ?? '') === 'name_all' ? 'selected' : '' ?>>이름</option>
-                    <option value="company_name" <?= ($search_type ?? '') === 'company_name' ? 'selected' : '' ?>>사업자명
-                    </option>
-                    <option value="company_room" <?= ($search_type ?? '') === 'company_room' ? 'selected' : '' ?>>호수
-                    </option>
-                </select>
+            <div class="form-group">
+                <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10 shadow-bottom">
+                    <input type="text" id="keywordInput" name="keyword"
+                            class="form-control mg-l-10 ht-40 vir_keyword"
+                            placeholder="이름, 사업자, 호수명을 입력하세요."
+                            value="<?= esc($keyword ?? '') ?>">
+                    <img src="/assets/img/clear.png" alt="Clear" id="clearBtn" class="clearBtn">
+                    <button type="submit" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
+                    <a href="<?= site_url('company/reside') ?>" class="btn btn-secondary mg-r-5"
+                            id="btnResetFilters">초기화</a>
 
-                <input type="text" id="keywordInput" class="vir_keyword" name="keyword"
-                    class="form-control mg-l-10 ht-40" placeholder="사업자명을 입력해주세요." value="<?= esc($keyword ?? '') ?>">
-                <img src="/assets/img/clear.png" alt="Clear" id="clearBtn" class="clearBtn">
-                <button type="button" class="btn btn-primary vir_search" id="btnSearchCompany">검색</button>
-                <a href="<?= site_url('company/reside') ?>" class="btn btn-secondary mg-r-5"
-                        id="btnResetFilters">초기화</a>
-
-                <div class="d-flex ml-auto gap-2 edit-top">
-                    <button class="btn btn-success btn-sm roomset">+ 룸 세팅</button>
-                    <button type="button" class="btn btn-success btn-sm reside_excel">+ 엑셀 대량 등록</button>
-                    <button type="button" class="btn btn-primary btn-sm" id="btnOpenResideModal"
-                        data-url="<?= site_url('company/reside-modal') ?>">+ 상주 업체 신규 등록</button>
+                    <div class="d-flex ml-auto gap-2 edit-top">
+                        <button class="btn btn-success btn-sm roomset">+ 룸 세팅</button>
+                        <button type="button" class="btn btn-success btn-sm reside_excel">+ 엑셀 대량 등록</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="btnOpenResideModal"
+                            data-url="<?= site_url('company/reside-modal') ?>">+ 상주 업체 신규 등록</button>
+                    </div>
                 </div>
             </div>
-        </div>
         </form>
     </div>
 

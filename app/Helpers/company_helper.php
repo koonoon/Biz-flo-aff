@@ -95,6 +95,21 @@ if (! function_exists('short_memo')) {
     }
 }
 
+if (! function_exists('label_contract_type_bottom')) {
+    function label_contract_type_bottom(?string $type): string
+    {
+        $labels = [
+            '1' => '신규',
+            '2' => '이전',
+            '3' => '연장',
+            '4' => '재계약',
+            '5' => '종료',
+            '6' => '미수',
+        ];
+        return $labels[$type] ?? '-';
+    }
+}
+
 if (! function_exists('label_contract_type_top')) {
     function label_contract_type_top(?string $type): string
     {

@@ -74,8 +74,7 @@ class RoomService
         $filters = [
             'company_occupancy' => 'Y',   // 상주 업체만
         ];
-        if ($searchType && $keyword) {
-            $filters['search_type'] = $searchType;
+        if ($keyword) {
             $filters['keyword']     = $keyword;
         }
 
@@ -84,7 +83,6 @@ class RoomService
         return [$list, $this->roomModel->pager, [
             'sort'       => $sort,
             'order'      => $order,
-            'searchType' => $searchType,
             'keyword'    => $keyword,
             'perPage'    => $perPage,
         ]];

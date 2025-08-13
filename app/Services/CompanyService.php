@@ -421,6 +421,7 @@ class CompanyService
             'company_type'  => $request->getGet('company_type'),
             'search_type'   => $request->getGet('search_type'),
             'keyword'       => trim((string) $request->getGet('keyword')),
+            'company_occupancy'  => $request->getGet('company_occupancy'),
             'extend_months' => $extendMonths,
             'start_range'   => null,
             'end_range'     => null,
@@ -451,10 +452,10 @@ class CompanyService
     }
 
     // 종료 업체 관리
-    public function getTerminatedCompanies(?string $searchType = null, ?string $keyword = null, ?int $userId = null)
+    public function getTerminatedCompanies(?string $keyword = null, ?int $userId = null)
     {
         $model = $this->companyModel;
-        $companies = $model->getTerminatedList(10, $searchType, $keyword, $userId);
+        $companies = $model->getTerminatedList(10,  $keyword, $userId);
 
         return [
             'companies' => $companies,
@@ -468,7 +469,7 @@ class CompanyService
         $model = $this->companyModel;
 
         // userId 전달
-        $companies = $model->getReceivableList(10, $searchType, $keyword, $userId);
+        $companies = $model->getReceivableList(10, $keyword, $userId);
 
         return [
             'companies' => $companies,
