@@ -7,7 +7,8 @@
         <div class="br-section-wrapper">
             <!-- 1. 상단 요약 정보 -->
             <div class="d-flex justify-content-between align-items-start mb-4">
-                <a href="<?= site_url('company/reside') ?>" class="btn btn-secondary btn-sm">목록 보기</a>
+                <?php helper('url'); $back = previous_url() ?? site_url('company/reside'); ?>
+                <a href="<?= esc($back) ?>" class="btn btn-secondary btn-sm">목록 보기</a>
                 <div>
                 </div>
                 <div id="editControls" class="d-flex gap-2 edit-top">
@@ -26,8 +27,20 @@
                 <!-- 업체 정보 -->
                 <div class="col-sm-4">
                     <div class="card custom-card pd-20">
-                        <div class="companytop">
+                        <div class="companytop view-mode">
                             <h5 class="tx-bold"><?= esc($company['company_name']) ?></h5>
+                            <?php
+                            $contractTypeKey = $latestContractType ?? $company['contract_type'] ?? '';
+                            ?>
+                            <!-- 보기 모드 라벨 -->
+                            <span class="status-badge <?= esc(class_contract_type_top($contractTypeKey)) ?>">
+                                <?= esc(label_contract_type_top($contractTypeKey)) ?>
+                            </span>
+                        </div>
+                        <div class="edit-mode d-none company_nametop">
+                            <div class="col-sm-6 mb-2">
+                                <input type="text" class="form-control" name="company_name" value="<?= esc($company['company_name']) ?>">
+                            </div>
                             <?php
                             $contractTypeKey = $latestContractType ?? $company['contract_type'] ?? '';
                             ?>

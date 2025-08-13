@@ -15,6 +15,7 @@
                     $columns = [
                         'room_number' => '룸 번호',
                         'room_type' => '룸 타입',
+                        'room_capacity' => '수용인원',
                         'room_status' => '룸 상태',
                         'company_name' => '사업자명',
                         'contract_type' => '계약 상태',

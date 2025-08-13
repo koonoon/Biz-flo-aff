@@ -7,7 +7,8 @@
   <div class="br-section-wrapper">
     <!-- 1. 상단 요약 정보 -->
     <div class="d-flex justify-content-between align-items-start mb-4">
-      <a href="<?= site_url('company/virtual') ?>" class="btn btn-secondary btn-sm">목록 보기</a>
+      <?php helper('url'); $back = previous_url() ?? site_url('company/virtual'); ?>
+      <a href="<?= esc($back) ?>" class="btn btn-secondary btn-sm">목록 보기</a>
       <div>
       </div>
 

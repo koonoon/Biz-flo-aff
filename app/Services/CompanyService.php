@@ -291,6 +291,7 @@ class CompanyService
 
         $company = [
             'room_id'             => isset($post['room_id']) ? (int)$post['room_id'] : null,
+            'company_name'        => clean_str_or_null($post['company_name']        ?? null),
             'company_room'        => clean_str_or_null($post['company_room']        ?? null),
             'company_type'        => clean_str_or_null($post['company_type']        ?? null),
             'ceo_name'            => clean_str_or_null($post['ceo_name']            ?? null),
