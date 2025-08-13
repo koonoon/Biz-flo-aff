@@ -32,6 +32,7 @@ class CompanyModel extends Model
     ];
     public $timestamps = false;
 
+    // 비상주 업체 목록
     public function getVirtualCompanyList(array $search = [], string $sort = 'company_info.id', string $order = 'DESC', int $perPage = 10, ?int $userId = null)
     {
         // 목록에서 계약 정보 노출은 가장 최신계약만 나오도록
@@ -89,29 +90,26 @@ class CompanyModel extends Model
         $builder->where('company_info.company_occupancy', 'N'); // 비상주인 업체만 노출
 
         // 비상주 목록 검색
-        $keyword = isset($search['keyword']) ? trim((string)$search['keyword']) : '';
-        $searchType = $search['search_type'] ?? 'name_all';
-
+        $keyword = trim((string)($search['keyword'] ?? ''));
         if ($keyword !== '') {
             $kw        = $this->db->escapeLikeString($keyword);
             $likeParam = '%' . $kw . '%';
-            if ($searchType === 'company_name') {
-                $builder->like('company_info.company_name', $keyword);
-            } else if($searchType === 'company_room'){
-                $builder->like('company_info.company_room', $keyword);
-            } else {
-                // 이름으로 검색 시 대표자, 담당자 검색
-               $builder->groupStart()
-                ->like('company_info.ceo_name', $kw)
-                ->orWhere(
-                    "EXISTS (SELECT 1 FROM company_staff cs
-                             WHERE cs.company_id = company_info.id
-                               AND cs.costaff_name LIKE " . $this->db->escape($likeParam) . ")",
+
+            $builder->groupStart()
+                ->like('company_info.company_name',  $keyword)   // 사업자명
+                ->orLike('company_info.ceo_name',    $keyword)   // 대표자명
+                ->orLike('company_info.company_room', $keyword)  // 호수
+                ->orWhere(                                                     // 담당자
+                    "EXISTS (
+                        SELECT 1
+                        FROM company_staff cs
+                        WHERE cs.company_id = company_info.id
+                        AND cs.costaff_name LIKE " . $this->db->escape($likeParam) . "
+                    )",
                     null,
                     false
                 )
-                ->groupEnd();
-            }
+            ->groupEnd();
         }
 
         $builder->orderBy($sort, (strtoupper($order) === 'DESC' ? 'DESC' : 'ASC'));
@@ -602,6 +600,7 @@ class CompanyModel extends Model
             company_info.company_type,
             company_info.company_room,
             company_info.company_status,
+            company_info.company_occupancy,
             company_info.user_id,
             company_info.memo,
 
@@ -646,31 +645,28 @@ class CompanyModel extends Model
             $this->where('company_info.company_type', $filters['company_type']);
         }
 
-        // 검색 필터
-        $keyword    = $filters['keyword'] ?? '';
-        $searchType = $filters['search_type'] ?? 'name_all';
-
-        if ($keyword !== '') {
-            switch ($searchType) {
-                case 'company_name':
-                    $this->like('company_info.company_name', $keyword);
-                    break;
-                case 'ceo_name':
-                    $this->like('company_info.ceo_name', $keyword);
-                    break;
-                case 'company_room':
-                    $this->like('company_info.company_room', $keyword);
-                    break;
-                case 'name_all':
-                default:
-                    $this->groupStart()
-                        ->like('company_info.company_name', $keyword)
-                        ->orLike('company_info.ceo_name', $keyword)
-                        ->orLike('company_info.company_room', $keyword)
-                        ->orLike('company_info.company_businessnum', $keyword)
-                    ->groupEnd();
-                    break;
+        if (isset($filters['company_occupancy']) && $filters['company_occupancy'] !== '') {
+            $occ = strtoupper(trim((string)$filters['company_occupancy']));
+            if ($occ === 'Y') {
+                $this->where('company_info.company_occupancy', 'Y');
+            } elseif ($occ === 'N') {
+                $this->where('company_info.company_occupancy', 'N');
             }
+        }
+
+        // 검색         
+        $keyword = trim((string)($filters['keyword'] ?? ''));
+        if ($keyword !== '') {
+            $escaped = $this->db->escapeLikeString($keyword);
+            $like    = '%' . $escaped . '%';
+            $this->groupStart()
+                ->like('company_info.company_name', $keyword)   // 사업자명
+                ->orLike('company_info.ceo_name', $keyword)       // 대표자명
+                ->orLike('company_info.company_room', $keyword)   // 호수
+                ->orWhere("EXISTS (SELECT 1 FROM company_staff cs WHERE cs.company_id = company_info.id         
+                                    AND cs.costaff_name LIKE " . $this->db->escape($like) . ")", null, false)   // 담당자
+                ->groupEnd();
+
         }
 
         // 정렬: 종료일 임박 우선
@@ -681,7 +677,7 @@ class CompanyModel extends Model
     }
 
     // 종료 업체 관리    
-    public function getTerminatedList($perPage = 10, ?string $searchType = null, ?string $keyword = null, ?int $userId = null)
+    public function getTerminatedList($perPage = 10, ?string $keyword = null, ?int $userId = null)
     {
         $builder = $this->select('
         company_info.id AS company_id,
@@ -720,27 +716,32 @@ class CompanyModel extends Model
             ->where('contract_info.contract_type', '5')
             ->groupBy('company_info.id');
 
-        // ✅ 로그인한 사용자로 필터링
+        // 로그인한 사용자로 필터링
         if (!is_null($userId)) {
             $builder->where('company_info.user_id', $userId);
         }
 
-        // 🔍 검색 조건
-        if (!empty($searchType) && !empty($keyword)) {
-            switch ($searchType) {
-                case 'name_all':
-                    $builder->groupStart()
-                        ->like('company_info.ceo_name', $keyword)
-                        ->orLike('company_info.company_name', $keyword)
-                        ->groupEnd();
-                    break;
-                case 'company_name':
-                    $builder->like('company_info.company_name', $keyword);
-                    break;
-                case 'company_room':
-                    $builder->like('company_info.company_room', $keyword);
-                    break;
-            }
+        // 검색 조건
+        $kw = trim((string)$keyword);
+        if ($kw !== '') {
+            $escaped = $this->db->escapeLikeString($kw);
+            $like    = '%' . $escaped . '%';
+
+            $builder->groupStart()
+                ->like('company_info.company_name',  $kw)  // 사업자명
+                ->orLike('company_info.ceo_name',    $kw)  // 대표자명
+                ->orLike('company_info.company_room',$kw)  // 호수
+                ->orWhere(                                               // 담당자
+                    "EXISTS (
+                        SELECT 1
+                        FROM company_staff cs
+                        WHERE cs.company_id = company_info.id
+                        AND cs.costaff_name LIKE " . $this->db->escape($like) . "
+                    )",
+                    null,
+                    false
+                )
+            ->groupEnd();
         }
 
         return $builder->orderBy('company_info.id', 'desc')->paginate($perPage);
@@ -772,7 +773,8 @@ class CompanyModel extends Model
         return (bool) $ok;
     }
 
-    public function getReceivableList($perPage = 10, ?string $searchType = null, ?string $keyword = null, ?int $userId = null)
+    // 미수 업체 리스트
+    public function getReceivableList($perPage = 10, ?string $keyword = null, ?int $userId = null)
     {
         $builder = $this->select('
         company_info.id AS company_id,
@@ -825,21 +827,26 @@ class CompanyModel extends Model
         }
 
         // 검색 조건
-        if (!empty($searchType) && !empty($keyword)) {
-            switch ($searchType) {
-                case 'name_all':
-                    $builder->groupStart()
-                        ->like('company_info.ceo_name', $keyword)
-                        ->orLike('company_info.company_name', $keyword)
-                        ->groupEnd();
-                    break;
-                case 'company_name':
-                    $builder->like('company_info.company_name', $keyword);
-                    break;
-                case 'company_room':
-                    $builder->like('company_info.company_room', $keyword);
-                    break;
-            }
+        $kw = trim((string) $keyword);
+        if ($kw !== '') {
+            $escaped = $this->db->escapeLikeString($kw);
+            $like    = '%' . $escaped . '%';
+
+            $builder->groupStart()
+                ->like('company_info.company_name', $kw)        // 사업자명
+                ->orLike('company_info.ceo_name',   $kw)        // 대표자명
+                ->orLike('company_info.company_room', $kw)      // 비상주 호수
+                ->orWhere(                                                    // 담당자
+                    "EXISTS (
+                        SELECT 1
+                        FROM company_staff cs
+                        WHERE cs.company_id = company_info.id
+                        AND cs.costaff_name LIKE " . $this->db->escape($like) . "
+                    )",
+                    null,
+                    false
+                )
+            ->groupEnd();
         }
 
         return $builder->orderBy('company_info.id', 'desc')->paginate($perPage);

@@ -62,7 +62,7 @@
                 <p class="mg-b-5">계약 정보가 등록되었습니다.</p>
             </div>
             <div class="modal-footer justify-content-center">
-                <button type="button" class="btn btn-primary tx-13" id="btnSuccessRegConfirm">확11111인</button>
+                <button type="button" class="btn btn-primary tx-13" id="btnSuccessRegConfirm">확인</button>
             </div>
         </div>
     </div>
@@ -79,7 +79,7 @@
             </div>
             <div class="modal-footer">
                 <!--<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="btnUnpaidCancel">취소</button>-->
-                <button type="button" class="btn btn-primary btn-sm" id="btnUnpaidOk">확111인</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnUnpaidOk">확인</button>
             </div>
             </div>
         </div>
@@ -96,7 +96,7 @@
             </div>
             <div class="modal-footer">
                 <!--<button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" id="btnEndedCancel">취소</button>-->
-                <button type="button" class="btn btn-primary btn-sm" id="btnEndedOk">확222인</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnEndedOk">확인</button>
             </div>
             </div>
         </div>

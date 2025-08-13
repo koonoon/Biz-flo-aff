@@ -13,8 +13,8 @@
         <div class="d-flex justify-content-between flex-wrap align-items-start gap-3">
 
             <!-- 왼쪽: 검색 필터 -->
-            <form method="get" action="<?= site_url('extension') ?>"
-                class="d-flex align-items-center flex-wrap gap-2 mb-2 mb-lg-0" id="extensionSearchForm">
+            <form method="get" action="<?= site_url('company/extension') ?>"
+                class="d-flex align-items-center flex-wrap gap-2 mb-2 mb-lg-0" id="virtualSearchForm">
                 <meta name="csrf-token" content="<?= csrf_hash() ?>">
                 <meta name="csrf-header" content="<?= csrf_header() ?>">
                 <input type="hidden" name="period" value="<?= esc($period ?? 'week1') ?>">
@@ -28,20 +28,13 @@
                     </option>
                 </select>
 
-                <select id="searchTypeSelect" name="search_type" class="form-control wd-150">
-                    <option value="name_all" <?= ($search_type ?? '') === 'name_all' ? 'selected' : '' ?>>이름
-                    </option>
-                    <option value="company_name" <?= ($search_type ?? '') === 'company_name' ? 'selected' : '' ?>>
-                        사업자명</option>
-                    <option value="company_room" <?= ($search_type ?? '') === 'company_room' ? 'selected' : '' ?>>
-                        호수</option>
-                </select>
-
-                <input type="text" id="keywordInput" name="keyword" class="form-control wd-200"
-                    value="<?= esc($filters['keyword'] ?? '') ?>" placeholder="이름을 입력해주세요.">
+                 <input type="text" id="keywordInput" name="keyword"
+                        class="form-control wd-300"
+                        placeholder="이름, 사업자, 호수명을 입력하세요."
+                        value="<?= esc($keyword ?? '') ?>">
                 <img src="/assets/img/clear.png" alt="Clear" id="clearBtn" class="clearBtn">
                 <button type="submit" class="btn btn-primary vir_search">검색</button>
-                <a href="<?= site_url('extension') ?>" class="btn btn-secondary">초기화</a>
+                <a href="<?= site_url('company/extension') ?>" class="btn btn-secondary">초기화</a>
             </form>
 
             <!-- 오른쪽: 연장 기준 설정 -->
@@ -64,7 +57,7 @@
         <?php
             $key = 'week' . $i;
             $active = ($period ?? 'week1') === $key ? 'active' : '';
-            $url    = site_url('company/extension') . '?period=' . $key . '&extend_months=' . ($filters['extend_months'] ?? 1);
+            $url    = site_url('company/extension') . '?period=' . $key . '&extend_months=' . ($filters['extend_months'] ?? 1) . '&company_occupancy=' . urlencode($filters['company_occupancy'] ?? '');
             ?>
         <li class="nav-item"><a href="<?= $url ?>" class="nav-link custom-nav-link <?= $active ?>"><?= $i ?>주 후 만료</a>
         </li>
@@ -89,7 +82,7 @@
                         <th data-col="company_occupancy">업체 유형</th>
                         <th data-col="end_contract">계약 만료일</th>
                         <th data-col="contract_month">계약 기간(월)</th>
-                        <th data-col="contact_money">결제 금액</th>
+                        <th data-col="contract_money">결제 금액</th>
                         <th data-col="ceo_name">대표자</th>
                         <th data-col="ceo_number">대표자 연락처</th>
                         <th data-col="room_number">룸 번호</th>
