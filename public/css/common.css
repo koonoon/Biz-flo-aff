@@ -663,3 +663,7 @@ h3.tx-bold {
 .virtual-column {
   width: 400px;
 }
+
+.company_nametop {
+  display: flex;
+}

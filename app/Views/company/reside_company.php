@@ -51,6 +51,7 @@
                         </th>
                         <th data-col="room_number">룸번호</th>
                         <th data-col="room_type">룸타입</th>
+                        <th data-col="room_capacity">수용인원</th>
                         <th data-col="room_status">룸상태</th>
                         <th data-col="company_name">사업자명</th>
                         <th data-col="contract_type">계약상태</th>
@@ -99,6 +100,7 @@
                         <td data-col="column_setting"></td>
                         <td data-col="room_number"><?= esc($company['room_number'] ?? '-') ?></td>
                         <td data-col="room_type"><?= esc($company['room_type'] ?? '-') ?></td>
+                        <td data-col="room_capacity"><?= esc($company['room_capacity'] ?? '-') ?>인</td>
                         <td data-col="room_status">
                            <?= esc(label_room_status($company['room_status'] ?? null)) ?>
                         </td>
