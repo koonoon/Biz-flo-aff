@@ -227,18 +227,11 @@
         <!-- 보기모드 -->
         <tbody class="view-mode">
           <?php foreach ($contracts as $contract): ?>
+            <?php $rowType = (int)($contract['contract_type'] ?? 0); ?>
             <tr>
-              <!--<td>
-                <a href="#" class="open-edit-contract" data-contract-id="<?= esc($contract['contract_id']) ?>">
-                  <?= esc($contract['contract_id']) ?>
-                </a>
-              </td>-->
-              <?php
-              $contractTypeKey = $latestContractType ?? $company['contract_type'] ?? '';
-              ?>
               <td>
-                <span class="contract-badge <?= esc(class_contract_type_top($contractTypeKey)) ?>">
-                  <?= esc(label_contract_type_top($contractTypeKey)) ?>
+                <span class="contract-badge <?= esc(class_contract_type_top($rowType)) ?>">
+                  <?= esc(label_contract_type_top($rowType)) ?>
                 </span>
               </td>
               <td><?= esc($contract['contract_day']) ?></td>

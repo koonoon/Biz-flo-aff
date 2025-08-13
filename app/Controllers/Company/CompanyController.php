@@ -196,7 +196,6 @@ class CompanyController extends BaseController
         $q = [
             'sort'       => $this->request->getGet('sort') ?? 'room_number',
             'order'      => $this->request->getGet('order') ?? 'asc',
-            'searchType' => $this->request->getGet('search_type'),
             'keyword'    => trim((string)$this->request->getGet('keyword')),
             'perPage'    => (int)($this->request->getGet('per_page') ?? 10),
         ];
@@ -210,7 +209,6 @@ class CompanyController extends BaseController
             'pager'           => $pager,
             'sort'            => $norm['sort'],
             'order'           => $norm['order'],
-            'search_type'     => $norm['searchType'],
             'keyword'         => $norm['keyword'],
             'perPage'         => $norm['perPage'],
         ];
@@ -323,6 +321,10 @@ class CompanyController extends BaseController
         
         $filters = $this->companyService->extensionFilters($request);
 
+        if (!array_key_exists('company_occupancy', $filters)) {
+            $filters['company_occupancy'] = (string) ($request->getGet('company_occupancy') ?? '');
+        }
+
         // 연장 업체 기간 설정
         [$filters, $period, $totalWeeks] = $this->companyService->extensionPeriod(
             $filters,
@@ -356,10 +358,9 @@ class CompanyController extends BaseController
         $userId = auth()->user()->id ?? null;
 
         // 서비스에서 로그인한 사용자에 맞는 데이터 받아옴
-        $data = $this->companyService->getTerminatedCompanies($searchType, $keyword, $userId);
+        $data = $this->companyService->getTerminatedCompanies($keyword, $userId);
 
         // 필요하면 그대로 변수 넣어줌
-        $data['search_type'] = $searchType;
         $data['keyword'] = $keyword;
 
         return view('company/terminated_company', $data);
@@ -412,7 +413,6 @@ class CompanyController extends BaseController
         $data = $this->companyService->getReceivableCompanies($searchType, $keyword, $userId);
 
         // 필요하면 그대로 변수 넣어줌
-        $data['search_type'] = $searchType;
         $data['keyword'] = $keyword;
 
         return view('company/receivable_company', $data);

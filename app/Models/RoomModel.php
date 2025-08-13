@@ -157,19 +157,13 @@ class RoomModel extends Model
         }
 
         // 검색
-        if (!empty($filters['search_type']) && !empty($filters['keyword'])) {
-            $type = $filters['search_type'];
-            $kw   = trim((string)$filters['keyword']);
-            if ($type === 'name_all') {
-                $builder->groupStart()
-                    ->like('ci.company_name', $kw)
-                    ->orLike('ci.ceo_name', $kw)
-                    ->groupEnd();
-            } elseif ($type === 'company_name') {
-                $builder->like('ci.company_name', $kw);
-            } elseif ($type === 'company_room') {
-                $builder->like('room_info.room_number', $kw);
-            }
+        $keyword = trim((string)($filters['keyword'] ?? ''));
+        if ($keyword !== '') {
+            $builder->groupStart()
+                ->like('ci.company_name', $keyword)        // 사업자명
+                ->orLike('ci.ceo_name', $keyword)          // 대표자명
+                ->orLike('room_info.room_number', $keyword) // 호수
+            ->groupEnd();
         }
 
         $builder->orderBy($sortCol, $order);

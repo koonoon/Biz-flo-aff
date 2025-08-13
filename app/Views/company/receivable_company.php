@@ -10,18 +10,10 @@
         <form id="virtualSearchForm" method="get" action="<?= site_url('company/receivable') ?>">
             <!-- 검색박스 줄 -->
             <div class="form-group">
-                <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10 shadow-bottom">
-                    <select id="searchTypeSelect" name="search_type" class="form-control wd-150 ht-40">
-                        <option value="name_all" <?= ($search_type ?? '') === 'name_all' ? 'selected' : '' ?>>이름
-                        </option>
-                        <option value="company_name" <?= ($search_type ?? '') === 'company_name' ? 'selected' : '' ?>>
-                            사업자명</option>
-                        <option value="company_room" <?= ($search_type ?? '') === 'company_room' ? 'selected' : '' ?>>
-                            호수</option>
-                    </select>
-
-                    <input type="text" id="keywordInput" class="vir_keyword" name="keyword"
-                        class="form-control mg-l-10 ht-40" placeholder="사업자명을 입력해주세요."
+              <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10 shadow-bottom">
+                <input type="text" id="keywordInput" name="keyword"
+                        class="form-control mg-l-10 ht-40 vir_keyword"
+                        placeholder="이름, 사업자, 호수명을 입력하세요."
                         value="<?= esc($keyword ?? '') ?>">
                     <img src="/assets/img/clear.png" alt="Clear" id="clearBtn" class="clearBtn">
                     <button type="submit" class="btn btn-primary vir_search">검색</button>
