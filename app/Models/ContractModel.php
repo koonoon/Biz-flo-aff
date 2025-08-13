@@ -34,13 +34,13 @@ class ContractModel extends Model
                     ->findAll();
     }
 
+    // 계약 ID 생성
     public function getNextContractSequenceForCompany(string $companyNumber): string
     {
         $builder = $this->builder();
         $builder->select("MAX(CAST(SUBSTRING_INDEX(contract_id, '-', -1) AS UNSIGNED)) AS max_seq");
         $builder->where("contract_id LIKE", $companyNumber . "-%");
 
-        // ✅ 정규식은 where()로 못 씀 → whereRaw() 써야 함
         $regex = "^" . preg_quote($companyNumber, '/') . "-[0-9]{3}$";
         $builder->where("contract_id REGEXP '{$regex}'");
 
@@ -57,7 +57,7 @@ class ContractModel extends Model
                     ->first();
     }
 
-    //대시보드 매출현황
+    // 대시보드 매출현황
     public function getSalesByPeriod($userId, string $period): int
     {
         $builder = \Config\Database::connect()->table('contract_info')
@@ -88,7 +88,7 @@ class ContractModel extends Model
         return (int) ($row->total ?? 0);
     }
 
-    //대시보드 계약 현황
+    // 대시보드 계약 현황 (이번 달 신규 계약 건수)
      public function getNewContractsByCompanyType(int $userId, string $occupancy): int
     {
         return $this->db->table('contract_info')
@@ -102,6 +102,7 @@ class ContractModel extends Model
             ->countAllResults();
     }
 
+    // 대시보드 계약 현황 (이번 달 미수 업체 건수)
     public function getUnpaidContractsThisMonth(int $userId, string $occupancy): int
     {
         return $this->db->table('contract_info')
@@ -117,13 +118,14 @@ class ContractModel extends Model
             ->total ?? 0;
     }
 
+    // 대시보드 계약 현황 (계약 업체 유형별 현황)
     public function getCompanyTypeStats(int $userId): array
     {
         $builder = $this->db->table('contract_info')
             ->select('company_info.company_type, COUNT(DISTINCT company_info.id) as total')
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
-            ->where('contract_info.contract_type !=', 5)
+            ->where('contract_info.contract_type !=', 5) // 종료 업체 제외
             ->groupBy('company_info.company_type')
             ->get();
 
@@ -144,13 +146,14 @@ class ContractModel extends Model
         return $results;
     }
 
+    // 대시보드 계약 현황 (계약 업체 현황)
     public function getCompanyOccupancyStats(int $userId): array
     {
         $builder = $this->select('company_info.company_occupancy, COUNT(*) as total')
             ->select('company_info.company_occupancy, COUNT(DISTINCT company_info.id) as total')
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
-            ->where('contract_info.contract_type !=', 5)
+            ->where('contract_info.contract_type !=', 5) // 종료 업체 제외
             ->groupBy('company_info.company_occupancy')
             ->get();
 
@@ -170,6 +173,7 @@ class ContractModel extends Model
         return $results;
     }
 
+    // 대시보드 계약 현황 (이번 달 연장 완료 건수)
     public function getMonthlyExtendedCount(int $userId, string $occupancy): int
     {
         return $this->select('DISTINCT contract_info.id')
@@ -182,6 +186,32 @@ class ContractModel extends Model
             ->countAllResults();
     }
 
+    // 대시보드 계약 현황 (연장 대상 업체 건수)
+    public function getExtendCompanyCount(int $userId, string $baseDate): array
+    {
+        $db = $this->db;
 
+        // 업체의 가장 최근 계약
+        $sub = $db->table('contract_info')
+            ->select('company_id, MAX(id) AS latest_id')
+            ->groupBy('company_id');
+        $subSql = $sub->getCompiledSelect();
 
+        $rows = $db->table('contract_info c')
+            ->select('ci.company_occupancy, COUNT(*) AS count')
+            ->join("({$subSql}) latest", 'c.id = latest.latest_id', 'inner')
+            ->join('company_info ci', 'ci.id = c.company_id', 'inner')
+            ->where('ci.user_id', $userId)
+            ->where('DATE(c.end_contract) <=', $baseDate)
+            ->whereNotIn('c.contract_type', [5, 6])
+            ->groupBy('ci.company_occupancy')
+            ->get()->getResultArray();
+
+        $out = ['in' => 0, 'out' => 0];
+        foreach ($rows as $r) {
+            if ($r['company_occupancy'] === 'Y') $out['in']  = (int) $r['count'];
+            if ($r['company_occupancy'] === 'N') $out['out'] = (int) $r['count'];
+        }
+        return $out;
+    }
 }
