@@ -21,6 +21,7 @@ class DashboardService
         $this->db = Database::connect();
     }
 
+    // 대시보드 상단 매출 현황
     public function getSalesData(int $userId): array
     {
         return [
@@ -31,6 +32,7 @@ class DashboardService
         ];
     }
 
+    // 대시보드 상단 오피스 현황
     public function getRoomStatus(int $userId): array
     {
         $totalRooms = $this->roomModel->where('user_id', $userId)->countAllResults();
@@ -45,6 +47,7 @@ class DashboardService
         ];
     }
 
+    // 대시보드 계약 현황 (이번 달 신규 계약 건수)
     public function getNewContractsThisMonth(int $userId): array
     {
         return [
@@ -53,6 +56,7 @@ class DashboardService
         ];
     }
 
+    // 대시보드 계약 현황 (이번 달 미수 업체 건수)
     public function getUnpaidContractCount(int $userId): array
     {
         return [
@@ -61,16 +65,19 @@ class DashboardService
         ];
     }
 
+    // 대시보드 계약 현황 (계약 업체 유형별 현황)
     public function getCompanyTypeStats(int $userId): array
     {
         return $this->contractModel->getCompanyTypeStats($userId);
     }
 
+    // 대시보드 계약 현황 (계약 업체 현황)
     public function getCompanyOccupancyStats(int $userId): array
     {
         return $this->contractModel->getCompanyOccupancyStats($userId);
     }
 
+    // 대시보드 계약 현황 (이번 달 연장 완료 건수)
     public function getExtendedContractsThisMonth(int $userId): array
     {
         return [
@@ -79,41 +86,11 @@ class DashboardService
         ];
     }
 
-    public function getExtendCompanyCount(int $extendMonths): array
+    // 대시보드 계약 현황 (연장 대상 업체 건수)
+    public function getExtendCompanyCount(int $userId, int $extendMonths): array
     {
-        $userId = auth()->id();
         $baseDate = date('Y-m-d', strtotime("+{$extendMonths} months"));
 
-        $sql = "
-            SELECT ci.company_occupancy, COUNT(*) AS count
-            FROM contract_info c
-            INNER JOIN (
-                SELECT company_id, MAX(id) AS latest_id
-                FROM contract_info
-                GROUP BY company_id
-            ) latest ON c.id = latest.latest_id
-            INNER JOIN company_info ci ON ci.id = c.company_id
-            WHERE ci.user_id = ?
-            AND DATE(c.end_contract) <= ?
-            AND c.contract_type NOT IN (5, 6)
-            GROUP BY ci.company_occupancy
-        ";
-
-        $result = $this->db->query($sql, [$userId, $baseDate])->getResultArray();
-
-        // 결과 정리
-        $counts = ['in' => 0, 'out' => 0];
-        foreach ($result as $row) {
-            if ($row['company_occupancy'] === 'Y') {
-                $counts['in'] = (int)$row['count'];
-            } elseif ($row['company_occupancy'] === 'N') {
-                $counts['out'] = (int)$row['count'];
-            }
-        }
-
-        return $counts;
+        return $this->contractModel->getExtendCompanyCount($userId, $baseDate);
     }
-
-
-
 }

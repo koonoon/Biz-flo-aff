@@ -12,7 +12,91 @@ class RoomModel extends Model
         'room_number', 'room_type', 'room_capacity', 'room_status', 'user_id',
         'created_at', 'updated_at', 'deleted_at'
     ];
-    protected $useTimestamps = false; 
+    protected $useTimestamps = true; 
+
+    // 룸번호 중복 확인
+    public function existsByUserAndNumber(int $userId, string $roomNumber): bool
+    {
+        return $this->where('user_id', $userId)
+                    ->where('room_number', $roomNumber)
+                    ->countAllResults() > 0;
+    }
+
+    // 룸 추가
+    public function createRoom(int $userId, array $data): bool
+    {
+        $insert = [
+            'room_number'   => $data['room_number'],
+            'room_type'     => ($data['room_type'] ?? '') !== '' ? trim((string)$data['room_type']) : null,
+            'room_capacity' => ($data['room_capacity'] ?? '') !== '' ? (int)$data['room_capacity'] : null,
+            'room_status'   => 'E',
+            'user_id'       => $userId,
+        ];
+        return (bool) $this->insert($insert);
+    }
+
+    // 룸 리스트 불러오기
+    public function listRoom(int $userId): array
+    {
+        return $this->where('user_id', $userId)->findAll();
+    }
+
+    // 룸 수정
+    public function updateRoom(int $userId, int $roomId, array $data): array
+    {
+        $upd = [
+            'room_number'   => isset($data['room_number']) && $data['room_number'] !== '' ? trim((string)$data['room_number']) : null,
+            'room_type'     => isset($data['room_type'])   && $data['room_type']   !== '' ? trim((string)$data['room_type'])   : null,
+            'room_capacity' => isset($data['room_capacity']) && $data['room_capacity'] !== '' ? (int)$data['room_capacity'] : null,
+        ];
+
+        try {
+            $ok = $this->where('id', $roomId)
+                       ->where('user_id', $userId)   // 로그인 한 유저가 등록한 방인지 확인
+                       ->set($upd)
+                       ->update();
+
+            if (!$ok) {
+                return ['ok' => false, 'error' => 'db'];
+            }
+
+            return $this->db->affectedRows() > 0
+                ? ['ok' => true, 'error' => null]
+                : ['ok' => false, 'error' => 'forbidden_or_nochange'];
+
+        } catch (\CodeIgniter\Database\Exceptions\DatabaseException $e) {
+            if (strpos($e->getMessage(), 'Duplicate') !== false || $e->getCode() === 1062) {
+                return ['ok' => false, 'error' => 'duplicate'];
+            }
+            return ['ok' => false, 'error' => 'db'];
+        }
+    }
+
+    // 룸 삭제
+    public function deleteRoom(int $userId, int $roomId): array
+    {
+        $this->where('id', $roomId)
+             ->where('user_id', $userId)
+             ->where('room_status !=', 'F');
+
+        $ok = $this->delete(); // useSoftDeletes=true면 deleted_at 갱신
+
+        if ($ok && $this->db->affectedRows() > 0) {
+            return ['ok' => true, 'error' => null];
+        }
+
+        $row = $this->where('id', $roomId)
+                    ->where('user_id', $userId)
+                    ->first();
+
+        // 룸 입주중(F)이면 삭제 불가
+        if (($row['room_status'] ?? null) === 'F') {
+            return ['ok' => false, 'error' => 'blocked'];
+        }
+
+        // 기타 DB 문제
+        return ['ok' => false, 'error' => 'db'];
+    }
 
     // 상주 업체 목록
     public function getResideCompanyList(string $sort = 'room_number', string $order = 'asc', int $perPage = 10, array $filters = [], ?int $userId = null) 
