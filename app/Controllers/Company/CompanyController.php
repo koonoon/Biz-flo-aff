@@ -152,6 +152,7 @@ class CompanyController extends BaseController
         // 서비스에 전달
         $payload = [
             'company' => [
+                'company_name'        => $post['company_name']        ?? null,
                 'company_type'        => $post['company_type']        ?? null,
                 'company_businessnum' => $post['company_businessnum'] ?? null,
                 'corporation_number'  => $post['corporation_number']  ?? null,

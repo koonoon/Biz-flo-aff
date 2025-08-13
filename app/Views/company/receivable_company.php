@@ -42,8 +42,8 @@
                                 <i class="fa fa-gear"></i>
                             </button>
                         </th>
-                        <th data-col="memo">메모</th>
                         <th data-col="company_room">호수</th>
+                        <th data-col="memo">메모</th> 
                         <th data-col="company_name">사업자명</th>
                         <th data-col="company_occupancy">업체 유형</th>
                         <th data-col="end_contract">계약 만료일</th>
@@ -75,6 +75,7 @@
                         <?php foreach ($companies as $row): ?>
                             <tr>
                                 <td class="text-center"></td>
+                                <td data-col="company_room"><?= esc($row['company_room'] ?? '-') ?></td>
                                 <?php
                                 $memo = trim($row['memo'] ?? '');
                                 $hasMemo = $memo !== '';
@@ -83,7 +84,6 @@
                                     data-memo="<?= esc($row['memo'] ?? '') ?>" data-col="memo">
                                     <?= esc(short_memo($memo, 16)) ?>
                                 </td>
-                                <td data-col="company_room"><?= esc($row['company_room'] ?? '-') ?></td>
                                 <td data-col="company_name" class="company_name">
                                     <?php
                                     $occupancy = $row['company_occupancy'] ?? '';
