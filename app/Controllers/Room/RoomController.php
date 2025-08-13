@@ -4,63 +4,83 @@ namespace App\Controllers\Room;
 
 use App\Controllers\BaseController;
 use App\Models\RoomModel;
+use App\Services\RoomService;
 use CodeIgniter\Shield\Models\UserModel;
 use function auth;
 
 class RoomController extends BaseController
 {
-    public function create()
+    protected $roomService;
+
+    public function __construct()
     {
-        $roomModel = new RoomModel();
-        $userId = auth()->user()->id ?? null;
-
-        if (!$userId) {
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => '로그인 정보가 없습니다.',
-                'token' => csrf_hash()
-            ]);
-        }
-        
-        $data = [
-            'room_number'   => $this->request->getPost('room_number'),
-            'room_type'     => $this->request->getPost('room_type'),
-            'room_capacity' => $this->request->getPost('room_capacity'),
-            'room_status'   => 'E',
-            'user_id'       => $userId,
-            'created_at'    => date('Y-m-d H:i:s'),
-        ];
-
-        if ($roomModel->insert($data)) {
-            return $this->response->setJSON([
-                'status' => 'success',
-                'token'  => csrf_hash() 
-            ]);
-        } else {
-            return $this->response->setJSON([
-                'status' => 'error',
-                'message' => $roomModel->errors(),
-                'token'  => csrf_hash() 
-            ]);
-        }
+        $this->roomService = new RoomService();
     }
 
-    public function list()
+    // 룸 추가
+    public function createRoom()
     {
-        $model = new RoomModel();
-        $userId = auth()->user()->id ?? null;
-
-        if (!$userId) {
+        $user = auth()->user();
+        if (!$user) {
             return $this->response->setJSON([
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => '로그인 정보가 없습니다.',
+                'token'   => csrf_hash()
+            ])->setStatusCode(401);
+        }
+
+        $roomNumber = trim((string)($this->request->getPost('room_number') ?? ''));
+        if ($roomNumber === '') {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => '룸번호는 필수입니다.',
+                'token'   => csrf_hash()
+            ])->setStatusCode(422);
+        }
+
+        $payload = [
+            'room_number'   => $roomNumber,
+            'room_type'     => trim((string)($this->request->getPost('room_type') ?? '')),
+            'room_capacity' => $this->request->getPost('room_capacity'),
+        ];
+
+        $result = $this->roomService->createRoom((int)$user->id, $payload);
+
+        if ($result['ok']) {
+            return $this->response->setJSON([
+                'status' => 'success',
+                'token'  => csrf_hash(),
             ]);
         }
 
-        $rooms = $model
-            ->where('user_id', $userId) 
-            ->where('deleted_at IS NULL')
-            ->findAll();
+        // 에러 메시지 매핑
+        $messages = [
+            'invalid'   => '입력값이 올바르지 않습니다.',
+            'duplicate' => '이미 존재하는 룸번호입니다.',
+            'db'        => '저장 중 오류가 발생했습니다.',
+        ];
+
+        return $this->response->setJSON([
+            'status'  => 'error',
+            'message' => $messages[$result['error']] ?? '저장 실패',
+            'token'   => csrf_hash(),
+        ])->setStatusCode(400);
+    }
+
+
+    // 룸 리스트 불러오기
+    public function listRoom()
+    {
+        // 로그인 한 사용자가 등록한 룸만
+        $user = auth()->user();
+        if (!$user) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => '로그인 정보가 없습니다.',
+            ])->setStatusCode(401);
+        }
+
+        $rooms = $this->roomService->listRoom((int)$user->id);
 
         return $this->response->setJSON([
             'status' => 'success',
@@ -68,78 +88,87 @@ class RoomController extends BaseController
         ]);
     }
 
-    public function update($id)
+    // 룸 수정
+    public function updateRoom(int $id)
     {
-        $request = service('request');
-        $model = new RoomModel();
-        $userId = auth()->user()->id ?? null;
-
-        $room = $model->where('id', $id)->where('user_id', $userId)->first();
-
-        if (!$room) {
+        $user = auth()->user();
+        if (!$user) {
             return $this->response->setJSON([
-                'status' => 'error',
-                'message' => '수정할 수 없습니다. 본인 소유가 아닙니다.',
-                'token' => csrf_hash()
-            ]);
+                'status'  => 'error',
+                'message' => '로그인 정보가 없습니다.',
+                'token'   => csrf_hash(),
+            ])->setStatusCode(401);
         }
 
-        $data = [
-            'room_number'   => $request->getPost('room_number'),
-            'room_type'     => $request->getPost('room_type'),
-            'room_capacity' => $request->getPost('room_capacity'),
+        $req = $this->request->getPost();
+        $payload = [
+            'room_number'   => trim((string)($req['room_number'] ?? '')),
+            'room_type'     => trim((string)($req['room_type'] ?? '')),
+            'room_capacity' => $req['room_capacity'] ?? null,
         ];
 
-        if ($model->update($id, $data)) {
+        // 1차 검증
+        if ($payload['room_number'] === '') {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => '룸번호는 필수입니다.',
+                'token'   => csrf_hash(),
+            ])->setStatusCode(422);
+        }
+
+        // 서비스 호출
+        $result = $this->roomService->updateRoom((int)$user->id, $id, $payload);
+
+        if ($result['ok']) {
             return $this->response->setJSON([
                 'status' => 'success',
-                'token' => csrf_hash()
+                'token'  => csrf_hash(),
             ]);
         }
 
+        // 오류 메시지 매핑
+        $messages = [
+            'duplicate' => '이미 존재하는 룸번호입니다.',
+            'invalid'   => '입력값이 올바르지 않습니다.',
+            'db'        => '수정 실패',
+        ];
+
         return $this->response->setJSON([
-            'status' => 'error',
-            'message' => '수정 실패',
-            'token' => csrf_hash()
-        ]);
+            'status'  => 'error',
+            'message' => $messages[$result['error']] ?? '수정 실패',
+            'token'   => csrf_hash(),
+        ])->setStatusCode(400);
     }
 
-
-    public function delete($id)
+    // 룸 삭제
+    public function deleteRoom(int $id)
     {
-        $model = new RoomModel();
-        $userId = auth()->user()->id ?? null;
-
-        $room = $model->where('id', $id)->where('user_id', $userId)->first();
-
-        if (!$room) {
+        $user = auth()->user();
+        if (!$user) {
             return $this->response->setJSON([
-                'status' => 'error',
-                'message' => '삭제할 수 없습니다. 본인 소유가 아닙니다.',
-                'token'  => csrf_hash()
-            ]);
+                'status'  => 'error',
+                'message' => '로그인 정보가 없습니다.',
+                'token'   => csrf_hash(),
+            ])->setStatusCode(401);
         }
 
-        if ($room['room_status'] === 'F') {
-            return $this->response->setJSON([
-                'status' => 'blocked',
-                'message' => '입주 중인 룸은 삭제할 수 없습니다.',
-                'token'  => csrf_hash()
-            ]);
+        $result = $this->roomService->deleteRoom((int)$user->id, $id);
+
+        if ($result['ok']) {
+            return $this->response->setJSON(['status' => 'success', 'token' => csrf_hash()]);
         }
 
-        if ($model->delete($id)) {
-            return $this->response->setJSON([
-                'status' => 'success',
-                'token'  => csrf_hash()
-            ]);
-        }
+        // 에러 매핑
+        $map = [
+            'blocked'                => '입주 중인 룸은 삭제할 수 없습니다.',
+            'db'                     => '삭제 실패',
+        ];
 
         return $this->response->setJSON([
-            'status' => 'error',
-            'message' => '삭제 실패',
-            'token'  => csrf_hash()
-        ]);
+            'status'  => $result['error'] === 'blocked' ? 'blocked' : 'error',
+            'message' => $map[$result['error']] ?? '삭제 실패',
+            'token'   => csrf_hash(),
+        ])->setStatusCode(400);
     }
 
 }

@@ -48,10 +48,10 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     $routes->post('company/reside-update/(:num)', 'Company\CompanyController::updateReside/$1');
 
     // 룸
-    $routes->post('room/create', 'Room\RoomController::create');
-    $routes->get('room/list', 'Room\RoomController::list');
-    $routes->post('room/update/(:num)', 'Room\RoomController::update/$1');
-    $routes->post('room/delete/(:num)', 'Room\RoomController::delete/$1');
+    $routes->post('room/create', 'Room\RoomController::createRoom');
+    $routes->get('room/list', 'Room\RoomController::listRoom');
+    $routes->post('room/update/(:num)', 'Room\RoomController::updateRoom/$1');
+    $routes->post('room/delete/(:num)', 'Room\RoomController::deleteRoom/$1');
 
     // 계약
     $routes->post('contract/update/(:any)', 'Contract\ContractController::update/$1');
