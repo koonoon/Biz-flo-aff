@@ -20,11 +20,9 @@
     $errContract = session('excel_error_contract_detail') ?? [];
     $rowsOnly = [];
 
-    // 각 배열에서 row만 수집
     foreach ($errCompany as $e) { if (isset($e['row'])) $rowsOnly[] = (int)$e['row']; }
     foreach ($errContract as $e) { if (isset($e['row'])) $rowsOnly[] = (int)$e['row']; }
 
-    // 중복 제거 + 오름차순
     $rowsOnly = array_values(array_unique($rowsOnly));
     sort($rowsOnly);
     ?>
@@ -86,11 +84,13 @@
                 </ul>
             </div>
 
-            <!-- fallback: 리스트가 없을 경우만 텍스트에 행 번호 출력 -->
             <label class="small text-muted d-block mb-2">행 번호:</label>
             <textarea id="excelDataErrorRows" class="form-control mb-4" rows="4" readonly></textarea>
 
             <div class="text-center">
+                <button type="button" class="btn btn-secondary" id="btnDownloadExcelErrorsTxt">
+                    오류 내역 다운로드
+                </button>
                 <button type="button" class="btn btn-primary" data-dismiss="modal">확인</button>
             </div>
             </div>

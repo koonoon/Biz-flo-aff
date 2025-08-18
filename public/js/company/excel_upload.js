@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const fileName  = document.getElementById('fileName');
   const form      = document.getElementById('excelUploadForm');
 
-  if (!dropZone || !fileInput || !fileName || !form) return;
+  //if (!dropZone || !fileInput || !fileName || !form) return;
 
   function resetFileUI() {
     fileInput.value = '';
@@ -37,34 +37,36 @@ document.addEventListener('DOMContentLoaded', function () {
     dropZone.classList.add('has-file');
   }
 
-  dropZone.addEventListener('click', () => fileInput.click());
-  dropZone.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
-  });
+  if (dropZone && fileInput && fileName) {
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+    });
 
-  fileInput.addEventListener('change', function () {
-    if (fileInput.files && fileInput.files.length > 0) setFile(fileInput.files[0]);
-    else resetFileUI();
-  });
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files.length > 0) setFile(fileInput.files[0]);
+      else resetFileUI();
+    });
 
-  ['dragenter', 'dragover'].forEach(evt => {
-    dropZone.addEventListener(evt, function (e) {
+    ['dragenter', 'dragover'].forEach(evt => {
+      dropZone.addEventListener(evt, function (e) {
+        e.preventDefault(); e.stopPropagation();
+        e.dataTransfer.dropEffect = 'copy';
+        dropZone.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'dragend'].forEach(evt => {
+      dropZone.addEventListener(evt, function () {
+        dropZone.classList.remove('is-dragover');
+      });
+    });
+    dropZone.addEventListener('drop', function (e) {
       e.preventDefault(); e.stopPropagation();
-      e.dataTransfer.dropEffect = 'copy';
-      dropZone.classList.add('is-dragover');
-    });
-  });
-  ['dragleave', 'dragend'].forEach(evt => {
-    dropZone.addEventListener(evt, function () {
       dropZone.classList.remove('is-dragover');
+      const files = e.dataTransfer.files;
+      if (files && files.length > 0) setFile(files[0]);
     });
-  });
-  dropZone.addEventListener('drop', function (e) {
-    e.preventDefault(); e.stopPropagation();
-    dropZone.classList.remove('is-dragover');
-    const files = e.dataTransfer.files;
-    if (files && files.length > 0) setFile(files[0]);
-  });
+  }
 
   /* =========================
    * C. 제출: 검증 + 로딩 모달 + 중복제출 방지
@@ -72,22 +74,17 @@ document.addEventListener('DOMContentLoaded', function () {
   const submitBtn = form.querySelector('button[type="submit"]');
   let submitted = false;
 
-  form.addEventListener('submit', function (e) {
-    if (!fileInput.files || fileInput.files.length === 0) {
-      e.preventDefault(); alert('파일을 선택해주세요.'); return;
-    }
-    if (submitted) { e.preventDefault(); return; }
-    submitted = true;
-    submitBtn?.setAttribute('disabled', 'disabled');
-    $('#modalLoading').modal({ backdrop: 'static', keyboard: false, show: true });
-  });
-
-  // 뒤로가기 시 스피너/버튼 상태 복구
-  window.addEventListener('pageshow', function(){
-    $('#modalLoading').modal('hide');
-    submitBtn?.removeAttribute('disabled');
-    submitted = false;
-  });
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      if (!fileInput?.files || fileInput.files.length === 0) {
+        e.preventDefault(); alert('파일을 선택해주세요.'); return;
+      }
+      if (submitted) { e.preventDefault(); return; }
+      submitted = true;
+      submitBtn?.setAttribute('disabled', 'disabled');
+      $('#modalLoading').modal({ backdrop: 'static', keyboard: false, show: true });
+    });
+  }
 
   /* =========================
    * D. 결과 모달 (성공/시스템오류/엑셀오류)
@@ -156,10 +153,65 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (status === 'excel_error') {
-  let rowsCompany = [], rowsContract = [];
-  try { rowsCompany = JSON.parse(rowsCStr) || []; } catch(e) {}
-  try { rowsContract = JSON.parse(rowsKStr) || []; } catch(e) {}
+    let rowsCompany = [], rowsContract = [];
+    try { rowsCompany = JSON.parse(rowsCStr) || []; } catch(e) {}
+    try { rowsContract = JSON.parse(rowsKStr) || []; } catch(e) {}
+    
+    // 엑셀 업로드 시 오류 내역 다운로드
+    function normalizeErrors(items, sheetLabel) {
+    const arr = Array.isArray(items) ? items : [];
+    return arr.map(it => {
+      const row = (typeof it === 'object' && it) ? it.row : it;
+      const reason = (typeof it === 'object' && it && it.reason) ? it.reason : '형식 오류';
+      const n = parseInt(row, 10);
+      return Number.isFinite(n) ? { sheet: sheetLabel, row: n, reason } : null;
+    }).filter(Boolean);
+  }
 
+  const list1 = normalizeErrors(rowsCompany, '시트1(업체정보)');
+  const list2 = normalizeErrors(rowsContract, '시트2(계약정보)');
+  const all   = [...list1, ...list2].sort((a,b) => a.sheet.localeCompare(b.sheet) || a.row - b.row);
+
+  function nowStamp() {
+    const d = new Date();
+    const p = n => String(n).padStart(2,'0');
+    return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime + ';charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  // TXT 리포트 만들기
+  function makeTxtReport() {
+    const lines = [];
+    lines.push('[엑셀 업로드 오류 보고서]');
+    lines.push(`생성시각: ${new Date().toLocaleString()}`);
+    lines.push(`총 오류 건수: ${all.length}`);
+    lines.push('');
+    if (list1.length) {
+      lines.push(`■ 시트1(업체정보) – ${list1.length}건`);
+      list1.forEach(e => lines.push(`- ${e.row}행: ${e.reason}`));
+      lines.push('');
+    }
+    if (list2.length) {
+      lines.push(`■ 시트2(계약정보) – ${list2.length}건`);
+      list2.forEach(e => lines.push(`- ${e.row}행: ${e.reason}`));
+      lines.push('');
+    }
+    return lines.join('\n');
+  }
+
+  document.getElementById('btnDownloadExcelErrorsTxt')?.addEventListener('click', () => {
+    downloadFile(`엑셀업로드_오류_${nowStamp()}.txt`, makeTxtReport(), 'text/plain');
+  });
   // 숫자 배열 → "5-7, 12, 16-18" 형태로 변환
   function toRanges(arr) {
     const a = (arr || []).map(n => parseInt(n,10))

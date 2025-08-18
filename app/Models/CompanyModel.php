@@ -1027,7 +1027,7 @@ class CompanyModel extends Model
                    ->where('room_id', $roomId)
                    ->groupStart()
                        ->where('company_status', 1)            // 활성
-                       ->orWhere('company_occupancy', 'Y')     // 입주중 플래그
+                       ->orWhere('company_occupancy', 'Y')     // 상주
                    ->groupEnd()
                    ->first();
 
