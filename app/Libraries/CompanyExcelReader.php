@@ -48,9 +48,7 @@ class CompanyExcelReader
                 $bizRaw = xl_s($row, 4);
                 $corp   = xl_s($row, 5);
                 if ($ctype === null) $missing[] = '사업자유형(값 불일치)';
-                $isCorp = ($ctype === 'C');
-                if ($isCorp && $corp === '') $missing[] = '법인등록번호';
-                if (!$isCorp && $bizRaw === '') $missing[] = '사업자등록번호';
+                
 
                 if ($missing) {
                     $errorsCompany[] = ['row'=>$rowNo, 'reason'=>'필수값 누락: '.implode(', ', $missing)];
@@ -259,11 +257,6 @@ class CompanyExcelReader
 
                 $ctype  = xl_map_company_type($ctypeL);
                 if ($ctype === null) $missing[] = '사업자유형(값 불일치)';
-
-                // 유형별 필수
-                $isCorp = ($ctype === 'C');
-                if ($isCorp && $corp === '') $missing[] = '법인등록번호';
-                if (!$isCorp && $bizRaw === '') $missing[] = '사업자등록번호';
 
                 if ($missing) {
                     $errorsCompany[] = ['row' => $rowNo, 'reason' => '필수값 누락: ' . implode(', ', $missing)];
