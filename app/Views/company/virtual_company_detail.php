@@ -7,10 +7,30 @@
   <div class="br-section-wrapper">
     <!-- 1. 상단 요약 정보 -->
     <div class="d-flex justify-content-between align-items-start mb-4">
-      <?php helper('url'); $back = previous_url() ?? site_url('company/virtual'); ?>
+      <?php
+      $request = service('request');
+      $from = (string) $request->getGet('from'); // extension / reside / virtual 등
+
+      if ($from === 'extension') {
+          $back = session('extension_list_back') ?? site_url('company/extension');
+      } elseif ($from === 'reside') {
+          $back = session('reside_list_back') ?? site_url('company/reside');
+      } elseif ($from === 'virtual') {
+          $back = session('virtual_list_back') ?? site_url('company/virtual');
+      } elseif ($from === 'receivable') {
+          $back = session('receivable_list_back') ?? site_url('company/receivable');
+      } elseif ($from === 'terminated') {
+          $back = session('terminated_list_back') ?? site_url('company/terminated');
+      } else {
+          $back = session('extension_list_back')
+              ?? session('reside_list_back')
+              ?? session('virtual_list_back')
+              ?? session('receivable_list_back')
+              ?? session('terminated_list_back')
+              ?? site_url('company/virtual');
+      }
+      ?>
       <a href="<?= esc($back) ?>" class="btn btn-secondary btn-sm">목록 보기</a>
-      <div>
-      </div>
 
         <div id="editControls" class="d-flex gap-2 edit-top">
         <button type="button" class="btn btn-warning btn-sm editcompany" id="btnEditCompany">정보 수정</button>
@@ -57,9 +77,9 @@
               <div class="col-sm-6 mb-2">대표자명: <?= esc($company['ceo_name']) ?></div>
               <div class="col-sm-6 mb-2">대표자 연락처: <?= esc($company['ceo_number']) ?></div>
 
-              <div class="col-sm-6 mb-2">업종: <?= esc($company['company_item']) ?></div>
               <div class="col-sm-6 mb-2">업태: <?= esc($company['company_industry']) ?></div>
-
+              <div class="col-sm-6 mb-2">업종: <?= esc($company['company_item']) ?></div>
+              
               <div class="col-sm-6 mb-2">주민등록번호: <?= esc($company['resident_number']) ?: '-' ?></div>
             </div>
           </div>
@@ -95,12 +115,12 @@
               <input type="text" class="form-control" name="ceo_number" value="<?= esc($company['ceo_number']) ?>">
             </div>
             <div class="form-group">
-              <label>업종</label>
-              <input type="text" class="form-control" name="company_item" value="<?= esc($company['company_item']) ?>">
-            </div>
-            <div class="form-group">
               <label>업태</label>
               <input type="text" class="form-control" name="company_industry" value="<?= esc($company['company_industry']) ?>">
+            </div>
+            <div class="form-group">
+              <label>업종</label>
+              <input type="text" class="form-control" name="company_item" value="<?= esc($company['company_item']) ?>">
             </div>
             <div class="form-group">
               <label>주민등록번호</label>
@@ -280,7 +300,7 @@
 
             <!-- 숫자 -->
             <td><input type="number" name="contracts[<?= $i ?>][contract_month]" class="form-control form-control-sm" value="<?= esc($c['contract_month']) ?>"></td>
-            <td><input type="number" name="contracts[<?= $i ?>][contract_money]" class="form-control form-control-sm" value="<?= esc($c['contract_money']) ?>"></td>
+            <td><input type="text" name="contracts[<?= $i ?>][contract_money]" class="form-control form-control-sm money-input" value="<?= esc($c['contract_money']) ?>"></td>
 
             <!-- 결제/증빙 -->
             <td>
@@ -317,8 +337,8 @@
                 <option value="SE" <?= $c['sales_type']=='SE'?'selected':'' ?>>부가서비스</option>
               </select>
             </td>
-            <td><input type="number" name="contracts[<?= $i ?>][intro_money]" class="form-control form-control-sm" value="<?= esc($c['intro_money']) ?>"></td>
-            <td><input type="text"   name="contracts[<?= $i ?>][coalition_company]" class="form-control form-control-sm" value="<?= esc($c['coalition_company']) ?>"></td>
+            <td><input type="text" name="contracts[<?= $i ?>][intro_money]" class="form-control form-control-sm money-input" value="<?= esc($c['intro_money']) ?>"></td>
+            <td><input type="text" name="contracts[<?= $i ?>][coalition_company]" class="form-control form-control-sm" value="<?= esc($c['coalition_company']) ?>"></td>
             <td>
               <select name="contracts[<?= $i ?>][document_type]" class="form-control form-control-sm">
                 <option value="E" <?= $c['document_type']=='E'?'selected':'' ?>>전자계약</option>

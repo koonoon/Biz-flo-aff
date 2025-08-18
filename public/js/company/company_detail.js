@@ -56,6 +56,17 @@ document.addEventListener('DOMContentLoaded', function () {
     form.submit();
   });
 
+  // 수정 시 계약금 자동 변환
+  document.addEventListener('input', function (e) {
+    if (e.target.classList.contains('money-input')) {
+      let value = e.target.value.replace(/[^0-9]/g, '');
+      if (value) {
+        value = parseInt(value, 10).toLocaleString('ko-KR');
+      }
+      e.target.value = value;
+    }
+  });
+
   // ────────────────────────────────────────────────────────────────
   // 계약 ID 클릭 시 수정 모달 열기
   document.querySelectorAll('.open-edit-contract').forEach(el => {

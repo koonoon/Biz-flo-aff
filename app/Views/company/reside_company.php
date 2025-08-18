@@ -70,8 +70,8 @@
                         <th data-col="payment_method">결제수단</th>
                         <th data-col="payment_receipt">계산서발행</th>
                         <th data-col="contract_month">계약기간(월)</th>
-                        <th data-col="company_item">업종</th>
                         <th data-col="company_industry">업태</th>
+                        <th data-col="company_item">업종</th>                        
                         <th data-col="company_businessnum">사업자등록번호</th>
                         <th data-col="corporation_number">법인등록번호</th>
                         <th data-col="ceo_name">대표자명</th>
@@ -82,6 +82,8 @@
                         <th data-col="memo">메모</th>
                         <th data-col="company_room">호수</th>
                         <th data-col="contract_day">계약일</th>
+                        <th data-col="document_type">계약서</th>
+                        <th data-col="coalition_company">제휴지점</th>
                         <th data-col="costaff_name_1">담당자1</th>
                         <th data-col="costaff_name_2">담당자2</th>
                         <th data-col="costaff_name_3">담당자3</th>
@@ -98,8 +100,8 @@
                         <td data-col="room_status">
                            <?= esc(label_room_status($company['room_status'] ?? null)) ?>
                         </td>
-                        <td data-col="company_name" class="company_name"><a
-                                href="<?= site_url('company/reside-detail/' . $company['company_id']) ?>"><?= esc($company['company_name']) ?></a>
+                        <td data-col="company_name" class="company_name">
+                            <a href="<?= site_url('company/detail/'.$company['company_id']) . '?from=reside' ?>"><?= esc($company['company_name']) ?></a>
                         </td>
                         <td data-col="contract_type">
                             <?= esc(label_contract_type($company['contract_type'] ?? null)) ?>
@@ -120,8 +122,8 @@
                             <?= esc(label_payment_receipt($company['payment_receipt'] ?? null)) ?>
                         </td>
                         <td data-col="contract_month"><?= esc($company['contract_month']) ?></td>
-                        <td data-col="company_item"><?= esc($company['company_item']) ?></td>
                         <td data-col="company_industry"><?= esc($company['company_industry']) ?></td>
+                        <td data-col="company_item"><?= esc($company['company_item']) ?></td>                        
                         <td data-col="company_businessnum"><?= esc($company['company_businessnum']) ?></td>
                         <td data-col="corporation_number"><?= esc($company['corporation_number']) ?></td>
                         <td data-col="ceo_name"><?= esc($company['ceo_name']) ?></td>
@@ -132,16 +134,19 @@
                         </td>
                         <td data-col="intro_money"><?= esc($company['intro_money']) ?></td>
                         <?php
-                            $memo = trim($company['memo'] ?? '');
-                            $hasMemo = $memo !== '';
-                            ?>
-
-                        <td <?= $hasMemo ? 'class="open-memo-cell"' : '' ?> data-id="<?= $company['company_id'] ?>"
-                            data-memo="<?= esc($company['memo'] ?? '') ?>" data-col="memo">
-                            <?= esc(short_memo($memo, 16)) ?>
+                        $memo = trim($company['memo'] ?? '');
+                        $display = $memo === '' ? '+' : short_memo($memo, 16);
+                        ?>
+                        <td class="open-memo-cell"
+                            data-id="<?= $company['company_id'] ?>"
+                            data-memo="<?= esc($company['memo'] ?? '') ?>"
+                            data-col="memo">
+                          <?= esc($display) ?>
                         </td>
                         <td data-col="company_room"><?= esc($company['company_room']) ?></td>
                         <td data-col="contract_day"><?= esc($company['contract_day']) ?></td>
+                        <td data-col="document_type"><?= esc(label_document_type($company['document_type'] ?? null)) ?></td>
+                        <td data-col="coalition_company"><?= esc($company['coalition_company']) ?></td>
                         <td><?= esc($company['costaff_name_1']) ?></td>
                         <td><?= esc($company['costaff_name_2']) ?></td>
                         <td><?= esc($company['costaff_name_3']) ?></td>

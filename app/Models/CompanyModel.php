@@ -706,6 +706,8 @@ class CompanyModel extends Model
         contract_info.payment_receipt,
         contract_info.sales_type,
         contract_info.intro_money,
+        contract_info.document_type,
+        contract_info.coalition_company,
         
         room_info.room_number,
         room_info.room_type,
