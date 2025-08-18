@@ -105,7 +105,7 @@
                             <!-- 결제금액 -->
                             <div class="col-md-6 mb-3">
                                 <label for="contract_money" class="tx-bold">결제금액<span class="tx-danger">*</span></label>
-                                <input type="text" class="form-control" name="contract_money"
+                                <input type="text" class="form-control" name="contract_money" id="contract_money"
                                     placeholder="예 : 1,500,000원">
                             </div>
 
@@ -188,7 +188,7 @@
                             <!-- 중개수수료 -->
                             <div class="col-md-6 mb-3">
                                 <label for="intro_money" class="tx-bold">중개수수료</label>
-                                <input type="text" class="form-control" name="intro_money" placeholder="예 : 100,000">
+                                <input type="text" class="form-control" name="intro_money" id="intro_money" placeholder="예 : 100,000">
                             </div>
 
                             <!-- 제휴지점 -->
@@ -235,12 +235,6 @@
                                 <input type="text" class="form-control" name="ceo_number" placeholder="예 : 01012345678">
                             </div>
 
-                            <!-- 업종 -->
-                            <div class="col-md-6 mb-3">
-                                <label for="company_item" class="tx-bold">업종</label>
-                                <input type="text" class="form-control" name="company_item" placeholder="예 : IT">
-                            </div>
-
                             <!-- 업태 -->
                             <div class="col-md-6 mb-3">
                                 <label for="company_industry" class="tx-bold">업태</label>
@@ -248,6 +242,12 @@
                                     placeholder="예 : 솔루션 개발">
                             </div>
 
+                            <!-- 업종 -->
+                            <div class="col-md-6 mb-3">
+                                <label for="company_item" class="tx-bold">업종</label>
+                                <input type="text" class="form-control" name="company_item" placeholder="예 : IT">
+                            </div>
+                            
                             <!-- 신규계약주소 -->
                             <div class="col-md-6 mb-3">
                                 <label for="company_address" class="tx-bold">신규계약주소</label>

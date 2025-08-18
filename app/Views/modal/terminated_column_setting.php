@@ -29,8 +29,8 @@
                         'payment_day' => '결제일',
                         'payment_method' => '결제수단',
                         'payment_receipt' => '계산서발행',
-                        'company_item'       => '업종',
                         'company_industry'   => '업태',
+                        'company_item'       => '업종',                        
                         'company_businessnum'   => '사업자등록번호',
                         'corporation_number'   => '법인등록번호',
                         'ceo_name'           => '대표자명',
@@ -38,6 +38,8 @@
                         'company_address'    => '신규계약주소',
                         'sales_type'         => '매출구분',
                         'intro_money'        => '중개수수료',
+                        'document_type'  => '계약서',
+                        'coalition_company'  => '제휴지점',
                     ];
                     $defaultCheckedTerminated = [
                         'memo',

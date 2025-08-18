@@ -53,13 +53,15 @@
                         <th data-col="payment_day">결제일</th>
                         <th data-col="payment_method">결제수단</th>
                         <th data-col="payment_receipt">계산서발행</th>
-                        <th data-col="company_item">업종</th>
                         <th data-col="company_industry">업태</th>
+                        <th data-col="company_item">업종</th>                        
                         <th data-col="company_businessnum">사업자등록번호</th>
                         <th data-col="corporation_number">법인등록번호</th>
                         <th data-col="company_address">신규계약주소</th>
                         <th data-col="sales_type">매출구분</th>
                         <th data-col="intro_money">중개수수료</th>
+                        <th data-col="document_type">계약서</th>
+                        <th data-col="coalition_company">제휴지점</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -70,11 +72,13 @@
                                 <td data-col="company_room"><?= esc($row['company_room'] ?? '-') ?></td>
                                 <?php
                                 $memo = trim($row['memo'] ?? '');
-                                $hasMemo = $memo !== '';
+                                $display = $memo === '' ? '+' : short_memo($memo, 16);
                                 ?>
-                                <td <?= $hasMemo ? 'class="open-memo-cell"' : '' ?> data-id="<?= $row['company_id'] ?>"
-                                    data-memo="<?= esc($row['memo'] ?? '') ?>" data-col="memo">
-                                    <?= esc(short_memo($memo, 16)) ?>
+                                <td class="open-memo-cell"
+                                    data-id="<?= $row['company_id'] ?>"
+                                    data-memo="<?= esc($row['memo'] ?? '') ?>"
+                                    data-col="memo">
+                                <?= esc($display) ?>
                                 </td>
                                 <td data-col="company_name" class="company_name">
                                     <?php
@@ -85,7 +89,7 @@
                                         ? site_url("company/reside-detail/{$companyId}")
                                         : site_url("company/detail/{$companyId}");
                                     ?>
-                                    <a href="<?= $detailUrl ?>" class="d-block">
+                                    <a href="<?= site_url('company/detail/'.$row['company_id']) . '?from=receivable' ?>" class="d-block">
                                         <?= $companyName ?>
                                     </a>
                                 </td>
@@ -132,8 +136,8 @@
                                 <td data-col="payment_receipt">
                                     <?= esc(label_payment_receipt($row['payment_receipt'] ?? null)) ?>
                                 </td>
-                                <td data-col="company_item"><?= esc($row['company_item'] ?? '-') ?></td>
                                 <td data-col="company_industry"><?= esc($row['company_industry'] ?? '-') ?></td>
+                                <td data-col="company_item"><?= esc($row['company_item'] ?? '-') ?></td>                                
                                 <td data-col="company_businessnum"><?= esc($row['company_businessnum'] ?? '-') ?></td>
                                 <td data-col="corporation_number"><?= esc($row['corporation_number'] ?? '-') ?></td>
                                 <td data-col="company_address"><?= esc($row['company_address'] ?? '-') ?></td>
@@ -141,6 +145,8 @@
                                     <?= esc(label_sales_type($row['sales_type'] ?? null)) ?>
                                 </td>
                                 <td data-col="intro_money"><?= esc($row['intro_money'] ?? '-') ?></td>
+                                <td data-col="document_type"><?= esc(label_document_type($row['document_type'] ?? null)) ?></td>
+                                <td data-col="coalition_company"><?= esc($row['coalition_company'] ?? '-') ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>

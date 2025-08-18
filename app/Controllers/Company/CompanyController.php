@@ -66,6 +66,12 @@ class CompanyController extends BaseController
             'success'       => session()->getFlashdata('success'),
         ] + $search;
 
+        if (!$this->request->isAJAX()) {
+            $qs = $this->request->getGet();
+            $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
+            session()->set('company_list_back', $listUrl);
+        }
+
         if ($this->request->isAJAX()) {
             return view('partials/virtual_company_partials', $data);
         }
@@ -213,6 +219,12 @@ class CompanyController extends BaseController
             'perPage'         => $norm['perPage'],
         ];
 
+        if (!$this->request->isAJAX()) {
+            $qs = $this->request->getGet();
+            $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
+            session()->set('reside_list_back', $listUrl);
+        }
+
         if ($this->request->isAJAX()) {
             return view('partials/reside_company_partials', $data);
         }
@@ -339,6 +351,12 @@ class CompanyController extends BaseController
         $companies  = $model->getExtensionCompanyList($filters, $perPage, $userId);
         $pager      = $model->pager;
 
+        if (!$request->isAJAX()) {
+            $qs = $request->getGet();
+            $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
+            session()->set('extension_list_back', $listUrl);
+        }
+
         return view('company/extension_company', [
             'companies'   => $companies,
             'pager'       => $pager,
@@ -362,6 +380,12 @@ class CompanyController extends BaseController
 
         // 필요하면 그대로 변수 넣어줌
         $data['keyword'] = $keyword;
+
+        if (!$this->request->isAJAX()) {
+            $qs = $this->request->getGet();
+            $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
+            session()->set('terminated_list_back', $listUrl);
+        }
 
         return view('company/terminated_company', $data);
     }
@@ -414,6 +438,12 @@ class CompanyController extends BaseController
 
         // 필요하면 그대로 변수 넣어줌
         $data['keyword'] = $keyword;
+
+        if (!$this->request->isAJAX()) {
+            $qs = $this->request->getGet();
+            $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
+            session()->set('receivable_list_back', $listUrl);
+        }
 
         return view('company/receivable_company', $data);
     }

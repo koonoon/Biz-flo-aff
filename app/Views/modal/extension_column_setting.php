@@ -38,6 +38,8 @@
                         'company_address'    => '신규계약주소',
                         'sales_type'         => '매출구분',
                         'intro_money'        => '중개수수료',
+                        'document_type'        => '계약서',
+                        'coalition_company'     => '제휴지점',
                     ];
                     $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'company_occupancy', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'column_setting'];
                     ?>

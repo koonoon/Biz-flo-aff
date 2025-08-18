@@ -1,4 +1,48 @@
 document.addEventListener('DOMContentLoaded', function () {
+
+  // 날짜 타이핑 입력 시 년도 4자리까지만
+  function setupDateInputs(root) {
+    const fields = root.querySelectorAll(
+      'input[name="contract_day"], input[name="start_contract"], input[name="end_contract"]'
+    );
+
+    fields.forEach(input => {
+      if (input.type !== 'date') return;         
+      if (input.dataset.bound === '1') return;
+      input.dataset.bound = '1';
+
+      if (!input.hasAttribute('min')) input.min = '1900-01-01';
+      if (!input.hasAttribute('max')) input.max = '2099-12-31';
+
+      // 타이핑 중 연도 5~6자리 등 과입력 들어오면 자리수 맞춰서 YYYY-MM-DD로 정리
+      input.addEventListener('input', (e) => {
+        const digits = e.target.value.replace(/\D/g, '');
+        if (digits.length > 8) {
+          const y = digits.slice(0, 4);
+          const m = digits.slice(4, 6);
+          const d = digits.slice(6, 8);
+          e.target.value = `${y}-${m}-${d}`;
+        }
+      });
+
+      input.addEventListener('change', (e) => {
+        const raw = e.target.value;
+        const digits = raw.replace(/\D/g, '').slice(0, 8); 
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+          if (digits.length === 8) {
+            const y = digits.slice(0, 4);
+            const m = digits.slice(4, 6);
+            const d = digits.slice(6, 8);
+            e.target.value = `${y}-${m}-${d}`;
+          } else {
+            e.target.value = ''; 
+          }
+        }
+        if (e.target.min && e.target.value && e.target.value < e.target.min) e.target.value = e.target.min;
+        if (e.target.max && e.target.value && e.target.value > e.target.max) e.target.value = e.target.max;
+      });
+    });
+  }
   
   const statusSelect = document.getElementById('companyStatusSelect');
   const statusAlertModal = $('#statusAlertModal');
@@ -13,6 +57,10 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#modalReContract').modal('show');
     }
     });
+
+  $(document).on('shown.bs.modal', '#modalReContract', function () {
+    setupDateInputs(this);
+  });
 
   if (form) {
     form.addEventListener('submit', function (e) {
