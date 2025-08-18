@@ -332,7 +332,7 @@ th.sorted-desc::after {
 
 .open-memo-cell {
   color: #007bff;
-  text-decoration: underline;
+  /*text-decoration: underline;*/
   cursor: pointer;
 }
 
@@ -453,7 +453,7 @@ td.open-memo-cell {
 }
 
 .dashcost {
-  font-size: 2.5rem;
+  font-size: 1.7rem;
 }
 
 .daoff {

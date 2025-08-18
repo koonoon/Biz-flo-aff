@@ -1,4 +1,48 @@
 document.addEventListener('DOMContentLoaded', function () {
+    // 날짜 타이핑 입력 시 년도 4자리까지만
+    function setupDateInputs(root) {
+    const fields = root.querySelectorAll(
+        'input[name="contract_day"], input[name="start_contract"], input[name="end_contract"]'
+    );
+
+        fields.forEach(input => {
+            if (input.type !== 'date') return;           
+            if (input.dataset.bound === '1') return;   
+            input.dataset.bound = '1';
+
+            if (!input.hasAttribute('min')) input.min = '1900-01-01';
+            if (!input.hasAttribute('max')) input.max = '2099-12-31';
+
+            // 타이핑 중 6자리 연도 등 과입력 들어오면 잘라서 YYYY-MM-DD로 맞춤
+            input.addEventListener('input', (e) => {
+            const digits = e.target.value.replace(/\D/g, '');
+            if (digits.length > 8) {
+                const y = digits.slice(0, 4);
+                const m = digits.slice(4, 6);
+                const d = digits.slice(6, 8);
+                e.target.value = `${y}-${m}-${d}`;
+            }
+            });
+
+            input.addEventListener('change', (e) => {
+            const raw = e.target.value;
+            const digits = raw.replace(/\D/g, '').slice(0, 8); // YYYYMMDD
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+                if (digits.length === 8) {
+                const y = digits.slice(0, 4);
+                const m = digits.slice(4, 6);
+                const d = digits.slice(6, 8);
+                e.target.value = `${y}-${m}-${d}`;
+                } else {
+                e.target.value = '';
+                }
+            }
+            if (e.target.min && e.target.value && e.target.value < e.target.min) e.target.value = e.target.min;
+            if (e.target.max && e.target.value && e.target.value > e.target.max) e.target.value = e.target.max;
+            });
+        });
+    }
+
     // 🔹 등록 성공 flash 메시지 확인 후 성공 모달 띄우기
     const body = document.querySelector('body');
     //console.log('body dataset:', body?.dataset);
@@ -19,6 +63,22 @@ document.addEventListener('DOMContentLoaded', function () {
             employeeToggleIcon.classList.remove('fa-angle-up');
             employeeToggleIcon.classList.add('fa-angle-down');
         }
+
+        setupDateInputs(this);
+
+        // 결제 금액, 수수료 자동 변환
+        ['contract_money', 'intro_money'].forEach(function (id) {
+        const input = document.getElementById(id);
+        if (!input) return;
+
+            input.addEventListener('input', function (e) {
+                let value = e.target.value.replace(/[^0-9]/g, '');
+                if (value) {
+                value = parseInt(value, 10).toLocaleString('ko-KR');
+                }
+                e.target.value = value;
+            });
+        });
 
         // ✅ 사업자등록번호 자동 하이픈
         const bizInput = document.getElementById('company_businessnum');

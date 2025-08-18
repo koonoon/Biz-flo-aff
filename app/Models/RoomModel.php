@@ -137,7 +137,7 @@ class RoomModel extends Model
                 'ci.company_item','ci.company_industry','ci.company_businessnum','ci.corporation_number','ci.company_room',
                 'ci.ceo_name','ci.ceo_number','ci.company_address','ci.memo','ci.updated_at',
                 'ct.contract_type','ct.start_contract','ct.end_contract','ct.contract_day',
-                'ct.contract_money','ct.contract_month','ct.payment_method',
+                'ct.contract_money','ct.contract_month','ct.payment_method', 'ct.coalition_company', 'ct.document_type',
                 'ct.payment_receipt','ct.payment_day','ct.sales_type','ct.intro_money'
             ])
             ->join('company_info ci', 'ci.room_id = room_info.id', 'left')

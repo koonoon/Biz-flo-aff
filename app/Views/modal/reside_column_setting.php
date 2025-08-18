@@ -40,6 +40,8 @@
                         'company_address'    => '신규계약주소',
                         'sales_type'         => '매출구분',
                         'intro_money'        => '중개수수료',
+                        'document_type'        => '계약서',
+                        'coalition_company'        => '제휴지점',
                         'costaff_name_1'     => '담당자1',
                         'costaff_name_2'     => '담당자2',
                         'costaff_name_3'     => '담당자3',

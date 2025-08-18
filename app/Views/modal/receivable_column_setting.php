@@ -29,8 +29,8 @@
                         'payment_day' => '결제일',
                         'payment_method' => '결제수단',
                         'payment_receipt' => '계산서발행',
-                        'company_item'       => '업종',
                         'company_industry'   => '업태',
+                        'company_item'       => '업종',
                         'company_businessnum'   => '사업자등록번호',
                         'corporation_number'   => '법인등록번호',
                         'ceo_name'           => '대표자명',
@@ -39,6 +39,8 @@
                         'sales_type'         => '매출구분',
                         'intro_money'        => '중개수수료',
                         'receivable_date'        => '미수 업체 등록일',
+                        'document_type'        => '계약서',
+                        'coalition_company'        => '제휴지점',
                     ];
                     $defaultCheckedReceivable = ['room_number', 'room_type', 'room_status', 'company_occupancy', 'company_name', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'memo', 'receivable_date', 'column_setting'];
                     ?>
