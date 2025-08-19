@@ -91,15 +91,18 @@ class ContractModel extends Model
     // 대시보드 계약 현황 (이번 달 신규 계약 건수)
      public function getNewContractsByCompanyType(int $userId, string $occupancy): int
     {
-        return $this->db->table('contract_info')
-            ->select('company_info.id')
-            ->join('company_info', 'company_info.id = contract_info.company_id')
+        $start = date('Y-m-01');
+        $end   = date('Y-m-t');
+
+        return (int) $this->db->table('contract_info')
+            ->select('COUNT(DISTINCT contract_info.company_id) AS cnt')
+            ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
-            ->where('company_info.company_occupancy', $occupancy) // 'Y' = 상주, 'N' = 비상주
-            ->where('contract_type', 1)
-            ->where('YEAR(contract_day)', date('Y'))
-            ->where('MONTH(contract_day)', date('m'))
-            ->countAllResults();
+            ->where('company_info.company_occupancy', $occupancy)
+            ->whereIn('contract_info.contract_type', [1, 2]) // 신규, 이전 계약만
+            ->where('contract_info.contract_day >=', $start)
+            ->where('contract_info.contract_day <=', $end)
+            ->get()->getRow('cnt');
     }
 
     // 대시보드 계약 현황 (이번 달 미수 업체 건수)
@@ -213,5 +216,61 @@ class ContractModel extends Model
             if ($r['company_occupancy'] === 'N') $out['out'] = (int) $r['count'];
         }
         return $out;
+    }
+
+    // 당월 신규 계약
+    public function thisMonthCompany(int $userId, array $filters = [], int $perPage = 10)
+    {
+        $db    = $this->db;
+        $start = date('Y-m-01');
+        $end   = date('Y-m-t');
+
+        // 1) 회사별 이번 달 마지막 계약일 (신규, 이전)
+        $subMaxDay = $db->table('contract_info')
+            ->select('company_id, MAX(contract_day) AS max_day')
+            ->where('contract_day >=', $start)
+            ->where('contract_day <=', $end)
+            ->whereIn('contract_type', [1, 2])   // 신규/이전만
+            ->groupBy('company_id')
+            ->getCompiledSelect();
+
+        // 2) 그 날짜의 계약 중 가장 최신 id 1건 (신규, 이전)
+        $subMaxId = $db->table('contract_info c1')
+            ->select('c1.company_id, MAX(c1.id) AS max_id')
+            ->join("($subMaxDay) md", "md.company_id = c1.company_id AND c1.contract_day = md.max_day", 'inner', false)
+            ->whereIn('c1.contract_type', [1, 2])  // 신규/이전만
+            ->groupBy('c1.company_id')
+            ->getCompiledSelect();
+
+        // 3) 회사별 최신 (신규/이전) 계약 1건만 조인
+        $builder = $this->select(
+                'contract_info.*,
+                company_info.company_name, company_info.company_type, company_info.company_room, company_info.memo,
+                company_info.company_occupancy, company_info.company_businessnum, company_info.corporation_number, company_info.ceo_name,
+                company_info.ceo_number, company_info.ceo_email, company_info.company_item, company_info.company_industry, company_info.company_address,
+                room_info.room_number, room_info.room_type, room_info.room_status'
+            )
+            ->join("($subMaxId) mx", 'mx.max_id = contract_info.id', 'inner', false)
+            ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
+            ->join('room_info', 'room_info.id = company_info.room_id', 'left')
+            ->join('company_staff', 'company_staff.company_id = company_info.id', 'left')
+            ->where('company_info.user_id', $userId)
+            ->whereIn('contract_info.contract_type', [1, 2]);
+
+        //  검색 (담당자/대표자/사업자명/호수) 
+        $q = trim((string)($filters['q'] ?? ''));
+        if ($q !== '') {
+            $builder->groupStart()
+                ->like('company_staff.costaff_name', $q)
+                ->orLike('company_info.ceo_name', $q)
+                ->orLike('company_info.company_name', $q)
+                ->orLike('company_info.company_room', $q)
+            ->groupEnd();
+        }
+
+        $builder->groupBy('contract_info.id')
+                ->orderBy('contract_info.contract_day', 'DESC');
+
+        return $builder->paginate($perPage, 'thismonth');
     }
 }

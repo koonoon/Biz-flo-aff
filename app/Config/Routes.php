@@ -74,6 +74,9 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     // 미수 업체
     $routes->get('company/receivable', 'Company\CompanyController::receivableList');
 
+    // 당월 신규 업체
+    $routes->get('company/monthcont', 'Company\CompanyController::thisMonthCompany');
+
     // 엑셀
     $routes->post('company/excel-upload', 'Company\CompanyController::excelUploadVirtual');
     $routes->get('company/template', 'Company\CompanyController::downloadTemplateVirtual');

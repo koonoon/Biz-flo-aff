@@ -28,6 +28,7 @@
     <ul class="br-menu-sub nav flex-column">
       <li class="nav-item"><a href="<?= site_url('company/reside') ?>"      class="nav-link <?= url_is('company/reside*')      ? 'active' : '' ?>">상주 업체 관리</a></li>
       <li class="nav-item"><a href="<?= site_url('company/virtual') ?>"     class="nav-link <?= url_is('company/virtual*')     ? 'active' : '' ?>">비상주 업체 관리</a></li>
+      <li class="nav-item"><a href="<?= site_url('company/monthcont') ?>"     class="nav-link <?= url_is('company/monthcont*')     ? 'active' : '' ?>">당월 신규 업체</a></li>
       <li class="nav-item"><a href="<?= site_url('company/extension') ?>"   class="nav-link <?= url_is('company/extension*')   ? 'active' : '' ?>">연장 업체 관리</a></li>
       <li class="nav-item"><a href="<?= site_url('company/receivable') ?>"    class="nav-link <?= url_is('company/receivable*')  ? 'active' : '' ?>">미수 업체 관리</a></li>
       <li class="nav-item"><a href="<?= site_url('company/terminated') ?>"  class="nav-link <?= url_is('company/terminated*')  ? 'active' : '' ?>">종료 업체 관리</a></li>

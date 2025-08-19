@@ -66,6 +66,7 @@ class CompanyController extends BaseController
             'success'       => session()->getFlashdata('success'),
         ] + $search;
 
+        // 상세페이지 목록보기 session 저장
         if (!$this->request->isAJAX()) {
             $qs = $this->request->getGet();
             $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
@@ -78,7 +79,7 @@ class CompanyController extends BaseController
         return view('company/virtual_company', $data);
     }
 
-    //비상주 업체 등록 모달
+    // 비상주 업체 등록 모달
     public function virtualregisterModal()
     {
         return view('modal/virtual_register');
@@ -116,7 +117,7 @@ class CompanyController extends BaseController
             ->with('error', 1);                  
     }
 
-    //비상주 업체 상세보기
+    // 비상주 업체 상세보기
     public function detailVirtual($id)
     {
         $filterStatus = $this->request->getGet('contract_status') ?: null;
@@ -136,7 +137,7 @@ class CompanyController extends BaseController
         ]);
     }
 
-    //비상주 업체 정보 수정
+    // 비상주 업체 정보 수정
     public function updateVirtual($id)
     {
         $post    = $this->request->getPost();
@@ -196,7 +197,7 @@ class CompanyController extends BaseController
         return view('partials/contract_type_partials', ['contracts' => $contracts]);
     }
 
-    //상주 업체 목록
+    // 상주 업체 목록
     public function getResideCompanyList()
     {
         $q = [
@@ -219,6 +220,7 @@ class CompanyController extends BaseController
             'perPage'         => $norm['perPage'],
         ];
 
+        // 상세페이지 목록보기 session 저장
         if (!$this->request->isAJAX()) {
             $qs = $this->request->getGet();
             $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
@@ -351,6 +353,7 @@ class CompanyController extends BaseController
         $companies  = $model->getExtensionCompanyList($filters, $perPage, $userId);
         $pager      = $model->pager;
 
+        // 상세페이지 목록보기 session 저장
         if (!$request->isAJAX()) {
             $qs = $request->getGet();
             $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
@@ -381,6 +384,7 @@ class CompanyController extends BaseController
         // 필요하면 그대로 변수 넣어줌
         $data['keyword'] = $keyword;
 
+        // 상세페이지 목록보기 session 저장
         if (!$this->request->isAJAX()) {
             $qs = $this->request->getGet();
             $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
@@ -389,6 +393,35 @@ class CompanyController extends BaseController
 
         return view('company/terminated_company', $data);
     }
+
+    // 당월 신규 업체 
+    public function thisMonthCompany()
+    {
+       $userId  = auth()->user()->id ?? null;
+
+        // 뷰에서 오는 파라미터 이름 맞춤: keyword -> q 로 전달
+        $keyword = $this->request->getGet('keyword');   
+        $perPage = $this->request->getGet('per_page');
+
+        $data = $this->companyService->thisMonthCompany($userId, [
+            'q'        => $keyword,   
+            'per_page' => $perPage,
+        ]);
+
+        // 뷰에서 그대로 쓰던 변수명도 유지
+        $data['keyword']  = $keyword;
+        $data['per_page'] = $data['per_page'] ?? ($perPage ?? 10);
+
+        // 상세페이지 목록보기 session 저장
+        if (!$this->request->isAJAX()) {
+            $qs = $this->request->getGet();
+            $listUrl = current_url() . ($qs ? ('?' . http_build_query($qs)) : '');
+            session()->set('monthcont_list_back', $listUrl);
+        }
+
+        return view('company/monthcont_company', $data); 
+    }
+
 
     // 업체 관리 리스트 메모 모달 받아오기
     public function getMemoModal()
