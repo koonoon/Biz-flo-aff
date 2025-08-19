@@ -21,12 +21,15 @@
                     $back = session('receivable_list_back') ?? site_url('company/receivable');
                 } elseif ($from === 'terminated') {
                     $back = session('terminated_list_back') ?? site_url('company/terminated');
+                } elseif ($from === 'monthcont') {
+                    $back = session('monthcont_list_back') ?? site_url('company/monthcont');
                 } else {
                      $back = session('extension_list_back')
                         ?? session('reside_list_back')
                         ?? session('virtual_list_back')
                         ?? session('receivable_list_back')
                         ?? session('terminated_list_back')
+                        ?? session('monthcont_list_back')
                         ?? site_url('company/virtual');
                 }
                 ?>
