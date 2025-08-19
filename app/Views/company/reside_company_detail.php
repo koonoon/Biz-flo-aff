@@ -3,7 +3,7 @@
 <?php helper('company'); ?>
 <form id="formUpdateCompany" method="post" action="<?= site_url('company/reside-update/' . $company['id']) ?>">
     <?= csrf_field() ?>
-    <div class="br-pagebody pd-x-20 pd-sm-x-30" data-save-result="<?= session('save_result') ?>">
+    <div class="br-pagebody pd-x-20 pd-sm-x-30" data-save-result="<?= session('save_result') ?>" data-delete-result="<?= esc(session('delete_result') ?? '') ?>">
         <div class="br-section-wrapper">
             <!-- 1. 상단 요약 정보 -->
             <div class="d-flex justify-content-between align-items-start mb-4">
@@ -71,6 +71,10 @@
                             <span class="status-badge <?= esc(class_contract_type_top($contractTypeKey)) ?>">
                                 <?= esc(label_contract_type_top($contractTypeKey)) ?>
                             </span>
+
+                            <div class="edit-mode d-none ml-auto">
+                                <button type="button" class="btn btn-danger mg-b-10" id="btnSoftDelete" data-toggle="modal" data-target="#softDeleteConfirm">업체정보 삭제</button>
+                            </div>
                         </div>
                         <hr class="modalline">
                         <!-- 보기 모드 -->
@@ -423,14 +427,21 @@
     </div>
 </form>
 
+<form id="formSoftDelete" method="post"
+      action="<?= site_url('company/reside-delete/'.$company['id'].'?from='.urlencode($from ?: 'reside')) ?>">
+  <?= csrf_field() ?>
+</form>
+
 <?= $this->include('modal/reside_contract_add') ?>
 <?= $this->include('modal/reside_contract_end') ?>
 <?= $this->include('modal/company_detail') ?>
+<?= $this->include('modal/company_delete_confirm') ?>
 <?= $this->endSection(); ?>
 
 
 <?= $this->section('script_add'); ?>
 <script src="<?= base_url('js/company/company_detail.js'); ?>"></script>
+<script src="<?= base_url('js/company/company_delete.js'); ?>"></script>
 <script src="<?= base_url('js/contract/reside_contract_add.js'); ?>"></script>
 <script src="<?= base_url('js/company/reside_contract_end.js'); ?>"></script>
 <script src="<?= base_url('js/contract/receivable_contract.js'); ?>"></script>

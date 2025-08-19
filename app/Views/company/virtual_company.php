@@ -2,7 +2,7 @@
 
 <?= $this->section('content'); ?>
 <?php helper('company'); ?>
-<div class="br-section-wrapper">
+<div class="br-section-wrapper" data-delete-result="<?= esc(session('delete_result') ?? '') ?>">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="tx-gray-800 tx-uppercase tx-bold mg-b-0">비상주 업체 관리</h4>
     </div>
@@ -259,6 +259,7 @@
         <?= view('modal/virtual_column_setting'); ?>
         <?= view('modal/virtual_excel_upload'); ?>
         <?= view('modal/excel_upload_confirm'); ?>
+        <?= view('modal/company_delete_confirm'); ?>
         <?= $this->endSection(); ?>
 
         <?= $this->section('script_add'); ?>
@@ -269,6 +270,7 @@
         <script src="<?= base_url('js/company/company_staff.js'); ?>"></script>
         <script src="<?= base_url('js/company/virtual_column_setting.js'); ?>"></script>
         <script src="<?= base_url('js/company/excel_upload.js'); ?>"></script>
+        <script src="<?= base_url('js/company/company_delete.js'); ?>"></script>
 
 
 <?= $this->endSection(); ?>

@@ -84,6 +84,12 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     // 상주 엑셀
     $routes->post('company/excel-upload-reside', 'Company\CompanyController::excelUploadReside');
     $routes->get('company/template-reside', 'Company\CompanyController::downloadTemplateReside');
+
+    // 비상주 업체 정보 삭제
+    $routes->post('company/deletevirtual/(:num)', 'Company\CompanyController::companyVirtualDelete/$1');
+
+    // 상주 업체 정보 삭제
+    $routes->post('company/reside-delete/(:num)', 'Company\CompanyController::companyResideDelete/$1');
 });
 
 // 404

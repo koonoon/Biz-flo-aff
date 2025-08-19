@@ -131,7 +131,7 @@
                                     ? site_url("company/reside-detail/{$companyId}")
                                     : site_url("company/detail/{$companyId}");
                             ?>
-                            <a href="<?= site_url('company/detail/'.$company['company_id']) . '?from=extension' ?>">
+                            <a href="<?= esc($detailUrl) . '?from=extension' ?>">
                                 <?= $companyName ?>
                             </a>
                         </td>

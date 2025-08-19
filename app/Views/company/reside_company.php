@@ -2,7 +2,7 @@
 
 <?= $this->section('content'); ?>
 <?php helper('company'); ?>
-<div class="br-section-wrapper">
+<div class="br-section-wrapper" data-delete-result="<?= esc(session('delete_result') ?? '') ?>">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="tx-gray-800 tx-uppercase tx-bold mg-b-0">상주 업체 관리</h4>
     </div>
@@ -101,7 +101,7 @@
                            <?= esc(label_room_status($company['room_status'] ?? null)) ?>
                         </td>
                         <td data-col="company_name" class="company_name">
-                            <a href="<?= site_url('company/detail/'.$company['company_id']) . '?from=reside' ?>"><?= esc($company['company_name']) ?></a>
+                            <a href="<?= site_url('company/reside-detail/'.$company['company_id']) . '?from=reside' ?>"><?= esc($company['company_name']) ?></a>
                         </td>
                         <td data-col="contract_type">
                             <?= esc(label_contract_type($company['contract_type'] ?? null)) ?>
@@ -174,6 +174,7 @@
 <?= $this->include('modal/reside_excel_upload'); ?>
 <?= $this->include('modal/company_register_confirm'); ?>
 <?= $this->include('modal/excel_upload_confirm'); ?>
+<?= $this->include('modal/company_delete_confirm'); ?>
 <?= $this->endSection(); ?>
 
 <?= $this->section('script_add'); ?>
@@ -185,5 +186,6 @@
 <script src="<?= base_url('js/company/company_reside.js'); ?>"></script>
 <script src="<?= base_url('js/company/excel_reside_upload.js'); ?>"></script>
 <script src="<?= base_url('js/company/company_modal.js'); ?>"></script>
+<script src="<?= base_url('js/company/company_delete.js'); ?>"></script>
 
 <?= $this->endSection(); ?>
