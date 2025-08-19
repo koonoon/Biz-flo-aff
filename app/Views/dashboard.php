@@ -69,8 +69,13 @@
         <!-- 카드 1: 신규 계약 -->
         <div class="col-md-3 mb-3 tx-dark">
             <div class="bg-white shadow-sm rounded p-3 h-100 dashcard shadow-bottom">
-                <p class="tx-semibold mb-2 justify-content-between">이번 달 신규 계약 건수</p>
-                <p class="justify-content-between custom-mg-t">상주 <span class="tx-primary"><?= esc($resideNewContracts) ?></span>
+                <p class="tx-semibold mb-2 justify-content-between">이번 달 신규 계약 건수
+                    <a href="<?= site_url('company/monthcont') ?>"
+                        class="btn btn-sm btn-light tx-black d-inline-flex align-items-center">
+                        자세히 보기 <i class="fa fa-arrow-right ml-1"></i>
+                    </a>
+                </p>
+                <p class="justify-content-between">상주 <span class="tx-primary"><?= esc($resideNewContracts) ?></span>
                 </p>
                 <hr class="modalline">
                 <p class="justify-content-between">비상주 <span class="tx-primary"><?= esc($virtualNewContracts) ?></span>

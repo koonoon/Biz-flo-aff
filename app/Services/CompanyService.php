@@ -477,6 +477,34 @@ class CompanyService
         ];
     }
 
+    // 당월 신규 계약
+    public function thisMonthCompany(int $userId, array $query): array
+    {
+        helper('company_helper');
+
+        $perPage = (int)($query['per_page'] ?? 10);
+        $perPage = max(5, min(100, $perPage));
+
+        $filters = [
+            'q' => $query['q'] ?? '',
+        ];
+
+        $contractModel = new ContractModel();
+        $rows = $contractModel->thisMonthCompany($userId, $filters, $perPage);
+
+        foreach ($rows as &$r) {
+            $r['contract_type_label'] = \label_contract_type($r['contract_type'] ?? null);
+        }
+
+        return [
+            'contracts' => $rows,
+            'pager'     => $contractModel->pager,
+            'q'         => $filters['q'],
+            'per_page'  => $perPage,
+        ];
+    }
+
+
     // 업체 관리 리스트 메모 모달
     public function getCompanyById(int $id, int $userId)
     {
