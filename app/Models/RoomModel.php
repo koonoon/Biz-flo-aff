@@ -151,6 +151,7 @@ class RoomModel extends Model
         // 상주 업체만, 공실도 포함
         if (!empty($filters['company_occupancy']) && strtoupper($filters['company_occupancy']) === 'Y') {
             $builder->groupStart()
+                ->where('ci.company_status !=', 9) // 삭제 업체 제외
                 ->where('ci.company_occupancy', 'Y')  // 상주 업체
                 ->orWhere('ci.id IS NULL')            // 공실
             ->groupEnd();
@@ -208,6 +209,15 @@ class RoomModel extends Model
         return $this->where('room_status', 'E') // 사용 가능한 룸만
                     ->where('user_id', $userId)
                     ->findAll();
+    }
+
+    // 상주 업체 정보 삭제 시 룸 공실로 전환
+    public function markVacant(int $roomId, string $vacantCode = 'E'): bool
+    {
+        return (bool) $this->update($roomId, [
+            'room_status' => $vacantCode,
+            'updated_at'  => date('Y-m-d H:i:s'),
+        ]);
     }
 
 }

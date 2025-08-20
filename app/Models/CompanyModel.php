@@ -28,9 +28,12 @@ class CompanyModel extends Model
         'resident_back',
         'memo',
         'created_at',
-        'updated_at'
+        'updated_at',
+        'deleted_at'
     ];
     public $timestamps = false;
+    protected $useSoftDeletes = true;     
+    protected $deletedField   = 'deleted_at';
 
     // 비상주 업체 목록
     public function getVirtualCompanyList(array $search = [], string $sort = 'company_info.id', string $order = 'DESC', int $perPage = 10, ?int $userId = null)
@@ -86,6 +89,8 @@ class CompanyModel extends Model
             ->where('contract.contract_type', null)
             ->orWhereNotIn('contract.contract_type', ['5', '6'])
             ->groupEnd();
+        
+        $builder->where('company_info.company_status !=', 9);
 
         $builder->where('company_info.company_occupancy', 'N'); // 비상주인 업체만 노출
 
@@ -155,11 +160,14 @@ class CompanyModel extends Model
         try {
             // 호수 중복 체크
             if (!empty($company['company_room'])) {
-                $dup = $this->builder() 
+                $dup = $this->builder()
                     ->select('id')
                     ->where('user_id', $company['user_id'])
                     ->where('company_room', $company['company_room'])
-                    ->where('company_status !=', '5') 
+                    ->where('deleted_at', null)             
+                    ->groupStart()
+                        ->where('company_status !=', 9)       // 삭제 처리된 업체 제외
+                    ->groupEnd()
                     ->get(1)->getRowArray();
 
                 if ($dup) {
@@ -220,7 +228,9 @@ class CompanyModel extends Model
             ->get()->getResultArray();
 
         // 3) 계약 목록 (필터 적용)
-        $cqb = $this->db->table('contract_info')->where('company_id', $id);
+        $cqb = $this->db->table('contract_info')
+                ->where('company_id', $id)
+                ->where('contract_type !=', 9);
         if ($contractStatus !== null && $contractStatus !== '') {
             $cqb->where('contract_type', $contractStatus);
         }
@@ -433,6 +443,7 @@ class CompanyModel extends Model
         // 3) 계약 목록 (+ 상태 필터)
         $qb = $this->db->table('contract_info')
             ->where('company_id', $companyId)
+            ->where('contract_type !=', 9)
             ->orderBy('contract_id', 'ASC');
 
         if (!empty($status)) {
@@ -629,6 +640,10 @@ class CompanyModel extends Model
             $this->where('company_info.user_id', $userId);
         }
 
+         $this->groupStart()
+            ->where('company_info.company_status !=', 9)
+            ->groupEnd();
+
         // 종료 계약 제외(규칙에 맞게 조정 가능)
         $this->where('ci.contract_type !=', 5);
 
@@ -722,6 +737,10 @@ class CompanyModel extends Model
         if (!is_null($userId)) {
             $builder->where('company_info.user_id', $userId);
         }
+
+        $builder->groupStart()
+            ->where('company_info.company_status !=', 9)
+            ->groupEnd();
 
         // 검색 조건
         $kw = trim((string)$keyword);
@@ -827,6 +846,10 @@ class CompanyModel extends Model
         if (!is_null($userId)) {
             $builder->where('company_info.user_id', $userId);
         }
+
+        $builder->groupStart()
+            ->where('company_info.company_status !=', 9)
+            ->groupEnd();
 
         // 검색 조건
         $kw = trim((string) $keyword);
@@ -1111,5 +1134,43 @@ class CompanyModel extends Model
             $db->transRollback();
             return ['ok'=>false, 'message'=>$e->getMessage()];
         }
+    }
+
+    // 비상주 업체 정보 삭제
+    public function companyVirtualDelete(int $companyId, int $userId, string $now): bool
+    {
+        return (bool) $this->where('id', $companyId)
+            ->where('user_id', $userId)
+            ->where('deleted_at', null)
+            ->set(['company_status'=>9, 'deleted_at'=> $now])
+            ->update();
+    }
+
+    // 본인 소유 룸 확인
+    public function getActiveOwned(int $id, int $userId): ?array
+    {
+        return $this->where('id', $id)
+            ->where('user_id', $userId)
+            ->where('deleted_at', null)
+            ->first();
+    }
+
+    // 상주 업체 정보 삭제
+    public function softDeleteById(int $id): bool
+    {
+        return (bool) $this->update($id, [
+            'company_status' => 9,
+            'deleted_at'     => date('Y-m-d H:i:s'),
+            'updated_at'     => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    // 룸 연결 해제
+    public function detachRoom(int $id): bool
+    {
+        return (bool) $this->update($id, [
+            'room_id'    => null,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ]);
     }
 }

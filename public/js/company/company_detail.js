@@ -28,7 +28,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 계약 필터 잠금(선택)
     if (contractFilterWrap) {
-      contractFilterWrap.classList.toggle('op-5', isEditing);
       if (contractFilterSelect) contractFilterSelect.disabled = isEditing;
       if (contractFilterBtn)    contractFilterBtn.disabled    = isEditing;
     }

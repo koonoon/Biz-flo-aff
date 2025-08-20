@@ -579,4 +579,64 @@ class CompanyService
         // 저장
         return $this->companyModel->importResideFromParsed($parsed, $userId);
     }
+
+    // 비상주 업체 정보 삭제
+    public function companyVirtualDelete(int $companyId, int $userId): bool
+    {
+        $model = new CompanyModel();
+        $row   = $model->where('id', $companyId)
+                       ->where('user_id', $userId)
+                       ->first();
+        if (!$row) return false;
+
+        $db = Database::connect();
+        $db->transStart();
+
+        $ok = $model->companyVirtualDelete($companyId, $userId, date('Y-m-d H:i:s'));
+
+        $db->transComplete();
+        return $ok && $db->transStatus();
+    }
+
+    // 상주 업체 정보 삭제
+    public function companyResideDelete(int $companyId, int $userId): bool
+    {
+        $db = db_connect();
+        $db->transBegin();
+
+        try {
+            $companyModel = new CompanyModel($db);
+            $roomModel    = new RoomModel($db);
+
+            // 1) 대상 조회
+            $company = $companyModel->getActiveOwned($companyId, $userId);
+            if (!$company) {
+                throw new \RuntimeException('대상 업체가 없습니다.');
+            }
+
+            // 2) 업체 정보 삭제
+            if (!$companyModel->softDeleteById($companyId)) {
+                throw new \RuntimeException('업체 삭제 처리 실패');
+            }
+
+            // 3) 상주(Y) + room_id 있으면 공실 처리 후 룸 연결 해제
+            if (($company['company_occupancy'] ?? '') === 'Y') {
+                $roomId = (int)($company['room_id'] ?? 0);
+                if ($roomId > 0) {
+                    $vacant = 'E'; // 공실 로 교체
+                    if (!$roomModel->markVacant($roomId, $vacant)) {
+                        throw new \RuntimeException('룸 공실 전환 실패');
+                    }
+                }
+                $companyModel->detachRoom($companyId);
+            }
+
+            $db->transCommit();
+            return true;
+        } catch (\Throwable $e) {
+            log_message('error', 'deleteResideCompany failed: '.$e->getMessage());
+            $db->transRollback();
+            return false;
+        }
+    }
 }
