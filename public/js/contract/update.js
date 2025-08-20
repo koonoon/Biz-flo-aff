@@ -60,6 +60,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
   $(document).on('shown.bs.modal', '#modalReContract', function () {
     setupDateInputs(this);
+
+    // 전자계약(E) 선택시에만 파일 업로드 노출
+    (function bindDocumentFileToggle() {
+      const select = document.getElementById('document_type');
+      const fileInput = document.getElementById('document_file');
+      if (!select || !fileInput) return;
+
+      const toggle = () => {
+        if (select.value === 'E') {
+          fileInput.style.display = 'block';
+        } else {
+          fileInput.style.display = 'none';
+          fileInput.value = ''; // 숨길 때 파일 선택 초기화
+        }
+      };
+
+      toggle();
+      select.removeEventListener('change', toggle); 
+      select.addEventListener('change', toggle);
+    })();
   });
 
   if (form) {

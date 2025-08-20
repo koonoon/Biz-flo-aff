@@ -257,7 +257,7 @@ class CompanyController extends BaseController
         $uploadedPath = null;
         $documentFile = $this->request->getFile('document_file');
         if ($documentFile && $documentFile->isValid() && !$documentFile->hasMoved()) {
-            $uploadedPath = $fileHandler->uploadFile($documentFile, 'biz_no', ['jpg','jpeg','png','pdf'], 1024);
+            $uploadedPath = $fileHandler->uploadFile($documentFile, 'biz_contract', ['jpg','jpeg','png','pdf'], 1024);
             if ($uploadedPath === false) {
                 return redirect()->back()->withInput()->with('error', '파일 업로드 실패');
             }

@@ -107,7 +107,7 @@ class CompanyService
         if ($documentFile && $documentFile->isValid() && ! $documentFile->hasMoved()) {
             $uploadedPath = (new FileHandler())->uploadFile(
                 $documentFile,
-                'biz_no',
+                'biz_contract',
                 ['jpg', 'jpeg', 'png', 'pdf'],
                 1024
             );
@@ -326,9 +326,15 @@ class CompanyService
         $contracts = [];
         $contractsPost = $post['contracts'] ?? [];
         if (is_array($contractsPost)) {
-            foreach ($contractsPost as $row) {
+            $request = service('request');
+            $fh = new \App\Libraries\FileHandler();
+            foreach ($contractsPost as $i => $row) {
                 $rowId = isset($row['id']) ? (int)$row['id'] : 0;
                 if ($rowId <= 0) continue;
+
+                $docType = clean_str_or_null($row['document_type'] ?? null);
+                $oldPath   = $row['document_file_old'] ?? null;       
+                $doReplace = ($row['document_replace'] ?? '0') === '1';
 
                 $payload = [
                     'id'                => $rowId,
@@ -344,9 +350,40 @@ class CompanyService
                     'sales_type'        => clean_str_or_null($row['sales_type']     ?? null),
                     'intro_money'       => to_int_or_null($row['intro_money']       ?? null),
                     'coalition_company' => clean_str_or_null($row['coalition_company'] ?? null),
-                    'document_type'     => clean_str_or_null($row['document_type']  ?? null),
+                    'document_type'     => $docType,
                     'updated_at'        => date('Y-m-d H:i:s'),
                 ];
+
+                $file = $request->getFile("contracts.$i.document_file");
+                $old  = $row['document_file_old'] ?? null;
+
+                if ($docType === 'P') {
+                    $file = $request->getFile("contracts.$i.document_file");
+                    if ($file && $file->isValid() && !$file->hasMoved()) {
+                        // 교체 확인(프론트 confirm OK)이고 기존 파일 있으면 삭제
+                        if ($doReplace && $oldPath) {
+                            (new FileHandler())->deleteFile($oldPath);
+                        }
+
+                        $saved = (new FileHandler())->uploadFile(
+                            $file,
+                            'biz_contract',                   // 저장 폴더
+                            ['jpg','jpeg','png','pdf'],       // 확장자
+                            1024                               // KB
+                        );
+                        if ($saved !== false) {
+                            $payload['document_file'] = $saved; // 새 경로 저장
+                        }
+                    }
+                    // 새 파일이 없고 교체도 아닌 경우엔 그대로 두기(필드 미설정)
+                } else {
+                    // 서면계약 → 다른 타입으로 변경됐으면 파일 유지/삭제 중 선택
+                    // 요구사항: 최신만 유지라면 보통 파일은 필요없으므로 삭제 권장
+                    if ($oldPath) {
+                        (new FileHandler())->deleteFile($oldPath);
+                    }
+                    $payload['document_file'] = null;  // DB에서 비우고 싶으면 이 줄 유지
+                }
                 // id는 유지하고 나머지는 null/'' 제거
                 $payload = array_filter(
                     $payload,
