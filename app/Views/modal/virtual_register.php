@@ -153,13 +153,13 @@
                             <!-- 계약서 -->
                             <div class="col-md-6 mb-3">
                                 <label for="document_type" class="tx-bold">계약서</label>
-                                <select class="form-control" name="document_type">
+                                <select class="form-control" name="document_type" id="document_type">
                                     <option value="">선택</option>
                                     <option value="E">전자계약</option>
                                     <option value="P">서면계약</option>
                                     <option value="N">미작성</option>
                                 </select>
-                                <input type="file" name="document_file">
+                                <input type="file" name="document_file" id="document_file" style="display: none;">
                             </div>
 
                             <!-- 매출 구분 -->
