@@ -90,6 +90,9 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
 
     // 상주 업체 정보 삭제
     $routes->post('company/reside-delete/(:num)', 'Company\CompanyController::companyResideDelete/$1');
+
+    // 계약 정보 선택 삭제
+    $routes->post('contract/delete', 'Contract\ContractController::deleteContracts');
 });
 
 // 404

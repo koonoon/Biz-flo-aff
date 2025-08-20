@@ -228,7 +228,9 @@ class CompanyModel extends Model
             ->get()->getResultArray();
 
         // 3) 계약 목록 (필터 적용)
-        $cqb = $this->db->table('contract_info')->where('company_id', $id);
+        $cqb = $this->db->table('contract_info')
+                ->where('company_id', $id)
+                ->where('contract_type !=', 9);
         if ($contractStatus !== null && $contractStatus !== '') {
             $cqb->where('contract_type', $contractStatus);
         }
@@ -441,6 +443,7 @@ class CompanyModel extends Model
         // 3) 계약 목록 (+ 상태 필터)
         $qb = $this->db->table('contract_info')
             ->where('company_id', $companyId)
+            ->where('contract_type !=', 9)
             ->orderBy('contract_id', 'ASC');
 
         if (!empty($status)) {

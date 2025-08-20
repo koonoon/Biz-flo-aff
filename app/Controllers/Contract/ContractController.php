@@ -196,5 +196,38 @@ class ContractController extends BaseController
     }
 
 
+    // 계약 정보 삭제
+    public function deleteContracts() 
+    {
+        $companyId = (int) $this->request->getPost('company_id');
+        $ids = (array) $this->request->getPost('delete_ids');
+        $userId = auth()->user()->id ?? null;
+        $from      = (string) $this->request->getPost('from');
+
+        if (!$userId || !$companyId) {
+            return redirect()->back()->with('save_result', '잘못된 요청입니다');
+        }
+
+        $service = new ContractService();
+        $result = $service->deleteContracts($companyId, $ids, (int)$userId);
+
+        // ✅ 출처별 상세 페이지 라우팅
+        switch ($from) {
+            case 'reside':
+                $detailUrl = site_url('company/reside-detail/' . $companyId);
+                break;
+            case 'virtual':
+                $detailUrl = site_url('company/detail/' . $companyId);
+                break;
+            default:
+                $detailUrl = site_url('company/detail/' . $companyId);
+                break;
+        }
+
+        $msg = $result['message'] ?? ($result['success'] ? '삭제되었습니다.' : '삭제 실패');
+        return redirect()
+        ->to($detailUrl)
+        ->with('delete_result', '선택한 계약이 삭제되었습니다.');
+    } 
 
 }

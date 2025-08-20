@@ -1,4 +1,3 @@
-// js/company/company_delete.js
 (function () {
   function ready(fn){ document.readyState !== 'loading' ? fn() : document.addEventListener('DOMContentLoaded', fn); }
 
@@ -12,7 +11,6 @@
      * --------------------------- */
     if (btn) {
       if (!hasModal) {
-        // 부트스트랩 모달이 없으면 confirm 2단계로 처리
         btn.addEventListener('click', function (e) {
           e.preventDefault();
           if (!confirm('업체목록에서 업체정보가 삭제됩니다. 삭제하시겠습니까?')) return;
