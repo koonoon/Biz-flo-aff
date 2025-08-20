@@ -12,7 +12,7 @@ class ContractModel extends Model
         'company_id', 'contract_day', 'start_contract', 'end_contract', 'contract_money', 
         'payment_method', 'payment_day', 'payment_receipt', 'contract_type', 'contract_month',
         'document_type', 'document_file', 'sales_type', 'intro_money', 'contract_id', 'receivable_date',
-        'coalition_company', 'end_reason', 'created_at', 'updated_at'
+        'coalition_company', 'end_reason', 'created_at', 'updated_at', 'deleted_at'
     ];
     public $timestamps = false;
 
@@ -128,7 +128,7 @@ class ContractModel extends Model
             ->select('company_info.company_type, COUNT(DISTINCT company_info.id) as total')
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
-            ->where('contract_info.contract_type !=', 5) // 종료 업체 제외
+            ->whereNotIn('contract_info.contract_type', [5, 9]) // 종료, 삭제 업체 제외
             ->groupBy('company_info.company_type')
             ->get();
 
@@ -156,7 +156,7 @@ class ContractModel extends Model
             ->select('company_info.company_occupancy, COUNT(DISTINCT company_info.id) as total')
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
-            ->where('contract_info.contract_type !=', 5) // 종료 업체 제외
+            ->whereNotIn('contract_info.contract_type', [5, 9]) // 종료, 삭제 업체 제외
             ->groupBy('company_info.company_occupancy')
             ->get();
 
@@ -272,5 +272,29 @@ class ContractModel extends Model
                 ->orderBy('contract_info.contract_day', 'DESC');
 
         return $builder->paginate($perPage, 'thismonth');
+    }
+
+    // 계약 정보 선택 삭제
+    public function deleteContracts(int $companyId, array $ids, string $now): bool
+    {
+        $db = $this->db;
+        $db->transBegin();
+
+        try {
+            $db->table($this->table)
+               ->where('company_id', $companyId)
+               ->whereIn('id', $ids)
+               ->update([
+                   'contract_type' => 9,
+                   'deleted_at'    => $now,
+               ]);
+
+            $db->transCommit();
+            return true;
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'softDeleteByIds: {err}', ['err' => $e->getMessage()]);
+            return false;
+        }
     }
 }

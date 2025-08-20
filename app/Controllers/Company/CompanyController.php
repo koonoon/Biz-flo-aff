@@ -577,4 +577,65 @@ class CompanyController extends BaseController
         }
         return $this->response->download($path, null);
     }
+
+    // 비상주 업체 정보 삭제
+    public function companyVirtualDelete(int $id)
+    {
+        $userId = auth()->user()->id ?? null;
+        if (!$userId || $id <= 0) {
+            return redirect()->back()->with('error','잘못된 요청입니다.');
+        }
+
+        $ok   = $this->companyService->companyVirtualDelete((int)$id, (int)$userId);
+        $from = (string) $this->request->getGet('from');   
+
+        // 삭제 후 이전 리스트 목록으로 돌아가기
+        $routeMap = [
+            'extension'  => 'company/extension',
+            'reside'     => 'company/reside',
+            'virtual'    => 'company/virtual',
+            'receivable' => 'company/receivable',
+            'terminated' => 'company/terminated',
+            'monthcont'  => 'company/monthcont',
+        ];
+
+        $sessionKey  = $from ? "{$from}_list_back" : null;
+        $defaultBack = isset($routeMap[$from]) ? site_url($routeMap[$from]) : site_url('company/virtual');
+        $back        = $sessionKey ? (session($sessionKey) ?? $defaultBack) : $defaultBack;
+
+        return $ok
+            ? redirect()->to($back)->with('delete_result', 'soft_deleted')
+            : redirect()->back()->with('error','삭제 처리에 실패했습니다.');
+    }
+
+    // 상주 업체 정보 삭제
+    public function companyResideDelete(int $id)
+    {
+        $userId = auth()->user()->id ?? null;
+        if (!$userId || $id <= 0) {
+            return redirect()->back()->with('error', '잘못된 요청입니다.');
+        }
+
+        $ok   = $this->companyService->companyResideDelete($id, $userId);
+        $from = (string) $this->request->getGet('from'); 
+
+        // 삭제 후 이전 리스트 목록으로 돌아가기
+        $routeMap = [
+            'extension'  => 'company/extension',
+            'reside'     => 'company/reside',
+            'virtual'    => 'company/virtual',
+            'receivable' => 'company/receivable',
+            'terminated' => 'company/terminated',
+            'monthcont'  => 'company/monthcont',
+        ];
+        $sessionKey  = $from ? "{$from}_list_back" : null;
+        $defaultBack = isset($routeMap[$from]) ? site_url($routeMap[$from]) : site_url('company/reside');
+        $back        = $sessionKey ? (session($sessionKey) ?? $defaultBack) : $defaultBack;
+
+        return $ok
+            ? redirect()->to($back)->with('delete_result', 'soft_deleted')
+            : redirect()->back()->with('error', '삭제 처리에 실패했습니다.');
+    }
+
+
 }

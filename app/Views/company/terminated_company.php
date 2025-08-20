@@ -90,7 +90,7 @@
                                     ? site_url("company/reside-detail/{$companyId}")
                                     : site_url("company/detail/{$companyId}");
                                 ?>
-                            <a href="<?= site_url('company/detail/'.$row['company_id']) . '?from=terminated' ?>" class="d-block">
+                            <a href="<?= esc($detailUrl) . '?from=terminated' ?>" class="d-block">
                                 <?= $companyName ?>
                             </a>
                         </td>
