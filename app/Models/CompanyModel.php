@@ -84,12 +84,13 @@ class CompanyModel extends Model
             $builder->where('company_info.user_id', $userId); 
         }
 
-        //계약상태가 미수, 종료는 비노출
+        // 계약상태가 미수, 종료는 비노출
         $builder->groupStart()
             ->where('contract.contract_type', null)
             ->orWhereNotIn('contract.contract_type', ['5', '6'])
             ->groupEnd();
         
+        // 삭제업체 비노출
         $builder->where('company_info.company_status !=', 9);
 
         $builder->where('company_info.company_occupancy', 'N'); // 비상주인 업체만 노출
@@ -309,7 +310,7 @@ class CompanyModel extends Model
                 if (!$existing) {
                     throw new \RuntimeException("권한 없는 계약 수정 시도: {$rowId}");
                 }
-
+                
                 $payload = [
                     'contract_type'     => $row['contract_type']     ?? null,
                     'contract_day'      => $row['contract_day']      ?? null,
@@ -326,6 +327,9 @@ class CompanyModel extends Model
                     'document_type'     => $row['document_type']     ?? null,
                     'updated_at'        => date('Y-m-d H:i:s'),
                 ];
+                if (array_key_exists('document_file', $row)) {
+                    $payload['document_file'] = $row['document_file']; 
+                }
                 // 미수(6)로 변경될 때 미수 등록일 설정
                 $oldType = (int) ($existing['contract_type'] ?? 0);
                 $newType = isset($row['contract_type']) ? (int) $row['contract_type'] : $oldType;
@@ -640,12 +644,13 @@ class CompanyModel extends Model
             $this->where('company_info.user_id', $userId);
         }
 
+        // 삭제 업체 제외
          $this->groupStart()
             ->where('company_info.company_status !=', 9)
             ->groupEnd();
 
-        // 종료 계약 제외(규칙에 맞게 조정 가능)
-        $this->where('ci.contract_type !=', 5);
+        // 종료, 삭제 계약 제외
+        $this->whereNotIn('ci.contract_type', [5,9]);
 
         // 기간(종료일) 필터
         if (!empty($filters['start_range'])) {
@@ -738,6 +743,7 @@ class CompanyModel extends Model
             $builder->where('company_info.user_id', $userId);
         }
 
+        // 삭제 업체 제외
         $builder->groupStart()
             ->where('company_info.company_status !=', 9)
             ->groupEnd();
@@ -846,7 +852,8 @@ class CompanyModel extends Model
         if (!is_null($userId)) {
             $builder->where('company_info.user_id', $userId);
         }
-
+        
+        // 삭제 업체 제외
         $builder->groupStart()
             ->where('company_info.company_status !=', 9)
             ->groupEnd();

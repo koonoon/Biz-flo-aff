@@ -63,6 +63,8 @@ class ContractModel extends Model
         $builder = \Config\Database::connect()->table('contract_info')
             ->select('COALESCE(SUM(contract_info.contract_money), 0) AS total')
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
+            ->where('company_info.company_status !=', 9)    // 삭제 업체 제외
+            ->where('contract_info.contract_type !=', 9)    // 삭제 계약 제외
             ->where('company_info.user_id', $userId);
 
         switch ($period) {
@@ -102,6 +104,8 @@ class ContractModel extends Model
             ->whereIn('contract_info.contract_type', [1, 2]) // 신규, 이전 계약만
             ->where('contract_info.contract_day >=', $start)
             ->where('contract_info.contract_day <=', $end)
+            ->where('company_info.company_status !=', 9)  // 삭제 업체 제외
+            ->where('contract_info.contract_type !=',9)  // 삭제 계약 제외
             ->get()->getRow('cnt');
     }
 
@@ -113,6 +117,8 @@ class ContractModel extends Model
             ->join('company_info', 'company_info.id = contract_info.company_id')
             ->where('company_info.user_id', $userId)
             ->where('company_info.company_occupancy', $occupancy)
+            ->where('company_info.company_status !=', 9)  // 삭제 업체 제외
+            ->where('contract_type !=', 9)  // 삭제 계약 제외
             ->where('contract_type', 6) // 미수 상태
             ->where('YEAR(receivable_date)', date('Y'))
             ->where('MONTH(receivable_date)', date('m'))
@@ -128,7 +134,8 @@ class ContractModel extends Model
             ->select('company_info.company_type, COUNT(DISTINCT company_info.id) as total')
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
-            ->whereNotIn('contract_info.contract_type', [5, 9]) // 종료, 삭제 업체 제외
+            ->where('company_info.company_status !=', 9)  // 삭제 업체 제외
+            ->whereNotIn('contract_info.contract_type', [5, 9]) // 종료, 삭제 계약 제외
             ->groupBy('company_info.company_type')
             ->get();
 
@@ -156,6 +163,7 @@ class ContractModel extends Model
             ->select('company_info.company_occupancy, COUNT(DISTINCT company_info.id) as total')
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->where('company_info.user_id', $userId)
+            ->where('company_info.company_status !=', 9)  // 삭제 업체 제외
             ->whereNotIn('contract_info.contract_type', [5, 9]) // 종료, 삭제 업체 제외
             ->groupBy('company_info.company_occupancy')
             ->get();
@@ -182,7 +190,8 @@ class ContractModel extends Model
         return $this->select('DISTINCT contract_info.id')
             ->join('company_info', 'company_info.id = contract_info.company_id')
             ->where('company_info.user_id', $userId)
-            ->where('contract_info.contract_type', 3)
+            ->where('contract_info.contract_type', 3)  // 연장 계약 존재하는 업체
+            ->where('company_info.company_status !=', 9)  // 삭제 업체 제외
             ->where('company_info.company_occupancy', $occupancy)
             ->where('YEAR(contract_info.contract_day)', date('Y'))
             ->where('MONTH(contract_info.contract_day)', date('m'))
@@ -206,7 +215,9 @@ class ContractModel extends Model
             ->join('company_info ci', 'ci.id = c.company_id', 'inner')
             ->where('ci.user_id', $userId)
             ->where('DATE(c.end_contract) <=', $baseDate)
-            ->whereNotIn('c.contract_type', [5, 6])
+            ->where('ci.company_status !=',9)  // 삭제 업체 제외
+            ->where('c.contract_type !=',9)    // 삭제 계약 제외
+            ->whereNotIn('c.contract_type', [5, 6]) // 종료, 미수 계약 제외
             ->groupBy('ci.company_occupancy')
             ->get()->getResultArray();
 
@@ -255,7 +266,8 @@ class ContractModel extends Model
             ->join('room_info', 'room_info.id = company_info.room_id', 'left')
             ->join('company_staff', 'company_staff.company_id = company_info.id', 'left')
             ->where('company_info.user_id', $userId)
-            ->whereIn('contract_info.contract_type', [1, 2]);
+            ->whereIn('contract_info.contract_type', [1, 2])
+            ->where('company_info.company_status !=', 9);       // 삭제 업체 제외
 
         //  검색 (담당자/대표자/사업자명/호수) 
         $q = trim((string)($filters['q'] ?? ''));
