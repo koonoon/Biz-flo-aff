@@ -1,6 +1,9 @@
 <?= $this->extend('layouts/main_layout'); ?>
 <!-- 레이아웃을 확장 -->
 
+<?= $this->section('style_add'); ?>
+<link rel="stylesheet" href="<?= base_url('css/dashboard.css'); ?>">
+<?= $this->endSection() ?>
 <?= $this->section('content'); ?>
 <!-- content 섹션을 시작 -->
 
