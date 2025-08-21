@@ -65,7 +65,7 @@
             <p class="text-center mb-2">엑셀 파일 내 데이터 형식이 올바르지 않습니다.</p>
 
             <!-- 시트1 오류 표시 영역 -->
-            <div id="sheet1ErrorBlock">
+            <div id="sheet1ErrorBlock" class="excel_error">
                 <label class="small text-muted d-block mb-2">시트1 (업체정보)</label>
                 <ul id="excelDataErrorListSheet1" class="text-left small mb-3">
                     <?php foreach ($errCompany as $e): ?>
@@ -75,7 +75,7 @@
             </div>
 
             <!-- 시트2 오류 표시 영역 -->
-            <div id="sheet2ErrorBlock">
+            <div id="sheet2ErrorBlock" class="excel_error">
                 <label class="small text-muted d-block mb-2">시트2 (계약정보)</label>
                 <ul id="excelDataErrorListSheet2" class="text-left small mb-3">
                     <?php foreach ($errContract as $e): ?>
