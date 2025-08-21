@@ -619,7 +619,7 @@ class CompanyController extends BaseController
     // 상주 엑셀 양식 다운로드
     public function downloadTemplateReside(): ResponseInterface
     {
-        $path = FCPATH.'assets/templates/reside_company_template.xlsx';
+        $path = FCPATH.'assets/templates/공유오피스_상주_업체목록_등록_양식.xlsx';
         if (!is_file($path)) {
             return redirect()->back()->with('error', '양식 파일을 찾을 수 없습니다.');
         }
