@@ -369,22 +369,18 @@ class CompanyService
                             $file,
                             'biz_contract',                   // 저장 폴더
                             ['jpg','jpeg','png','pdf'],       // 확장자
-                            1024                               // KB
+                            4096                               // KB
                         );
                         if ($saved !== false) {
                             $payload['document_file'] = $saved; // 새 경로 저장
                         }
                     }
-                    // 새 파일이 없고 교체도 아닌 경우엔 그대로 두기(필드 미설정)
                 } else {
-                    // 서면계약 → 다른 타입으로 변경됐으면 파일 유지/삭제 중 선택
-                    // 요구사항: 최신만 유지라면 보통 파일은 필요없으므로 삭제 권장
                     if ($oldPath) {
                         (new FileHandler())->deleteFile($oldPath);
                     }
-                    $payload['document_file'] = null;  // DB에서 비우고 싶으면 이 줄 유지
+                    $payload['document_file'] = null;
                 }
-                // id는 유지하고 나머지는 null/'' 제거
                 $payload = array_filter(
                     $payload,
                     fn($k) => $k === 'id' || ($payload[$k] !== null && $payload[$k] !== ''),

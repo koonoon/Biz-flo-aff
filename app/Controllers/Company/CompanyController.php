@@ -140,14 +140,17 @@ class CompanyController extends BaseController
     // 비상주 업체 정보 수정
     public function updateVirtual($id)
     {
-        $post    = $this->request->getPost();
-        // 담당자 파싱
+        helper('text');
+
+        $post = $this->request->getPost();
+
+        // 담당자 파싱 
         $staffs = [];
         foreach ($post as $key => $value) {
             if (preg_match('/^costaff_name_(\d+)$/', $key, $m)) {
                 $i = (int)$m[1];
                 $name = trim($post["costaff_name_$i"] ?? '');
-                if($name !== ''){
+                if ($name !== '') {
                     $staffs[] = [
                         'costaff_name'   => $name,
                         'costaff_email'  => $post["costaff_email_$i"]  ?? '',
@@ -156,7 +159,51 @@ class CompanyController extends BaseController
                 }
             }
         }
-        // 서비스에 전달
+
+        $contractsPost = $post['contracts'] ?? [];
+        $fileHandler   = new \App\Libraries\FileHandler();
+
+        if (is_array($contractsPost)) {
+            foreach ($contractsPost as $i => &$row) {
+                $docType   = $row['document_type']    ?? null;
+                $replace   = (int)($row['document_replace'] ?? 0);
+                $oldPath   = $row['document_file_old'] ?? null;
+
+                // 업로드된 파일 객체 
+                $file = $this->request->getFile("contracts.$i.document_file");
+
+                // 서면계약일 때만 업로드 허용
+                if ($docType === 'P' && $file && $file->isValid() && !$file->hasMoved()) {
+                    // 교체 의사 있으면 이전 파일 삭제
+                    if ($replace === 1 && $oldPath) {
+                        $fileHandler->deleteFile($oldPath);
+                    }
+                    // 업로드 (경로는 uploads/biz_contract/...)
+                    $uploaded = $fileHandler->uploadFile(
+                        $file,
+                        'biz_contract',
+                        ['jpg','jpeg','png','pdf'],
+                        4096 // KB
+                    );
+                    if ($uploaded !== false) {
+                        $row['document_file'] = $uploaded; // 모델까지 전달
+                    }
+                } else {
+                    if ($docType === 'P') {
+                        // 서면유지 + 새 업로드 X → 기존 파일 유지
+                        if (!empty($oldPath)) {
+                            $row['document_file'] = $oldPath;
+                        }
+                    } else {
+                        $row['document_file'] = null;
+                        // 기존 파일까지 지우려면 아래 주석 해제
+                        // if (!empty($oldPath)) $fileHandler->deleteFile($oldPath);
+                    }
+                }
+            }
+            unset($row);
+        }
+
         $payload = [
             'company' => [
                 'company_name'        => $post['company_name']        ?? null,
@@ -171,19 +218,20 @@ class CompanyController extends BaseController
                 'memo'                => $post['memo']                ?? null,
                 'updated_at'          => date('Y-m-d H:i:s'),
             ],
-            'staffs'   => $staffs,
+            'staffs'      => $staffs,
             'contractTop' => [
-                'contract_type' => $post['contract_type'] ?? null, 
+                'contract_type' => $post['contract_type'] ?? null,
             ],
-            'contracts'        => $post['contracts'] ?? [],
+            'contracts'   => $contractsPost,
         ];
 
-        $ok = $this->companyService->updateVirtual($id, $payload);
+        $ok = $this->companyService->updateVirtual((int)$id, $payload);
 
         return $ok
-            ? redirect()->to("/company/detail/{$id}")->with('save_result','success')
-            : redirect()->back()->withInput()->with('save_result','fail');
+            ? redirect()->to("/company/detail/{$id}")->with('save_result', 'success')
+            : redirect()->back()->withInput()->with('save_result', 'fail');
     }
+
 
     // 상주 / 비상주 상세페이지 계약부분 필터링
     public function getFilteredContracts(int $companyId)
