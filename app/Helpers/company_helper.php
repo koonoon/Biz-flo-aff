@@ -85,6 +85,28 @@ if (! function_exists('label_document_type')) {
     }
 }
 
+if (! function_exists('label_document_type_with_link')) {
+    function label_document_type_with_link(?string $code, ?string $filePath): string {
+        switch ($code) {
+            case 'E': return '전자계약';
+            case 'P': 
+                if ($filePath) {
+                    return '<a href="' . esc($filePath) . '" target="_blank">서면계약</a>';
+                }
+                return '서면계약';
+            case 'N': return '미작성';
+            default:  return '-';
+        }
+    }
+}
+
+if (! function_exists('public_doc_url')) {
+    function public_doc_url(?string $storedPath): ?string {
+        if (!$storedPath) return null;                       // ex) 'biz_contract/xxx.png'
+        return base_url('uploads/' . ltrim($storedPath, '/'));// → 절대 URL
+    }
+}
+
 if (! function_exists('short_memo')) {
     function short_memo(?string $memo, int $limit = 16): string {
         $memo = trim((string)$memo);

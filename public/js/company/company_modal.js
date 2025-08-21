@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-
    // 날짜 타이핑 입력 시 년도 4자리까지만
   function setupDateInputs(root) {
     const fields = root.querySelectorAll(
@@ -162,6 +161,27 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#modalCancelConfirm').modal('show');
       });
     }
+
+    // 전자계약(E) 선택시에만 파일 업로드 노출
+    (function bindDocumentFileToggle() {
+      const select = document.getElementById('document_type');
+      const fileInput = document.getElementById('document_file');
+      if (!select || !fileInput) return;
+
+      const toggle = () => {
+        if (select.value === 'E') {
+          fileInput.style.display = 'block';
+        } else {
+          fileInput.style.display = 'none';
+          fileInput.value = ''; // 숨길 때 파일 선택 초기화
+        }
+      };
+
+      toggle();
+      select.removeEventListener('change', toggle); 
+      select.addEventListener('change', toggle);
+    })();
+
   });
 
   // ✅ "아니오" 클릭 시 등록 모달 다시 열기

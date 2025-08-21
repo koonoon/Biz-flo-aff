@@ -80,11 +80,13 @@
 
                 <div class="col-sm-6 form-group">
                 <label>계약서</label>
-                <select name="document_type" class="form-control">
+                <select name="document_type" class="form-control" id="document_type">
                     <option value="">선택</option>
-                    <option value="전자계약">전자계약</option>
-                    <option value="서면계약">서면계약</option>
+                    <option value="E">전자계약</option>
+                    <option value="P">서면계약</option>
+                    <option value="N">미작성</option>
                 </select>
+                <input type="file" name="document_file" id="document_file" style="display: none;">
                 </div>
 
                 <div class="col-sm-6 form-group">

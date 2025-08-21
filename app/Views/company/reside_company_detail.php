@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main_layout'); ?>
 <?= $this->section('content'); ?>
 <?php helper('company'); ?>
-<form id="formUpdateCompany" method="post" action="<?= site_url('company/reside-update/' . $company['id']) ?>">
+<form id="formUpdateCompany" method="post" action="<?= site_url('company/reside-update/' . $company['id']) ?>" enctype="multipart/form-data">
     <?= csrf_field() ?>
     <div class="br-pagebody pd-x-20 pd-sm-x-30" data-save-result="<?= session('save_result') ?>" data-delete-result="<?= esc(session('delete_result') ?? '') ?>">
         <div class="br-section-wrapper">
@@ -306,6 +306,7 @@
                             <th>중개수수료</th>
                             <th>제휴지점</th>
                             <th>계약서</th>
+                            <th class="edit-mode d-none">파일첨부</th>
                             <th>선택</th>
                         </tr>
                     </thead>
@@ -329,7 +330,19 @@
                             <td><?= esc(label_sales_type($contract['sales_type'] ?? null)) ?></td>
                             <td><?= number_format($contract['intro_money']) ?></td>
                             <td><?= esc($contract['coalition_company']) ?></td>
-                            <td><?= esc(label_document_type($contract['document_type'] ?? null)) ?></td>
+                            <td>
+                                <?php
+                                $docType = $contract['document_type'] ?? null;
+                                $url = public_doc_url($contract['document_file'] ?? null);
+                                ?>
+
+                                <?php if ($docType === 'P' && $url): ?>
+                                <a href="<?= esc($url) ?>" target="_blank" rel="noopener">서면계약</a>
+                                <?php else: ?>
+                                <?= esc(label_document_type($docType)) ?>
+                                <?php endif; ?>
+                            </td>
+                            
                             <td><input type="checkbox" disabled></td>
                         </tr>
                         <?php endforeach; ?>
@@ -417,12 +430,50 @@
                                     class="form-control form-control-sm" value="<?= esc($c['coalition_company']) ?>">
                             </td>
                             <td>
-                                <select name="contracts[<?= $i ?>][document_type]" class="form-control form-control-sm">
+                                <select name="contracts[<?= $i ?>][document_type]" class="form-control form-control-sm doc-type-select">
                                     <option value="E" <?= $c['document_type']=='E'?'selected':'' ?>>전자계약</option>
                                     <option value="P" <?= $c['document_type']=='P'?'selected':'' ?>>서면계약</option>
                                     <option value="N" <?= $c['document_type']=='N'?'selected':'' ?>>미작성</option>
                                 </select>
                             </td>
+                            <td class="text-center">
+                                <div class="file-attach-area <?= ($c['document_type']=='P' ? '' : 'd-none') ?>"
+                                    data-existing="<?= !empty($c['document_file']) ? '1' : '0' ?>">
+
+                                    <!-- 기존 파일 경로 -->
+                                    <input type="hidden"
+                                        name="contracts[<?= $i ?>][document_file_old]"
+                                        value="<?= esc($c['document_file'] ?? '') ?>">
+
+                                    <!-- 교체 의사 -->
+                                    <input type="hidden"
+                                        name="contracts[<?= $i ?>][document_replace]"
+                                        value="0">
+
+                                    <!-- + 버튼 -->
+                                    <label class="btn btn-outline-secondary btn-sm mb-0">
+                                    +
+                                    <input type="file"
+                                            class="d-none contract-file-input"
+                                            name="contracts[<?= $i ?>][document_file]"
+                                            accept=".jpg,.jpeg,.png,.pdf"
+                                            <?= ($c['document_type']=='P' ? '' : 'disabled') ?>>
+                                    </label>
+
+                                    <!-- 선택된 파일명 -->
+                                    <span class="text-muted small ms-1 selected-file-name">
+                                    <?php if (!empty($c['document_file'])): ?>
+                                        <?= esc(basename($c['document_file'])) ?>
+                                    <?php endif; ?>
+                                    </span>
+
+                                    <!-- 기존 파일 보기 -->
+                                    <?php if (!empty($c['document_file']) && ($url = public_doc_url($c['document_file']))): ?>
+                                    <a href="<?= esc($url) ?>" target="_blank" rel="noopener" class="btn btn-link btn-sm">보기</a>
+                                    <?php endif; ?>
+                                </div>
+                            </td>
+
                             <td>
                                 <input type="checkbox" name="delete_ids[]" value="<?= esc($c['id']) ?>" form="formDeleteContracts" <?= ($i === 0 ? 'disabled' : '') ?>>
                             </td>
@@ -447,6 +498,33 @@
   <input type="hidden" name="company_id" value="<?= esc($company['id']) ?>">
   <input type="hidden" name="from" value="<?= esc($from ?? '') ?>">
 </form>
+
+<!-- 파일 교체 확인 모달 -->
+<div class="modal fade" id="modalFileReplaceConfirm" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title">첨부파일 교체</h6>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2 small text-muted">기존 파일이 이미 등록되어 있습니다.</div>
+        <div class="border rounded p-2 mb-2">
+          <div class="small">기존 파일: <strong id="oldFileName">(없음)</strong></div>
+          <div class="small">새 파일: <strong id="newFileName">(선택됨)</strong></div>
+        </div>
+        <div>기존 파일을 삭제하고 <span class="font-weight-bold">새 파일로 교체</span>하시겠습니까?</div>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnFileReplaceCancel" data-dismiss="modal">취소</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnFileReplaceOk">확인</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <?= $this->include('modal/reside_contract_add') ?>
 <?= $this->include('modal/reside_contract_end') ?>
 <?= $this->include('modal/company_detail') ?>
@@ -462,5 +540,6 @@
 <script src="<?= base_url('js/contract/receivable_contract.js'); ?>"></script>
 <script src="<?= base_url('js/contract/filter.js'); ?>"></script>
 <script src="<?= base_url('js/contract/delete.js'); ?>"></script>
+<script src="<?= base_url('js/contract/image_upload.js'); ?>"></script>
 
 <?= $this->endSection(); ?>
