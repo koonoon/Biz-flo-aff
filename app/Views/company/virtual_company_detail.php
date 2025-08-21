@@ -1,7 +1,7 @@
 <?= $this->extend('layouts/main_layout'); ?>
 <?= $this->section('content'); ?>
 <?php helper('company'); ?>
-<form id="formUpdateCompany" method="post" action="<?= site_url('company/update/' . $company['id']) ?>">
+<form id="formUpdateCompany" method="post" action="<?= site_url('company/update/' . $company['id']) ?>" enctype="multipart/form-data">
   <?= csrf_field() ?>
 <div class="br-pagebody pd-x-20 pd-sm-x-30" data-save-result="<?= session('save_result') ?>" data-delete-result="<?= esc(session('delete_result') ?? '') ?>">
   <div class="br-section-wrapper">

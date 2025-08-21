@@ -24,17 +24,19 @@ class LoginController extends BaseLoginController
      */
     public function loginView()
     {
+        // 이미 로그인이라면 항상 대시보드로 (설정값 사용 X)
         if (auth()->loggedIn()) {
-            return redirect()->to(config('Auth')->loginRedirect());
+            return redirect()->to(site_url('dashboard'));
         }
 
-        /** @var Session $authenticator */
         $authenticator = auth('session')->getAuthenticator();
 
-        // If an action has been defined, start it up.
         if ($authenticator->hasAction()) {
             return redirect()->route('auth-action-show');
         }
+
+        // 💡 남아있는 remember-me 쿠키가 꼬였을 때를 대비해 로그인 화면 진입 시 한 번 정리
+        try { auth()->forget(); } catch (\Throwable $e) {}
 
         return $this->view(setting('Auth.views')['login']);
     }
