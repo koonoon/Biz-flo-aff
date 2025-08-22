@@ -336,6 +336,7 @@
                 <option value="V" <?= $c['payment_method']=='V'?'selected':'' ?>>방문카드</option>
                 <option value="S" <?= $c['payment_method']=='S'?'selected':'' ?>>스마트스토어</option>
                 <option value="J" <?= $c['payment_method']=='J'?'selected':'' ?>>자사몰</option>
+                <option value="O" <?= $c['payment_method']=='O'?'selected':'' ?>>외부결제</option>
               </select>
             </td>
             <td>
