@@ -158,7 +158,7 @@ if (! function_exists('xl_map_company_type')) {
 }
 if (! function_exists('xl_map_payment_method')) {
     function xl_map_payment_method($v): ?string {
-        return match(trim((string)$v)) { '자동이체'=>'A','카드'=>'C','계좌이체'=>'B','방문카드'=>'V','자사몰'=>'J','스마트스토어'=>'S', default=>null };
+        return match(trim((string)$v)) { '자동이체'=>'A','카드'=>'C','계좌이체'=>'B','방문카드'=>'V','자사몰'=>'J','스마트스토어'=>'S', '외부결제'=>'O', default=>null };
     }
 }
 if (! function_exists('xl_map_contract_type')) {
