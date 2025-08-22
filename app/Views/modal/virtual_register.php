@@ -119,6 +119,7 @@
                                     <option value="V">방문카드</option>
                                     <option value="S">스마트스토어</option>
                                     <option value="J">자사몰</option>
+                                    <option value="O">외부결제</option>
                                 </select>
                             </div>
 

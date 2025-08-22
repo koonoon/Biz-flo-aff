@@ -44,6 +44,7 @@ if (! function_exists('label_payment_method')) {
             'V' => '방문카드',
             'S' => '스마트스토어',
             'J' => '자사몰',
+            'O' => '외부결제',
         ];
         return $map[$code] ?? '-';
     }
