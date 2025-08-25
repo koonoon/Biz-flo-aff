@@ -902,19 +902,22 @@ class CompanyModel extends Model
         if (empty($roomsNorm)) return [];
         helper('excel');
 
-        $in     = implode(',', array_fill(0, count($roomsNorm), '?'));
-        $params = array_merge([$userId], $roomsNorm);
+        $roomsNorm = array_values(array_unique(array_map('xl_norm_room', $roomsNorm)));
+        $want = array_flip($roomsNorm); 
 
-        $sql = "SELECT company_room
-                  FROM {$this->table}
-                 WHERE user_id = ?
-                   AND REPLACE(REPLACE(company_room,' ',''),'호','') IN ($in)";
-
-        $rows = $this->db->query($sql, $params)->getResultArray();
+        $rows = $this->db->table($this->table)
+            ->select('company_room')
+            ->where('user_id', $userId)
+            ->where('deleted_at IS NULL', null, false) // 미삭제만
+            ->where('company_status !=', 9)            // 삭제 업체 제외
+            ->get()->getResultArray();
 
         $out = [];
         foreach ($rows as $r) {
-            $out[xl_norm_room($r['company_room'] ?? '')] = true;
+            $norm = xl_norm_room($r['company_room'] ?? '');
+            if ($norm !== '' && isset($want[$norm])) {
+                $out[$norm] = true;
+            }
         }
         return $out;
     }
@@ -931,8 +934,8 @@ class CompanyModel extends Model
         $contractModel = new ContractModel($this->db);
 
         $inserted       = 0;
-        $keyToId        = [];
-        $seenInFile     = [];
+        $keyToId        = [];   
+        $seenInFile     = []; 
         $errorsCompany  = [];
         $errorsContract = [];
 
@@ -1006,6 +1009,7 @@ class CompanyModel extends Model
 
             $this->db->transCommit();
             return ['ok' => true, 'inserted' => $inserted];
+
         } catch (\Throwable $e) {
             $this->db->transRollback();
             return ['ok' => false, 'message' => $e->getMessage()];
@@ -1033,8 +1037,8 @@ class CompanyModel extends Model
                 ->where('user_id', $userId)
                 ->get()->getResultArray();
 
-            $roomMap     = [];
-            $roomMapNorm = [];
+            $roomMap     = []; 
+            $roomMapNorm = []; 
             foreach ($roomRows as $r) {
                 $raw = trim((string)$r['room_number']);
                 $roomMap[$raw] = (int)$r['id'];
@@ -1048,44 +1052,58 @@ class CompanyModel extends Model
             // 업체 저장
             foreach ($parsed['companies'] as $c) {
                 $rowNo       = $c['rowNo'];
-                $roomNumber  = trim((string)($c['roomNumber'] ?? ''));
-                $roomNumberN = xl_norm_room($roomNumber);
+                $roomNumber  = trim((string)($c['roomNumber'] ?? ''));   
+                $roomNumberN = xl_norm_room($roomNumber);              
 
                 if ($roomNumber === '') {
-                    $errorsCompany[] = ['row' => $rowNo, 'reason' => '룸번호 누락(시트1)'];
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>'룸번호 누락(시트1)'];
                     continue;
                 }
 
-                $roomId = $roomMap[$roomNumber]
+                $roomId = $roomMap[$roomNumber] 
                     ?? ($roomMapNorm[$roomNumberN] ?? null);
 
                 if (!$roomId) {
-                    $errorsCompany[] = ['row' => $rowNo, 'reason' => "룸번호 매칭 실패: {$roomNumber}"];
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>"룸번호 매칭 실패: {$roomNumber}"];
                     continue;
                 }
                 // 해당 룸에 이미 입주중인 업체가 있는지
                 $exists = $this->where('user_id', $userId)
-                    ->where('room_id', $roomId)
-                    ->groupStart()
-                    ->where('company_status', 1)            // 활성
-                    ->orWhere('company_occupancy', 'Y')     // 상주
-                    ->groupEnd()
-                    ->first();
+                   ->where('room_id', $roomId)
+                   ->where('deleted_at IS NULL', null, false)
+                   ->groupStart()
+                       ->where('company_status', 1)            // 활성
+                       ->orWhere('company_occupancy', 'Y')     // 상주
+                   ->groupEnd()
+                   ->first();
 
                 if ($exists) {
-                    $errorsCompany[] = ['row' => $rowNo, 'reason' => '중복: 해당 룸번호에 기존 업체가 존재'];
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>'중복: 해당 룸번호에 기존 업체가 존재'];
                     continue;
+                }
+
+                $activeCompanies = $db->table('company_info')
+                    ->select('id, company_room')
+                    ->where('user_id', $userId)
+                    ->where('deleted_at IS NULL', null, false) // 미삭제만
+                    ->where('company_status !=', 9)            // 상태 9(삭제표시) 제외
+                    ->get()->getResultArray();
+
+                $companyRoomNormMap = [];
+                foreach ($activeCompanies as $rc) {
+                    $norm = xl_norm_room($rc['company_room'] ?? '');
+                    if ($norm !== '') $companyRoomNormMap[$norm] = (int)$rc['id'];
                 }
 
                 // 방 자체가 이미 입주중 표시인지
                 $roomRow = $db->table('room_info')->select('room_status')
-                    ->where('id', $roomId)->get()->getRowArray();
+                            ->where('id', $roomId)->get()->getRowArray();
                 if (($roomRow['room_status'] ?? '') === 'F') {
-                    $errorsCompany[] = ['row' => $rowNo, 'reason' => '중복: 해당 룸번호는 현재 입주중(room_status=F)'];
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>'중복: 해당 룸번호는 현재 입주중(room_status=F)'];
                     continue;
                 }
                 if (isset($seenRoomIds[$roomId])) {
-                    $errorsCompany[] = ['row' => $rowNo, 'reason' => "중복: 동일 룸번호가 파일 내 여러 업체에 매핑됨"];
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>"중복: 동일 룸번호가 파일 내 여러 업체에 매핑됨"];
                     continue;
                 }
 
@@ -1097,7 +1115,7 @@ class CompanyModel extends Model
 
                 $companyId = $this->insert($companyData, true);
                 if (!$companyId) {
-                    $errorsCompany[] = ['row' => $rowNo, 'reason' => "회사 저장 실패(룸번호: {$roomNumber})"];
+                    $errorsCompany[] = ['row'=>$rowNo, 'reason'=>"회사 저장 실패(룸번호: {$roomNumber})"];
                     continue;
                 }
 
@@ -1128,7 +1146,7 @@ class CompanyModel extends Model
             foreach ($parsed['contracts'] as $ct) {
                 $companyId = $keyToCompanyId[$ct['key']] ?? null;
                 if (!$companyId) {
-                    $errorsContract[] = ['row' => $ct['rowNo'], 'reason' => '시트1과 업체 매칭 실패'];
+                    $errorsContract[] = ['row'=>$ct['rowNo'], 'reason'=>'시트1과 업체 매칭 실패'];
                     continue;
                 }
                 $ok = $contractModel->insert($ct['data'] + [
@@ -1136,20 +1154,21 @@ class CompanyModel extends Model
                     'created_at' => date('Y-m-d H:i:s'),
                 ], true);
                 if (!$ok) {
-                    $errorsContract[] = ['row' => $ct['rowNo'], 'reason' => '계약 저장 실패'];
+                    $errorsContract[] = ['row'=>$ct['rowNo'], 'reason'=>'계약 저장 실패'];
                 }
             }
 
             if ($errorsCompany || $errorsContract) {
                 $db->transRollback();
-                return ['ok' => false, 'errorsCompany' => $errorsCompany, 'errorsContract' => $errorsContract];
+                return ['ok'=>false, 'errorsCompany'=>$errorsCompany, 'errorsContract'=>$errorsContract];
             }
 
             $db->transCommit();
-            return ['ok' => true, 'inserted' => $inserted];
+            return ['ok'=>true, 'inserted'=>$inserted];
+
         } catch (\Throwable $e) {
             $db->transRollback();
-            return ['ok' => false, 'message' => $e->getMessage()];
+            return ['ok'=>false, 'message'=>$e->getMessage()];
         }
     }
 
