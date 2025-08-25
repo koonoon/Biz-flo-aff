@@ -153,6 +153,7 @@
                                 <td data-col="floor_no"><?= esc($company['floor_no'] ?? null) ?></td>
                                 <td data-col="security_deposit"><?= number_format($company['security_deposit'] ?? 0) ?></td>
                                 <td data-col="maintenance_fee"><?= number_format($company['maintenance_fee'] ?? 0) ?></td>
+
                                 <td><?= esc($company['costaff_name_1']) ?></td>
                                 <td><?= esc($company['costaff_name_2']) ?></td>
                                 <td><?= esc($company['costaff_name_3']) ?></td>

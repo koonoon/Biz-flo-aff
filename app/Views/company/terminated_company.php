@@ -155,6 +155,7 @@
                                 <td data-col="floor_no"><?= esc($row['floor_no']) ?></td>
                                 <td data-col="security_deposit"><?= number_format($row['security_deposit'] ?? 0) ?></td>
                                 <td data-col="maintenance_fee"><?= number_format($row['maintenance_fee'] ?? 0) ?></td>
+
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
