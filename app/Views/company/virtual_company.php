@@ -221,8 +221,10 @@
                 <td data-col="intro_money"><?= esc($company['intro_money']) ?></td>
                 <td data-col="coalition_company"><?= esc($company['coalition_company']) ?></td>
                 <td data-col="floor_no"><?= esc($company['floor_no']) ?></td>
-                <td data-col="security_deposit"><?= esc($company['security_deposit']) ?></td>
-                <td data-col="maintenance_fee"><?= esc($company['maintenance_fee']) ?></td>
+
+                <td data-col="security_deposit"><?= number_format($company['security_deposit'] ?? 0) ?></td>
+                <td data-col="maintenance_fee"><?= number_format($company['maintenance_fee'] ?? 0) ?></td>
+
                 <td data-col="document_type">
                   <?= esc(label_document_type($company['document_type'] ?? null)) ?>
                 </td>
