@@ -91,6 +91,7 @@
 
                 <div class="col-sm-6 mb-2">보증금: <?= number_format($company['security_deposit']) ?: '-' ?></div>
                 <div class="col-sm-6 mb-2">관리비: <?= number_format($company['maintenance_fee']) ?: '-' ?></div>
+
               </div>
             </div>
 
@@ -147,6 +148,7 @@
               <div class="form-group">
                 <label>관리비</label>
                 <input type="text" class="form-control" name="maintenance_fee" value="<?= number_format($company['maintenance_fee'] ?? 0) ?>">
+
               </div>
             </div>
           </div>
