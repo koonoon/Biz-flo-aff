@@ -40,17 +40,20 @@
                         'intro_money'        => '중개수수료',
                         'document_type'        => '계약서',
                         'coalition_company'     => '제휴지점',
+                        'floor_no'     => '층수',
+                        'security_deposit'     => '보증금',
+                        'maintenance_fee'     => '관리비',
                     ];
                     $defaultCheckedReside = ['room_number', 'room_type', 'room_status', 'company_name', 'company_occupancy', 'contract_type', 'start_contract', 'end_contract', 'contract_month', 'contract_money', 'memo', 'column_setting'];
                     ?>
                     <?php foreach ($columns as $key => $label): ?>
-                    <div class="col-6 mb-2">
-                        <label class="ckbox">
-                            <input type="checkbox" class="column-toggle" data-column="<?= esc($key) ?>"
-                                <?= in_array($key, $defaultCheckedReside) ? 'checked' : '' ?>>
-                            <span><?= esc($label) ?></span>
-                        </label>
-                    </div>
+                        <div class="col-6 mb-2">
+                            <label class="ckbox">
+                                <input type="checkbox" class="column-toggle" data-column="<?= esc($key) ?>"
+                                    <?= in_array($key, $defaultCheckedReside) ? 'checked' : '' ?>>
+                                <span><?= esc($label) ?></span>
+                            </label>
+                        </div>
                     <?php endforeach; ?>
                 </div>
             </div>
