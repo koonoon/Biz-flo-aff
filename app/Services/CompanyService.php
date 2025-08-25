@@ -31,7 +31,7 @@ class CompanyService
 
 
     //비상주 목록 페이지
-    public function getVirtualCompanyList(array $search, string $sort, string $order, int $perPage, ?int $userId):array
+    public function getVirtualCompanyList(array $search, string $sort, string $order, int $perPage, ?int $userId): array
     {
         $search['company_occupancy'] = $search['company_occupancy'] ?? 'N'; //업체 상태 비상주만
 
@@ -51,7 +51,7 @@ class CompanyService
         $companies = $this->companyModel->getVirtualCompanyList($search, $sortCol, $orderDir, $perPage, $userId);
         $pager = $this->companyModel->pager;
 
-        if(!$companies) {
+        if (!$companies) {
             return [[], $pager];
         }
 
@@ -73,7 +73,7 @@ class CompanyService
                     'email' => $row['costaff_email'] ?? '',
                     'mobile' => $row['costaff_mobile'] ?? '',
                 ];
-            } 
+            }
         }
 
         //조회한 담당자 최대 3명까지 컬럼 추가
@@ -81,9 +81,9 @@ class CompanyService
             $cid = (int)$company['company_id'];
             $list = $bucket[$cid] ?? [];
             for ($i = 0; $i < 3; $i++) {
-                $company['costaff_name_'.($i+1)]    = $list[$i]['name'] ?? '';
-                $company['costaff_email_'.($i+1)]    = $list[$i]['email'] ?? '';
-                $company['costaff_mobile_'.($i+1)]    = $list[$i]['mobile'] ?? '';
+                $company['costaff_name_' . ($i + 1)]    = $list[$i]['name'] ?? '';
+                $company['costaff_email_' . ($i + 1)]    = $list[$i]['email'] ?? '';
+                $company['costaff_mobile_' . ($i + 1)]    = $list[$i]['mobile'] ?? '';
             }
         }
         unset($company);
@@ -92,7 +92,7 @@ class CompanyService
     }
 
     // 비상주 업체 신규 등록
-     public function registerVirtual(array $post, ?UploadedFile $documentFile, int $userId): bool
+    public function registerVirtual(array $post, ?UploadedFile $documentFile, int $userId): bool
     {
         $companyModel  = new CompanyModel();
 
@@ -193,8 +193,8 @@ class CompanyService
         $staffs = $payload['staffs'] ?? [];
         $contracts = $payload['contracts'] ?? [];
         $contractTop = $payload['contractTop'] ?? ($payload['contract'] ?? []);
-        
-        return $model->updateVirtual (
+
+        return $model->updateVirtual(
             $companyId,
             $company,
             $staffs,
@@ -220,22 +220,25 @@ class CompanyService
         $data = [
             'company' => [
                 'user_id'             => auth()->user()->id,
-                'company_name'        => $post['company_name']        ?? '',
-                'company_type'        => $post['company_type']        ?? null,
+                'company_name'        => $post['company_name']         ?? '',
+                'company_type'        => $post['company_type']         ?? null,
                 'company_occupancy'   => 'Y',           // 상주
-                'company_room'        => $post['company_room']        ?? '',
-                'room_id'             => $post['room_id'],            
+                'company_room'        => $post['company_room']         ?? '',
+                'room_id'             => $post['room_id'],
                 'company_number'      => $companyNumber,
                 'company_status'      => '1',
-                'company_businessnum' => $post['company_businessnum'] ?? null,
+                'company_businessnum' => $post['company_businessnum']  ?? null,
                 'corporation_number'  => $post['corpororation_number'] ?? ($post['corporation_number'] ?? null),
-                'ceo_number'          => $post['ceo_number']          ?? null,
-                'ceo_name'            => $post['ceo_name']            ?? '',
-                'company_item'        => $post['company_item']        ?? null,
-                'company_industry'    => $post['company_industry']    ?? null,
-                'company_address'     => $post['company_address']     ?? null,
-                'resident_number'     => $post['resident_number']     ?? null,
-                'memo'                => $post['memo']                ?? null,
+                'ceo_number'          => $post['ceo_number']           ?? null,
+                'ceo_name'            => $post['ceo_name']             ?? '',
+                'company_item'        => $post['company_item']         ?? null,
+                'company_industry'    => $post['company_industry']     ?? null,
+                'company_address'     => $post['company_address']      ?? null,
+                'resident_number'     => $post['resident_number']      ?? null,
+                'floor_no'            => $post['floor_no']             ?? null,
+                'security_deposit'    => $post['security_deposit']     ?? null,
+                'maintenance_fee'     => $post['maintenance_fee']      ?? null,
+                'memo'                => $post['memo']                 ?? null,
                 'created_at'          => date('Y-m-d H:i:s'),
             ],
             'contract' => [
@@ -302,6 +305,9 @@ class CompanyService
             'company_item'        => clean_str_or_null($post['company_item']        ?? null),
             'company_industry'    => clean_str_or_null($post['company_industry']    ?? null),
             'company_address'     => clean_str_or_null($post['company_address']     ?? null),
+            'floor_no'            => clean_str_or_null($post['floor_no']     ?? null),
+            'security_deposit'    => clean_str_or_null($post['security_deposit']     ?? null),
+            'maintenance_fee'     => clean_str_or_null($post['maintenance_fee']     ?? null),
             'memo'                => clean_str_or_null($post['memo']                ?? null),
             'updated_at'          => date('Y-m-d H:i:s'),
         ];
@@ -333,7 +339,7 @@ class CompanyService
                 if ($rowId <= 0) continue;
 
                 $docType = clean_str_or_null($row['document_type'] ?? null);
-                $oldPath   = $row['document_file_old'] ?? null;       
+                $oldPath   = $row['document_file_old'] ?? null;
                 $doReplace = ($row['document_replace'] ?? '0') === '1';
 
                 $payload = [
@@ -345,7 +351,7 @@ class CompanyService
                     'contract_month'    => to_int_or_null($row['contract_month']    ?? null),
                     'contract_money'    => to_int_or_null($row['contract_money']    ?? null),
                     'payment_method'    => clean_str_or_null($row['payment_method'] ?? null),
-                    'payment_receipt'   => clean_str_or_null($row['payment_receipt']?? null),
+                    'payment_receipt'   => clean_str_or_null($row['payment_receipt'] ?? null),
                     'payment_day'       => clean_str_or_null($row['payment_day']    ?? null),
                     'sales_type'        => clean_str_or_null($row['sales_type']     ?? null),
                     'intro_money'       => to_int_or_null($row['intro_money']       ?? null),
@@ -368,7 +374,7 @@ class CompanyService
                         $saved = (new FileHandler())->uploadFile(
                             $file,
                             'biz_contract',                   // 저장 폴더
-                            ['jpg','jpeg','png','pdf'],       // 확장자
+                            ['jpg', 'jpeg', 'png', 'pdf'],       // 확장자
                             4096                               // KB
                         );
                         if ($saved !== false) {
@@ -448,7 +454,9 @@ class CompanyService
     public function extensionFilters(IncomingRequest $request)
     {
         $extendMonths = (int) ($request->getGet('extend_months') ?? setting('Extend.StandardMonths') ?? 1);
-        if ($extendMonths < 1) { $extendMonths = 1; } // 기간 미설정 시 기본 1개월
+        if ($extendMonths < 1) {
+            $extendMonths = 1;
+        } // 기간 미설정 시 기본 1개월
 
         return [
             'company_type'  => $request->getGet('company_type'),
@@ -618,8 +626,8 @@ class CompanyService
     {
         $model = new CompanyModel();
         $row   = $model->where('id', $companyId)
-                       ->where('user_id', $userId)
-                       ->first();
+            ->where('user_id', $userId)
+            ->first();
         if (!$row) return false;
 
         $db = Database::connect();
@@ -667,7 +675,7 @@ class CompanyService
             $db->transCommit();
             return true;
         } catch (\Throwable $e) {
-            log_message('error', 'deleteResideCompany failed: '.$e->getMessage());
+            log_message('error', 'deleteResideCompany failed: ' . $e->getMessage());
             $db->transRollback();
             return false;
         }

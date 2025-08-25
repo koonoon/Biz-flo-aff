@@ -5,7 +5,7 @@
                 <h6 class="tx-16 mg-b-0 tx-bold">상주 업체 신규 등록</h6>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
-                </button>  
+                </button>
             </div>
 
             <div class="modal-body pd-20">
@@ -53,10 +53,10 @@
                                 <select name="room_id" class="form-control" required>
                                     <option value="">선택</option>
                                     <?php foreach ($rooms as $room): ?>
-                                    <option value="<?= esc($room['id']) ?>">
-                                        <?= esc($room['room_number']) ?> (<?= esc($room['room_type']) ?>,
-                                        <?= esc($room['room_capacity']) ?>인)
-                                    </option>
+                                        <option value="<?= esc($room['id']) ?>">
+                                            <?= esc($room['room_number']) ?> (<?= esc($room['room_type']) ?>,
+                                            <?= esc($room['room_capacity']) ?>인)
+                                        </option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
@@ -66,9 +66,28 @@
 
                             <!-- 호수 -->
                             <div class="col-md-6 mb-3">
-                                <label for="company_room" class="tx-bold">호수</label>
+                                <label for="floor_no" class="tx-bold">호수</label>
                                 <input type="text" class="form-control" name="company_room"
                                     placeholder="예 : 101호, A-101호">
+                            </div>
+
+                            <!-- 층수 -->
+                            <div class="col-md-6 mb-3">
+                                <label for="floor_no" class="tx-bold">층수</label>
+                                <input type="text" class="form-control" name="floor_no"
+                                    placeholder="예 : 1">
+                            </div>
+
+                            <!-- 보증금 -->
+                            <div class="col-md-6 mb-3">
+                                <label for="security_deposit" class="tx-bold">보증금</label>
+                                <input type="text" class="form-control" name="security_deposit" id="security_deposit" placeholder="예 : 300,000">
+                            </div>
+
+                            <!-- 관리비 -->
+                            <div class="col-md-6 mb-3">
+                                <label for="maintenance_fee" class="tx-bold">관리비</label>
+                                <input type="text" class="form-control" name="maintenance_fee" id="maintenance_fee" placeholder="예 : 50,000">
                             </div>
                         </div>
                     </div>
@@ -248,7 +267,7 @@
                                 <label for="company_item" class="tx-bold">업종</label>
                                 <input type="text" class="form-control" name="company_item" placeholder="예 : IT">
                             </div>
-                            
+
                             <!-- 신규계약주소 -->
                             <div class="col-md-6 mb-3">
                                 <label for="company_address" class="tx-bold">신규계약주소</label>
