@@ -11,13 +11,13 @@ $routes->get('/', '\App\Controllers\Auth\LoginController::loginView');
 $routes->get('login',    '\App\Controllers\Auth\LoginController::loginView');
 $routes->post('login',   '\App\Controllers\Auth\LoginController::loginAction');
 $routes->get('register', '\App\Controllers\Auth\RegisterController::registerView');
-$routes->post('register','\App\Controllers\Auth\RegisterController::registerAction');
+$routes->post('register', '\App\Controllers\Auth\RegisterController::registerAction');
 $routes->get('logout',   '\App\Controllers\Auth\LoginController::logoutAction');
 
 $routes->get('findusername', '\App\Controllers\Auth\FindController::findUsernameView');
-$routes->post('findusername','\App\Controllers\Auth\FindController::findUsernameAction');
+$routes->post('findusername', '\App\Controllers\Auth\FindController::findUsernameAction');
 $routes->get('findpassword', '\App\Controllers\Auth\FindController::findPasswordView');
-$routes->post('findpassword','\App\Controllers\Auth\FindController::findPasswordAction');
+$routes->post('findpassword', '\App\Controllers\Auth\FindController::findPasswordAction');
 $routes->post('auth/send-verify-number',  '\App\Controllers\Auth\FindController::sendVerifyNumber');
 $routes->get('auth/clear-verify-number',  '\App\Controllers\Auth\FindController::clearVerifyNumber');
 $routes->post('auth/check-verify-number', '\App\Controllers\Auth\FindController::checkVerifyNumber');
@@ -41,7 +41,7 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     $routes->post('company/update/(:num)', 'Company\CompanyController::updateVirtual/$1');
 
     // 상주 업체
-    $routes->get('company/reside', 'Company\CompanyController::getResideCompanyList');    
+    $routes->get('company/reside', 'Company\CompanyController::getResideCompanyList');
     $routes->get('company/reside-modal', 'Company\CompanyController::resideModal');
     $routes->post('company/reg_reside', 'Company\CompanyController::registerReside');
     $routes->get('company/reside-detail/(:num)', 'Company\CompanyController::detailReside/$1');
@@ -93,6 +93,9 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
 
     // 계약 정보 선택 삭제
     $routes->post('contract/delete', 'Contract\ContractController::deleteContracts');
+
+    // 공급가액 명세서
+    $routes->get('ops/supply', 'Ops\OpsController::getSupplyStatementList');
 });
 
 // 404

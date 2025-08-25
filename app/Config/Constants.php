@@ -79,4 +79,4 @@ defined('EXIT__AUTO_MIN')      || define('EXIT__AUTO_MIN', 9);      // lowest au
 defined('EXIT__AUTO_MAX')      || define('EXIT__AUTO_MAX', 125);    // highest automatically-assigned error code
 
 // 추가 설정
-defined('LIMITS_PER_PAGE') || define('LIMITS_PER_PAGE', 100); // 한 페이지에 표시할 게시물 수
+defined('LIMITS_PER_PAGE') || define('LIMITS_PER_PAGE', 10); // 한 페이지에 표시할 게시물 수
