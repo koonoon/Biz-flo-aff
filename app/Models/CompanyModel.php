@@ -622,6 +622,9 @@ class CompanyModel extends Model
             company_info.company_occupancy,
             company_info.user_id,
             company_info.memo,
+            company_info.floor_no,
+            company_info.security_deposit,
+            company_info.maintenance_fee,
 
             ri.room_status,     
             ri.room_type,       
