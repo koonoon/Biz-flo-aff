@@ -9,17 +9,24 @@ class RoomModel extends Model
     protected $table = 'room_info';
     protected $primaryKey = 'id';
     protected $allowedFields = [
-        'room_number', 'room_type', 'room_capacity', 'room_status', 'user_id', 'room_area',
-        'created_at', 'updated_at', 'deleted_at'
+        'room_number',
+        'room_type',
+        'room_capacity',
+        'room_status',
+        'user_id',
+        'room_area',
+        'created_at',
+        'updated_at',
+        'deleted_at'
     ];
-    protected $useTimestamps = true; 
+    protected $useTimestamps = true;
 
     // 룸번호 중복 확인
     public function existsByUserAndNumber(int $userId, string $roomNumber): bool
     {
         return $this->where('user_id', $userId)
-                    ->where('room_number', $roomNumber)
-                    ->countAllResults() > 0;
+            ->where('room_number', $roomNumber)
+            ->countAllResults() > 0;
     }
 
     // 룸 추가
@@ -54,9 +61,9 @@ class RoomModel extends Model
 
         try {
             $ok = $this->where('id', $roomId)
-                       ->where('user_id', $userId)   // 로그인 한 유저가 등록한 방인지 확인
-                       ->set($upd)
-                       ->update();
+                ->where('user_id', $userId)   // 로그인 한 유저가 등록한 방인지 확인
+                ->set($upd)
+                ->update();
 
             if (!$ok) {
                 return ['ok' => false, 'error' => 'db'];
@@ -65,7 +72,6 @@ class RoomModel extends Model
             return $this->db->affectedRows() > 0
                 ? ['ok' => true, 'error' => null]
                 : ['ok' => false, 'error' => 'forbidden_or_nochange'];
-
         } catch (\CodeIgniter\Database\Exceptions\DatabaseException $e) {
             if (strpos($e->getMessage(), 'Duplicate') !== false || $e->getCode() === 1062) {
                 return ['ok' => false, 'error' => 'duplicate'];
@@ -78,8 +84,8 @@ class RoomModel extends Model
     public function deleteRoom(int $userId, int $roomId): array
     {
         $this->where('id', $roomId)
-             ->where('user_id', $userId)
-             ->where('room_status !=', 'F');
+            ->where('user_id', $userId)
+            ->where('room_status !=', 'F');
 
         $ok = $this->delete(); // useSoftDeletes=true면 deleted_at 갱신
 
@@ -88,8 +94,8 @@ class RoomModel extends Model
         }
 
         $row = $this->where('id', $roomId)
-                    ->where('user_id', $userId)
-                    ->first();
+            ->where('user_id', $userId)
+            ->first();
 
         // 룸 입주중(F)이면 삭제 불가
         if (($row['room_status'] ?? null) === 'F') {
@@ -101,7 +107,7 @@ class RoomModel extends Model
     }
 
     // 상주 업체 목록
-    public function getResideCompanyList(string $sort = 'room_number', string $order = 'asc', int $perPage = 10, array $filters = [], ?int $userId = null) 
+    public function getResideCompanyList(string $sort = 'room_number', string $order = 'asc', int $perPage = 10, array $filters = [], ?int $userId = null)
     {
         $sortMap = [
             'room_number'    => 'room_info.room_number',
@@ -133,15 +139,41 @@ class RoomModel extends Model
         $lastSql = $lastSub->getCompiledSelect(false);
 
         $builder = $this->select([
-                'room_info.*',                       
-                'ci.id AS company_id',
-                'ci.user_id','ci.company_name','ci.company_status','ci.company_occupancy','ci.company_number','ci.company_type',
-                'ci.company_item','ci.company_industry','ci.company_businessnum','ci.corporation_number','ci.company_room',
-                'ci.ceo_name','ci.ceo_number','ci.company_address','ci.memo','ci.updated_at',
-                'ct.contract_type','ct.start_contract','ct.end_contract','ct.contract_day',
-                'ct.contract_money','ct.contract_month','ct.payment_method', 'ct.coalition_company', 'ct.document_type',
-                'ct.payment_receipt','ct.payment_day','ct.sales_type','ct.intro_money'
-            ])
+            'room_info.*',
+            'ci.id AS company_id',
+            'ci.user_id',
+            'ci.company_name',
+            'ci.company_status',
+            'ci.company_occupancy',
+            'ci.company_number',
+            'ci.company_type',
+            'ci.company_item',
+            'ci.company_industry',
+            'ci.company_businessnum',
+            'ci.corporation_number',
+            'ci.company_room',
+            'ci.ceo_name',
+            'ci.ceo_number',
+            'ci.company_address',
+            'floor_no',
+            'security_deposit',
+            'maintenance_fee',
+            'ci.memo',
+            'ci.updated_at',
+            'ct.contract_type',
+            'ct.start_contract',
+            'ct.end_contract',
+            'ct.contract_day',
+            'ct.contract_money',
+            'ct.contract_month',
+            'ct.payment_method',
+            'ct.coalition_company',
+            'ct.document_type',
+            'ct.payment_receipt',
+            'ct.payment_day',
+            'ct.sales_type',
+            'ct.intro_money'
+        ])
             ->join('company_info ci', 'ci.room_id = room_info.id', 'left')
             ->join("($lastSql) ct", 'ct.company_id = ci.id', 'left');
 
@@ -156,7 +188,7 @@ class RoomModel extends Model
                 ->where('ci.company_status !=', 9) // 삭제 업체 제외
                 ->where('ci.company_occupancy', 'Y')  // 상주 업체
                 ->orWhere('ci.id IS NULL')            // 공실
-            ->groupEnd();
+                ->groupEnd();
         }
 
         // 검색
@@ -166,7 +198,7 @@ class RoomModel extends Model
                 ->like('ci.company_name', $keyword)        // 사업자명
                 ->orLike('ci.ceo_name', $keyword)          // 대표자명
                 ->orLike('room_info.room_number', $keyword) // 호수
-            ->groupEnd();
+                ->groupEnd();
         }
 
         $builder->orderBy($sortCol, $order);
@@ -194,10 +226,10 @@ class RoomModel extends Model
         foreach ($results as &$row) {
             $cid    = (int)($row['company_id'] ?? 0);
             $staffs = $cid && isset($staffByCompany[$cid]) ? $staffByCompany[$cid] : [];
-            for ($i=0; $i<3; $i++) {
-                $row["costaff_name_".($i+1)]   = $staffs[$i]['costaff_name']   ?? '';
-                $row["costaff_email_".($i+1)]  = $staffs[$i]['costaff_email']  ?? '';
-                $row["costaff_mobile_".($i+1)] = $staffs[$i]['costaff_mobile'] ?? '';
+            for ($i = 0; $i < 3; $i++) {
+                $row["costaff_name_" . ($i + 1)]   = $staffs[$i]['costaff_name']   ?? '';
+                $row["costaff_email_" . ($i + 1)]  = $staffs[$i]['costaff_email']  ?? '';
+                $row["costaff_mobile_" . ($i + 1)] = $staffs[$i]['costaff_mobile'] ?? '';
             }
         }
         unset($row);
@@ -209,8 +241,8 @@ class RoomModel extends Model
     public function resideModal(int $userId): array
     {
         return $this->where('room_status', 'E') // 사용 가능한 룸만
-                    ->where('user_id', $userId)
-                    ->findAll();
+            ->where('user_id', $userId)
+            ->findAll();
     }
 
     // 상주 업체 정보 삭제 시 룸 공실로 전환
@@ -221,5 +253,4 @@ class RoomModel extends Model
             'updated_at'  => date('Y-m-d H:i:s'),
         ]);
     }
-
 }
