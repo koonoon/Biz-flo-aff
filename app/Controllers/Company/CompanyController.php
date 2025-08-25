@@ -15,6 +15,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 use CodeIgniter\Shield\Models\UserModel;
 use function auth;
 use PhpOffice\PhpSpreadsheet\IOFactory;
+
 helper(['auth', 'form']);
 class CompanyController extends BaseController
 {
@@ -46,7 +47,7 @@ class CompanyController extends BaseController
             'date_filter_type' => $this->request->getGet('date_filter_type'),
             'date_start'       => $this->request->getGet('date_start'),
             'date_end'         => $this->request->getGet('date_end'),
-            'company_occupancy'=> 'N',
+            'company_occupancy' => 'N',
         ];
 
         $sort  = $this->request->getGet('sort') ?? 'company_id';
@@ -54,7 +55,7 @@ class CompanyController extends BaseController
 
         $userId = auth()->user()->id ?? null;
         $perPage     = 10;
-        
+
         [$companies, $pager] = $this->companyService
             ->getVirtualCompanyList($search, $sort, $order, $perPage, $userId);
 
@@ -97,7 +98,7 @@ class CompanyController extends BaseController
             'contract_money'  => 'required'
         ];
         if (! $this->validate($rules)) {
-            return redirect()->back()->withInput()->with('error','유효성 검사 실패');
+            return redirect()->back()->withInput()->with('error', '유효성 검사 실패');
         }
 
         $post       = $this->request->getPost();
@@ -105,16 +106,16 @@ class CompanyController extends BaseController
 
         $ok = $this->companyService->registerVirtual($post, $documentFile, auth()->user()->id);
 
-       if ($ok) {
-        return redirect()
-            ->to(site_url('company/virtual'))
-            ->with('success', 1);                
+        if ($ok) {
+            return redirect()
+                ->to(site_url('company/virtual'))
+                ->with('success', 1);
         }
 
         return redirect()
             ->to(site_url('company/virtual'))
             ->withInput()
-            ->with('error', 1);                  
+            ->with('error', 1);
     }
 
     // 비상주 업체 상세보기
@@ -182,7 +183,7 @@ class CompanyController extends BaseController
                     $uploaded = $fileHandler->uploadFile(
                         $file,
                         'biz_contract',
-                        ['jpg','jpeg','png','pdf'],
+                        ['jpg', 'jpeg', 'png', 'pdf'],
                         4096 // KB
                     );
                     if ($uploaded !== false) {
@@ -215,6 +216,9 @@ class CompanyController extends BaseController
                 'company_item'        => $post['company_item']        ?? null,
                 'company_industry'    => $post['company_industry']    ?? null,
                 'resident_number'     => $post['resident_number']     ?? null,
+                'floor_no'            => $post['floor_no']     ?? null,
+                'security_deposit'    => $post['security_deposit']     ?? null,
+                'maintenance_fee'     => $post['maintenance_fee']     ?? null,
                 'memo'                => $post['memo']                ?? null,
                 'updated_at'          => date('Y-m-d H:i:s'),
             ],
@@ -305,7 +309,7 @@ class CompanyController extends BaseController
         $uploadedPath = null;
         $documentFile = $this->request->getFile('document_file');
         if ($documentFile && $documentFile->isValid() && !$documentFile->hasMoved()) {
-            $uploadedPath = $fileHandler->uploadFile($documentFile, 'biz_contract', ['jpg','jpeg','png','pdf'], 1024);
+            $uploadedPath = $fileHandler->uploadFile($documentFile, 'biz_contract', ['jpg', 'jpeg', 'png', 'pdf'], 1024);
             if ($uploadedPath === false) {
                 return redirect()->back()->withInput()->with('error', '파일 업로드 실패');
             }
@@ -320,15 +324,15 @@ class CompanyController extends BaseController
         $ok = $service->registerReside($post, $uploadedPath);
 
         if ($ok) {
-        return redirect()
-            ->to(site_url('company/reside'))
-            ->with('success', 1);                
+            return redirect()
+                ->to(site_url('company/reside'))
+                ->with('success', 1);
         }
 
         return redirect()
             ->to(site_url('company/reside'))
             ->withInput()
-            ->with('error', 1);    
+            ->with('error', 1);
     }
 
 
@@ -368,7 +372,7 @@ class CompanyController extends BaseController
 
         if ($ok) {
             $resp = redirect()->to(site_url('company/reside-detail/' . $id))
-                            ->with('save_result', 'success');
+                ->with('save_result', 'success');
             return $resp;
         }
 
@@ -380,7 +384,7 @@ class CompanyController extends BaseController
     {
         $request = service('request');
         $timezone = new \DateTimeZone(config('App')->appTimezone ?? 'Asia/Seoul');
-        
+
         $filters = $this->companyService->extensionFilters($request);
 
         if (!array_key_exists('company_occupancy', $filters)) {
@@ -445,14 +449,14 @@ class CompanyController extends BaseController
     // 당월 신규 업체 
     public function thisMonthCompany()
     {
-       $userId  = auth()->user()->id ?? null;
+        $userId  = auth()->user()->id ?? null;
 
         // 뷰에서 오는 파라미터 이름 맞춤: keyword -> q 로 전달
-        $keyword = $this->request->getGet('keyword');   
+        $keyword = $this->request->getGet('keyword');
         $perPage = $this->request->getGet('per_page');
 
         $data = $this->companyService->thisMonthCompany($userId, [
-            'q'        => $keyword,   
+            'q'        => $keyword,
             'per_page' => $perPage,
         ]);
 
@@ -467,7 +471,7 @@ class CompanyController extends BaseController
             session()->set('monthcont_list_back', $listUrl);
         }
 
-        return view('company/monthcont_company', $data); 
+        return view('company/monthcont_company', $data);
     }
 
 
@@ -562,12 +566,11 @@ class CompanyController extends BaseController
             return redirect()->back()
                 ->with('excel_status', 'success')
                 ->with('excel_count', $res['inserted'] ?? 0);
-
         } catch (\Throwable $e) {
-            log_message('error', 'excelUpload failed: '.$e->getMessage());
+            log_message('error', 'excelUpload failed: ' . $e->getMessage());
             return redirect()->back()
                 ->with('excel_status', 'system_error')
-                ->with('excel_message', '엑셀 업로드 오류: '.$e->getMessage());
+                ->with('excel_message', '엑셀 업로드 오류: ' . $e->getMessage());
         }
     }
 
@@ -597,19 +600,18 @@ class CompanyController extends BaseController
             return redirect()->back()
                 ->with('excel_status', 'success')
                 ->with('excel_count', $res['inserted'] ?? 0);
-
         } catch (\Throwable $e) {
-            log_message('error', 'excelUploadReside failed: '.$e->getMessage());
+            log_message('error', 'excelUploadReside failed: ' . $e->getMessage());
             return redirect()->back()
                 ->with('excel_status', 'system_error')
-                ->with('excel_message', '엑셀 업로드 오류: '.$e->getMessage());
+                ->with('excel_message', '엑셀 업로드 오류: ' . $e->getMessage());
         }
     }
 
     // 비상주 엑셀 양식 다운로드 
     public function downloadTemplateVirtual(): ResponseInterface
     {
-        $path = FCPATH.'assets/templates/virtual_company_template_v2.xlsx';
+        $path = FCPATH . 'assets/templates/virtual_company_template_v2.xlsx';
         if (!is_file($path)) {
             return redirect()->back()->with('error', '양식 파일을 찾을 수 없습니다.');
         }
@@ -619,7 +621,7 @@ class CompanyController extends BaseController
     // 상주 엑셀 양식 다운로드
     public function downloadTemplateReside(): ResponseInterface
     {
-        $path = FCPATH.'assets/templates/공유오피스_상주_업체목록_등록_양식.xlsx';
+        $path = FCPATH . 'assets/templates/공유오피스_상주_업체목록_등록_양식.xlsx';
         if (!is_file($path)) {
             return redirect()->back()->with('error', '양식 파일을 찾을 수 없습니다.');
         }
@@ -631,11 +633,11 @@ class CompanyController extends BaseController
     {
         $userId = auth()->user()->id ?? null;
         if (!$userId || $id <= 0) {
-            return redirect()->back()->with('error','잘못된 요청입니다.');
+            return redirect()->back()->with('error', '잘못된 요청입니다.');
         }
 
         $ok   = $this->companyService->companyVirtualDelete((int)$id, (int)$userId);
-        $from = (string) $this->request->getGet('from');   
+        $from = (string) $this->request->getGet('from');
 
         // 삭제 후 이전 리스트 목록으로 돌아가기
         $routeMap = [
@@ -653,7 +655,7 @@ class CompanyController extends BaseController
 
         return $ok
             ? redirect()->to($back)->with('delete_result', 'soft_deleted')
-            : redirect()->back()->with('error','삭제 처리에 실패했습니다.');
+            : redirect()->back()->with('error', '삭제 처리에 실패했습니다.');
     }
 
     // 상주 업체 정보 삭제
@@ -665,7 +667,7 @@ class CompanyController extends BaseController
         }
 
         $ok   = $this->companyService->companyResideDelete($id, $userId);
-        $from = (string) $this->request->getGet('from'); 
+        $from = (string) $this->request->getGet('from');
 
         // 삭제 후 이전 리스트 목록으로 돌아가기
         $routeMap = [
@@ -684,6 +686,4 @@ class CompanyController extends BaseController
             ? redirect()->to($back)->with('delete_result', 'soft_deleted')
             : redirect()->back()->with('error', '삭제 처리에 실패했습니다.');
     }
-
-
 }

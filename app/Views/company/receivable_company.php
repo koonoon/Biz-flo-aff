@@ -10,8 +10,8 @@
         <form id="virtualSearchForm" method="get" action="<?= site_url('company/receivable') ?>">
             <!-- 검색박스 줄 -->
             <div class="form-group">
-              <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10 shadow-bottom">
-                <input type="text" id="keywordInput" name="keyword"
+                <div class="d-flex align-items-center bd bd-gray-300 rounded-3 pd-10 shadow-bottom">
+                    <input type="text" id="keywordInput" name="keyword"
                         class="form-control mg-l-10 ht-40 vir_keyword"
                         placeholder="이름, 사업자, 호수명을 입력하세요."
                         value="<?= esc($keyword ?? '') ?>">
@@ -35,7 +35,7 @@
                             </button>
                         </th>
                         <th data-col="company_room">호수</th>
-                        <th data-col="memo">메모</th> 
+                        <th data-col="memo">메모</th>
                         <th data-col="company_name">사업자명</th>
                         <th data-col="company_occupancy">업체 유형</th>
                         <th data-col="end_contract">계약 만료일</th>
@@ -54,7 +54,7 @@
                         <th data-col="payment_method">결제수단</th>
                         <th data-col="payment_receipt">계산서발행</th>
                         <th data-col="company_industry">업태</th>
-                        <th data-col="company_item">업종</th>                        
+                        <th data-col="company_item">업종</th>
                         <th data-col="company_businessnum">사업자등록번호</th>
                         <th data-col="corporation_number">법인등록번호</th>
                         <th data-col="company_address">신규계약주소</th>
@@ -62,6 +62,9 @@
                         <th data-col="intro_money">중개수수료</th>
                         <th data-col="document_type">계약서</th>
                         <th data-col="coalition_company">제휴지점</th>
+                        <th data-col="floor_no">층수</th>
+                        <th data-col="security_deposit">보증금</th>
+                        <th data-col="maintenance_fee">관리비</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -78,7 +81,7 @@
                                     data-id="<?= $row['company_id'] ?>"
                                     data-memo="<?= esc($row['memo'] ?? '') ?>"
                                     data-col="memo">
-                                <?= esc($display) ?>
+                                    <?= esc($display) ?>
                                 </td>
                                 <td data-col="company_name" class="company_name">
                                     <?php
@@ -89,7 +92,7 @@
                                         ? site_url("company/reside-detail/{$companyId}")
                                         : site_url("company/detail/{$companyId}");
                                     ?>
-                                    <a  href="<?= esc($detailUrl) . '?from=receivable' ?>" class="d-block">
+                                    <a href="<?= esc($detailUrl) . '?from=receivable' ?>" class="d-block">
                                         <?= $companyName ?>
                                     </a>
                                 </td>
@@ -137,7 +140,7 @@
                                     <?= esc(label_payment_receipt($row['payment_receipt'] ?? null)) ?>
                                 </td>
                                 <td data-col="company_industry"><?= esc($row['company_industry'] ?? '-') ?></td>
-                                <td data-col="company_item"><?= esc($row['company_item'] ?? '-') ?></td>                                
+                                <td data-col="company_item"><?= esc($row['company_item'] ?? '-') ?></td>
                                 <td data-col="company_businessnum"><?= esc($row['company_businessnum'] ?? '-') ?></td>
                                 <td data-col="corporation_number"><?= esc($row['corporation_number'] ?? '-') ?></td>
                                 <td data-col="company_address"><?= esc($row['company_address'] ?? '-') ?></td>
@@ -147,6 +150,9 @@
                                 <td data-col="intro_money"><?= esc($row['intro_money'] ?? '-') ?></td>
                                 <td data-col="document_type"><?= esc(label_document_type($row['document_type'] ?? null)) ?></td>
                                 <td data-col="coalition_company"><?= esc($row['coalition_company'] ?? '-') ?></td>
+                                <td data-col="floor_no"><?= esc($row['floor_no']) ?></td>
+                                <td data-col="security_deposit"><?= esc($row['security_deposit']) ?></td>
+                                <td data-col="maintenance_fee"><?= esc($row['maintenance_fee']) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>
