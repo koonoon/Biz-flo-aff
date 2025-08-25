@@ -28,6 +28,11 @@
             <label>수용 인원</label>
             <input type="number" name="room_capacity" class="form-control" placeholder="예: 1" required>
           </div>
+
+          <div class="form-group">
+            <label>임대 면적</label>
+            <input type="text" name="room_area" class="form-control" placeholder="예: 3 ㎡" required>
+          </div>
         </form>
 
         <div class="room-list mt-4">
