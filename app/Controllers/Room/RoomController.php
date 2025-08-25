@@ -42,6 +42,7 @@ class RoomController extends BaseController
             'room_number'   => $roomNumber,
             'room_type'     => trim((string)($this->request->getPost('room_type') ?? '')),
             'room_capacity' => $this->request->getPost('room_capacity'),
+            'room_area'   => trim((string)($this->request->getPost('room_area') ?? '')),
         ];
 
         $result = $this->roomService->createRoom((int)$user->id, $payload);
@@ -104,6 +105,7 @@ class RoomController extends BaseController
         $payload = [
             'room_number'   => trim((string)($req['room_number'] ?? '')),
             'room_type'     => trim((string)($req['room_type'] ?? '')),
+            'room_area'     => trim((string)($req['room_area'] ?? '')),
             'room_capacity' => $req['room_capacity'] ?? null,
         ];
 

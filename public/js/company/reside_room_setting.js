@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const roomNumber = formData.get('room_number')?.trim();
       const roomType = formData.get('room_type')?.trim();
       const roomCapacity = formData.get('room_capacity')?.trim();
+      const roomArea = formData.get('room_area')?.trim();
 
       if (!roomNumber || !roomType || !roomCapacity) {
         alert('모든 항목을 입력해 주세요.');
@@ -85,17 +86,21 @@ document.addEventListener('DOMContentLoaded', function () {
           const statusBadge = room.room_status === 'F'
             ? '<span class="badge badge-primary roombadge inroom">입주 중</span>'
             : '<span class="badge badge-secondary roombadge emptyroom">공실</span>';
+            const areaHtml = room.room_area
+            ?`<span class="tx-12 tx-gray-600 ml-2">(${room.room_area})</span>`
+            : '';
 
           return `
             <div class="d-flex justify-content-between align-items-center border-bottom py-2">
               <div>
-                <strong>${room.room_number}</strong> - ${room.room_type} ${statusBadge}
+                <strong>${room.room_number}</strong> - ${room.room_type} ${areaHtml} ${statusBadge}
               </div>
               <div>
                 <a href="#" class="text-primary mr-2 edit-room"
                    data-id="${room.id}"
                    data-number="${room.room_number}"
                    data-type="${room.room_type}"
+                   data-area="${room.room_area ?? ''}"
                    data-capacity="${room.room_capacity}">수정</a>
                 <a href="#" class="text-danger delete-room" data-id="${room.id}">삭제</a>
               </div>
@@ -120,6 +125,7 @@ document.addEventListener('DOMContentLoaded', function () {
         form.room_number.value = this.dataset.number;
         form.room_type.value = this.dataset.type;
         form.room_capacity.value = this.dataset.capacity;
+        if (form.room_area) form.room_area.value = this.dataset.area || '';
         roomIdInput.value = this.dataset.id;
         btnSubmit.textContent = '룸 정보 저장';
 
