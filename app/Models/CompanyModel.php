@@ -721,6 +721,9 @@ class CompanyModel extends Model
         company_info.corporation_number,
         company_info.company_number,
         company_info.updated_at,
+        company_info.floor_no,
+        company_info.security_deposit,
+        company_info.maintenance_fee,
         
         contract_info.start_contract,
         contract_info.end_contract,
