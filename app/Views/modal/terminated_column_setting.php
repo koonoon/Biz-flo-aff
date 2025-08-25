@@ -30,7 +30,7 @@
                         'payment_method' => '결제수단',
                         'payment_receipt' => '계산서발행',
                         'company_industry'   => '업태',
-                        'company_item'       => '업종',                        
+                        'company_item'       => '업종',
                         'company_businessnum'   => '사업자등록번호',
                         'corporation_number'   => '법인등록번호',
                         'ceo_name'           => '대표자명',
@@ -40,6 +40,9 @@
                         'intro_money'        => '중개수수료',
                         'document_type'  => '계약서',
                         'coalition_company'  => '제휴지점',
+                        'floor_no'        => '층수',
+                        'security_deposit'        => '보증금',
+                        'maintenance_fee'        => '관리비',
                     ];
                     $defaultCheckedTerminated = [
                         'memo',
@@ -55,13 +58,13 @@
                     ];
                     ?>
                     <?php foreach ($columns as $key => $label): ?>
-                    <div class="col-6 mb-2">
-                        <label class="ckbox">
-                            <input type="checkbox" class="column-toggle" data-column="<?= esc($key) ?>"
-                                <?= in_array($key, $defaultCheckedTerminated) ? 'checked' : '' ?>>
-                            <span><?= esc($label) ?></span>
-                        </label>
-                    </div>
+                        <div class="col-6 mb-2">
+                            <label class="ckbox">
+                                <input type="checkbox" class="column-toggle" data-column="<?= esc($key) ?>"
+                                    <?= in_array($key, $defaultCheckedTerminated) ? 'checked' : '' ?>>
+                                <span><?= esc($label) ?></span>
+                            </label>
+                        </div>
                     <?php endforeach; ?>
                 </div>
             </div>
