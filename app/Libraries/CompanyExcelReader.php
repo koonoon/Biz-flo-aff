@@ -33,8 +33,8 @@ class CompanyExcelReader
                 $rowNo = $i + 1;
 
                 $room  = xl_s($row, 0);
-                $ctypeL= xl_s($row, 1);
-                $name  = xl_s($row, 2);
+                $ctypeL= xl_s($row, 4);
+                $name  = xl_s($row, 5);
 
                 if ($room === '' && $ctypeL === '' && $name === '') continue;
 
@@ -42,11 +42,11 @@ class CompanyExcelReader
                 $roomN = xl_norm_room($room);
 
                 $missing = [];
-                foreach ([0=>'호수',1=>'사업자유형',2=>'사업자명',3=>'대표자명'] as $idx=>$label) {
+                foreach ([0=>'호수',4=>'사업자유형',5=>'사업자명',6=>'대표자명'] as $idx=>$label) {
                     if (xl_s($row, $idx) === '') $missing[] = $label;
                 }
-                $bizRaw = xl_s($row, 4);
-                $corp   = xl_s($row, 5);
+                $bizRaw = xl_s($row, 7);
+                $corp   = xl_s($row, 8);
                 if ($ctype === null) $missing[] = '사업자유형(값 불일치)';
                 
 
@@ -55,7 +55,7 @@ class CompanyExcelReader
                     continue;
                 }
 
-                $email = xl_s($row, 10);
+                $email = xl_s($row, 13);
                 if ($bizRaw !== '' && !preg_match('/^\d{3}-?\d{2}-?\d{5}$/', $bizRaw)) { $errorsCompany[]=['row'=>$rowNo,'reason'=>'형식 오류: 사업자등록번호']; continue; }
                 if ($corp   !== '' && !preg_match('/^\d{4}-?\d{2}-?\d{6}-?\d$/', $corp))   { $errorsCompany[]=['row'=>$rowNo,'reason'=>'형식 오류: 법인등록번호']; continue; }
                 if ($email  !== '' && !xl_is_email($email))                               { $errorsCompany[]=['row'=>$rowNo,'reason'=>'형식 오류: 대표자 이메일']; continue; }
@@ -63,6 +63,22 @@ class CompanyExcelReader
 
                 $seenRoom[$roomN] = true;
                 $roomsNorm[$roomN] = true;
+
+                $secRaw  = xl_s($row, 2); // 보증금
+                $mntRaw  = xl_s($row, 3); // 관리비
+
+                if ($secRaw !== '' && !preg_match('/^\d+(?:,\d{3})*$/', $secRaw)) {
+                    $errorsCompany[] = ['row'=>$rowNo,'reason'=>'형식 오류: 보증금'];
+                    continue;
+                }
+                if ($mntRaw !== '' && !preg_match('/^\d+(?:,\d{3})*$/', $mntRaw)) {
+                    $errorsCompany[] = ['row'=>$rowNo,'reason'=>'형식 오류: 관리비'];
+                    continue;
+                }
+
+                // 쉼표 제거 후 정수 변환
+                $securityDeposit  = ($secRaw === '') ? null : (int) str_replace(',', '', $secRaw);
+                $maintenanceFee   = ($mntRaw === '') ? null : (int) str_replace(',', '', $mntRaw);
 
                 $companies[] = [
                     'rowNo'    => $rowNo,
@@ -72,17 +88,20 @@ class CompanyExcelReader
                         'company_room'         => $room,
                         'company_type'         => $ctype,
                         'company_name'         => $name,
-                        'ceo_name'             => xl_s($row, 3),
+                        'ceo_name'             => xl_s($row, 6),
+                        'floor_no'             => xl_s($row, 1),
+                        'security_deposit'     => $securityDeposit,
+                        'maintenance_fee'      => $maintenanceFee,
                         'company_businessnum'  => $bizRaw,
                         'corporation_number'   => $corp,
-                        'resident_number'      => explode('-', (string)($row[6] ?? ''))[0] ?? null,
-                        'resident_number_back' => explode('-', (string)($row[6] ?? ''))[1] ?? null,
-                        'company_industry'     => xl_s($row, 7),
-                        'company_item'         => xl_s($row, 8),
-                        'ceo_number'           => xl_s($row, 9),
+                        'resident_number'      => explode('-', (string)($row[9] ?? ''))[0] ?? null,
+                        'resident_number_back' => explode('-', (string)($row[9] ?? ''))[1] ?? null,
+                        'company_industry'     => xl_s($row, 10),
+                        'company_item'         => xl_s($row, 11),
+                        'ceo_number'           => xl_s($row, 12),
                         'ceo_email'            => $email,
-                        'company_address'      => xl_s($row, 11),
-                        'memo'                 => xl_s($row, 21),
+                        'company_address'      => xl_s($row, 14),
+                        'memo'                 => xl_s($row, 24),
                         'company_occupancy'    => 'N',
                         'company_status'       => 1,
                     ],
@@ -198,9 +217,9 @@ class CompanyExcelReader
     {
         helper('excel');
         $out = [];
-        if (xl_s($row,12) !== '') $out[] = ['name'=>xl_s($row,12),'email'=>xl_s($row,13),'mobile'=>xl_s($row,14)];
         if (xl_s($row,15) !== '') $out[] = ['name'=>xl_s($row,15),'email'=>xl_s($row,16),'mobile'=>xl_s($row,17)];
         if (xl_s($row,18) !== '') $out[] = ['name'=>xl_s($row,18),'email'=>xl_s($row,19),'mobile'=>xl_s($row,20)];
+        if (xl_s($row,21) !== '') $out[] = ['name'=>xl_s($row,21),'email'=>xl_s($row,22),'mobile'=>xl_s($row,23)];
         return $out;
     }
 
@@ -236,9 +255,9 @@ class CompanyExcelReader
                 // 기본 필드
                 $roomNo  = xl_s($row, 0); // 룸번호
                 $room    = xl_s($row, 1); // 호수
-                $ctypeL  = xl_s($row, 2);
-                $cname   = xl_s($row, 3);
-                $ceoName = xl_s($row, 4);
+                $ctypeL  = xl_s($row, 5);
+                $cname   = xl_s($row, 6);
+                $ceoName = xl_s($row, 7);
 
                 // 모든 기본이 비면 스킵
                 if ($roomNo === '' && $room === '' && $ctypeL === '' && $cname === '' && $ceoName === '') {
@@ -247,13 +266,13 @@ class CompanyExcelReader
 
                 // 필수값 체크
                 $missing = [];
-                foreach ([0=>'룸번호', 1=>'호수', 2=>'사업자유형', 3=>'사업자명', 4=>'대표자명'] as $idx => $label) {
+                foreach ([0=>'룸번호', 1=>'호수', 5=>'사업자유형', 6=>'사업자명', 7=>'대표자명'] as $idx => $label) {
                     if (xl_s($row, $idx) === '') $missing[] = $label;
                 }
 
-                $bizRaw = xl_s($row, 5); // 사업자등록번호
-                $corp   = xl_s($row, 6); // 법인등록번호
-                $rrn    = xl_s($row, 7); // 주민등록번호
+                $bizRaw = xl_s($row, 8); // 사업자등록번호
+                $corp   = xl_s($row, 9); // 법인등록번호
+                $rrn    = xl_s($row, 10); // 주민등록번호
 
                 $ctype  = xl_map_company_type($ctypeL);
                 if ($ctype === null) $missing[] = '사업자유형(값 불일치)';
@@ -264,7 +283,7 @@ class CompanyExcelReader
                 }
 
                 // 형식 검증
-                $email = xl_s($row, 11);
+                $email = xl_s($row, 14);
                 if ($bizRaw !== '' && !preg_match('/^\d{3}-?\d{2}-?\d{5}$/', $bizRaw)) {
                     $errorsCompany[] = ['row' => $rowNo, 'reason' => '형식 오류: 사업자등록번호'];
                     continue;
@@ -302,6 +321,22 @@ class CompanyExcelReader
                 $seenRoom[$roomNorm] = true;
                 $roomsNorm[$roomNorm] = true;
 
+                $secRaw  = xl_s($row, 3); // 보증금
+                $mntRaw  = xl_s($row, 4); // 관리비
+
+                if ($secRaw !== '' && !preg_match('/^\d+(?:,\d{3})*$/', $secRaw)) {
+                    $errorsCompany[] = ['row'=>$rowNo,'reason'=>'형식 오류: 보증금'];
+                    continue;
+                }
+                if ($mntRaw !== '' && !preg_match('/^\d+(?:,\d{3})*$/', $mntRaw)) {
+                    $errorsCompany[] = ['row'=>$rowNo,'reason'=>'형식 오류: 관리비'];
+                    continue;
+                }
+
+                // 쉼표 제거 후 정수 변환
+                $securityDeposit  = ($secRaw === '') ? null : (int) str_replace(',', '', $secRaw);
+                $maintenanceFee   = ($mntRaw === '') ? null : (int) str_replace(',', '', $mntRaw);
+
                 // 주민등록번호 분리
                 $rrnFront = null; $rrnBack = null;
                 if ($rrn !== '') {
@@ -321,7 +356,10 @@ class CompanyExcelReader
                     'roomNumber'  => $roomNo,                     
                     'roomNumberN' => xl_norm_room($roomNo),       
                     'company'  => [
-                        'company_room'         => $room,           
+                        'company_room'         => $room,
+                        'floor_no'             => xl_s($row, 2),   // 층수
+                        'security_deposit'     => $securityDeposit,   // 보증금
+                        'maintenance_fee'      => $maintenanceFee,   // 관리비           
                         'company_type'         => $ctype,
                         'company_name'         => $cname,
                         'ceo_name'             => $ceoName,
@@ -329,12 +367,12 @@ class CompanyExcelReader
                         'corporation_number'   => $corp,
                         'resident_number'      => $rrnFront,
                         'resident_number_back' => $rrnBack,
-                        'company_industry'     => xl_s($row, 8),   // 업태
-                        'company_item'         => xl_s($row, 9),   // 업종
-                        'ceo_number'           => xl_s($row,10),   // 대표자 연락처
+                        'company_industry'     => xl_s($row, 11),   // 업태
+                        'company_item'         => xl_s($row, 12),   // 업종
+                        'ceo_number'           => xl_s($row,13),   // 대표자 연락처
                         'ceo_email'            => $email,          // 대표자 이메일
-                        'company_address'      => xl_s($row,12),   // 신규계약주소
-                        'memo'                 => xl_s($row,22),   // 메모
+                        'company_address'      => xl_s($row,15),   // 신규계약주소
+                        'memo'                 => xl_s($row,25),   // 메모
                         'company_occupancy'    => 'Y',
                         'company_status'       => 1,
                     ],
@@ -506,9 +544,9 @@ class CompanyExcelReader
     {
         helper('excel');
         $out = [];
-        if (xl_s($row,13) !== '') $out[] = ['name'=>xl_s($row,13),'email'=>xl_s($row,14),'mobile'=>xl_s($row,15)];
         if (xl_s($row,16) !== '') $out[] = ['name'=>xl_s($row,16),'email'=>xl_s($row,17),'mobile'=>xl_s($row,18)];
         if (xl_s($row,19) !== '') $out[] = ['name'=>xl_s($row,19),'email'=>xl_s($row,20),'mobile'=>xl_s($row,21)];
+        if (xl_s($row,22) !== '') $out[] = ['name'=>xl_s($row,22),'email'=>xl_s($row,23),'mobile'=>xl_s($row,24)];
         return $out;
     }
 
