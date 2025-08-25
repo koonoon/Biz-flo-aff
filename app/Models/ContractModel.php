@@ -9,10 +9,27 @@ class ContractModel extends Model
     protected $table = 'contract_info';
     protected $primaryKey = 'id';
     protected $allowedFields = [
-        'company_id', 'contract_day', 'start_contract', 'end_contract', 'contract_money', 
-        'payment_method', 'payment_day', 'payment_receipt', 'contract_type', 'contract_month',
-        'document_type', 'document_file', 'sales_type', 'intro_money', 'contract_id', 'receivable_date',
-        'coalition_company', 'end_reason', 'created_at', 'updated_at', 'deleted_at'
+        'company_id',
+        'contract_day',
+        'start_contract',
+        'end_contract',
+        'contract_money',
+        'payment_method',
+        'payment_day',
+        'payment_receipt',
+        'contract_type',
+        'contract_month',
+        'document_type',
+        'document_file',
+        'sales_type',
+        'intro_money',
+        'contract_id',
+        'receivable_date',
+        'coalition_company',
+        'end_reason',
+        'created_at',
+        'updated_at',
+        'deleted_at'
     ];
     public $timestamps = false;
 
@@ -30,8 +47,8 @@ class ContractModel extends Model
         }
 
         return $builder->orderBy('contract_info.contract_day', 'DESC')
-                    ->orderBy('contract_info.id', 'DESC')
-                    ->findAll();
+            ->orderBy('contract_info.id', 'DESC')
+            ->findAll();
     }
 
     // 계약 ID 생성
@@ -53,8 +70,8 @@ class ContractModel extends Model
     public function getLatestContractByCompany($companyId)
     {
         return $this->where('company_id', $companyId)
-                    ->orderBy('contract_id', 'ASC')
-                    ->first();
+            ->orderBy('contract_id', 'ASC')
+            ->first();
     }
 
     // 대시보드 매출현황
@@ -73,11 +90,11 @@ class ContractModel extends Model
                 break;
             case 'week':
                 $builder->where('contract_info.contract_day >=', date('Y-m-d', strtotime('monday this week')))
-                        ->where('contract_info.contract_day <=', date('Y-m-d', strtotime('sunday this week')));
+                    ->where('contract_info.contract_day <=', date('Y-m-d', strtotime('sunday this week')));
                 break;
             case 'month':
                 $builder->where('contract_info.contract_day >=', date('Y-m-01'))
-                        ->where('contract_info.contract_day <=', date('Y-m-t'));
+                    ->where('contract_info.contract_day <=', date('Y-m-t'));
                 break;
             case 'year':
                 $builder->where('YEAR(contract_info.contract_day)', date('Y'));
@@ -91,7 +108,7 @@ class ContractModel extends Model
     }
 
     // 대시보드 계약 현황 (이번 달 신규 계약 건수)
-     public function getNewContractsByCompanyType(int $userId, string $occupancy): int
+    public function getNewContractsByCompanyType(int $userId, string $occupancy): int
     {
         $start = date('Y-m-01');
         $end   = date('Y-m-t');
@@ -105,7 +122,7 @@ class ContractModel extends Model
             ->where('contract_info.contract_day >=', $start)
             ->where('contract_info.contract_day <=', $end)
             ->where('company_info.company_status !=', 9)  // 삭제 업체 제외
-            ->where('contract_info.contract_type !=',9)  // 삭제 계약 제외
+            ->where('contract_info.contract_type !=', 9)  // 삭제 계약 제외
             ->get()->getRow('cnt');
     }
 
@@ -147,9 +164,15 @@ class ContractModel extends Model
 
         foreach ($builder->getResult() as $row) {
             switch ($row->company_type) {
-                case 'P': $results['type_p'] = (int)$row->total; break;
-                case 'C': $results['type_c'] = (int)$row->total; break;
-                case 'E': $results['type_e'] = (int)$row->total; break;
+                case 'P':
+                    $results['type_p'] = (int)$row->total;
+                    break;
+                case 'C':
+                    $results['type_c'] = (int)$row->total;
+                    break;
+                case 'E':
+                    $results['type_e'] = (int)$row->total;
+                    break;
             }
         }
 
@@ -215,8 +238,8 @@ class ContractModel extends Model
             ->join('company_info ci', 'ci.id = c.company_id', 'inner')
             ->where('ci.user_id', $userId)
             ->where('DATE(c.end_contract) <=', $baseDate)
-            ->where('ci.company_status !=',9)  // 삭제 업체 제외
-            ->where('c.contract_type !=',9)    // 삭제 계약 제외
+            ->where('ci.company_status !=', 9)  // 삭제 업체 제외
+            ->where('c.contract_type !=', 9)    // 삭제 계약 제외
             ->whereNotIn('c.contract_type', [5, 6]) // 종료, 미수 계약 제외
             ->groupBy('ci.company_occupancy')
             ->get()->getResultArray();
@@ -255,12 +278,13 @@ class ContractModel extends Model
 
         // 3) 회사별 최신 (신규/이전) 계약 1건만 조인
         $builder = $this->select(
-                'contract_info.*,
+            'contract_info.*,
                 company_info.company_name, company_info.company_type, company_info.company_room, company_info.memo,
                 company_info.company_occupancy, company_info.company_businessnum, company_info.corporation_number, company_info.ceo_name,
-                company_info.ceo_number, company_info.ceo_email, company_info.company_item, company_info.company_industry, company_info.company_address,
+                company_info.ceo_number, company_info.ceo_email, company_info.company_item, company_info.company_industry, company_info.company_address, company_info.floor_no,
+                company_info.security_deposit, company_info.maintenance_fee,
                 room_info.room_number, room_info.room_type, room_info.room_status'
-            )
+        )
             ->join("($subMaxId) mx", 'mx.max_id = contract_info.id', 'inner', false)
             ->join('company_info', 'company_info.id = contract_info.company_id', 'inner')
             ->join('room_info', 'room_info.id = company_info.room_id', 'left')
@@ -277,11 +301,11 @@ class ContractModel extends Model
                 ->orLike('company_info.ceo_name', $q)
                 ->orLike('company_info.company_name', $q)
                 ->orLike('company_info.company_room', $q)
-            ->groupEnd();
+                ->groupEnd();
         }
 
         $builder->groupBy('contract_info.id')
-                ->orderBy('contract_info.contract_day', 'DESC');
+            ->orderBy('contract_info.contract_day', 'DESC');
 
         return $builder->paginate($perPage, 'thismonth');
     }
@@ -294,12 +318,12 @@ class ContractModel extends Model
 
         try {
             $db->table($this->table)
-               ->where('company_id', $companyId)
-               ->whereIn('id', $ids)
-               ->update([
-                   'contract_type' => 9,
-                   'deleted_at'    => $now,
-               ]);
+                ->where('company_id', $companyId)
+                ->whereIn('id', $ids)
+                ->update([
+                    'contract_type' => 9,
+                    'deleted_at'    => $now,
+                ]);
 
             $db->transCommit();
             return true;
