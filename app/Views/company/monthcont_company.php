@@ -158,8 +158,8 @@
 
                                 <td data-col="coalition_company"><?= esc($row['coalition_company'] ?? '-') ?></td>
                                 <td data-col="floor_no"><?= esc($row['floor_no'] ?? '-') ?></td>
-                                <td data-col="security_deposit"><?= esc($row['security_deposit'] ?? '-') ?></td>
-                                <td data-col="maintenance_fee"><?= esc($row['maintenance_fee'] ?? '-') ?></td>
+                                <td data-col="security_deposit"><?= number_format($row['security_deposit'] ?? 0) ?></td>
+                                <td data-col="maintenance_fee"><?= number_format($row['maintenance_fee'] ?? 0) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php else: ?>

@@ -64,14 +64,14 @@
                             <!-- 보증금 -->
                             <div class="col-md-6 mb-3">
                                 <label for="security_deposit" class="tx-bold">보증금</label>
-                                <input type="text" class="form-control" name="security_deposit"
+                                <input type="text" class="form-control" name="security_deposit" id="security_deposit"
                                     placeholder="예 : 300000">
                             </div>
 
                             <!-- 관리비 -->
                             <div class="col-md-6 mb-3">
                                 <label for="maintenance_fee" class="tx-bold">관리비</label>
-                                <input type="text" class="form-control" name="maintenance_fee"
+                                <input type="text" class="form-control" name="maintenance_fee" id="maintenance_fee"
                                     placeholder="예 : 50000">
                             </div>
                         </div>

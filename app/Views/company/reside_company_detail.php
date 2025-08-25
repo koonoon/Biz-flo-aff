@@ -100,8 +100,8 @@
                                 <div class="col-sm-6 mb-2">신규 계약 주소: <?= esc($company['company_address']) ?></div>
                                 <div class="col-sm-6 mb-2">층수: <?= esc($company['floor_no']) ?></div>
 
-                                <div class="col-sm-6 mb-2">보증금: <?= esc($company['security_deposit']) ?></div>
-                                <div class="col-sm-6 mb-2">관리비: <?= esc($company['maintenance_fee']) ?></div>
+                                <div class="col-sm-6 mb-2">보증금: <?= number_format($company['security_deposit'] ?? 0) ?></div>
+                                <div class="col-sm-6 mb-2">관리비: <?= number_format($company['maintenance_fee'] ?? 0) ?></div>
                             </div>
                         </div>
 
@@ -193,13 +193,13 @@
                                 <div class="col-sm-6 mb-2">
                                     <label>보증금</label>
                                     <input type="text" class="form-control" name="security_deposit"
-                                        value="<?= esc($company['security_deposit']) ?>">
+                                        value="<?= number_format($company['security_deposit'] ?? 0) ?>">
                                 </div>
 
                                 <div class="col-sm-6 mb-2">
                                     <label>관리비</label>
                                     <input type="text" class="form-control" name="maintenance_fee"
-                                        value="<?= esc($company['maintenance_fee']) ?>">
+                                        value="<?= number_format($company['maintenance_fee'] ?? 0) ?>">
                                 </div>
                             </div>
                         </div>

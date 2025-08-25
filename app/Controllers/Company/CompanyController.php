@@ -611,7 +611,7 @@ class CompanyController extends BaseController
     // 비상주 엑셀 양식 다운로드 
     public function downloadTemplateVirtual(): ResponseInterface
     {
-        $path = FCPATH . 'assets/templates/virtual_company_template_v2.xlsx';
+        $path = FCPATH.'assets/templates/(양식)_공유오피스_비상주_업체목록_등록.xlsx';
         if (!is_file($path)) {
             return redirect()->back()->with('error', '양식 파일을 찾을 수 없습니다.');
         }
@@ -621,7 +621,7 @@ class CompanyController extends BaseController
     // 상주 엑셀 양식 다운로드
     public function downloadTemplateReside(): ResponseInterface
     {
-        $path = FCPATH . 'assets/templates/공유오피스_상주_업체목록_등록_양식.xlsx';
+        $path = FCPATH.'assets/templates/(양식)_공유오피스_상주_업체목록_등록.xlsx';
         if (!is_file($path)) {
             return redirect()->back()->with('error', '양식 파일을 찾을 수 없습니다.');
         }
