@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', function () {
         setupDateInputs(this);
 
         // 결제 금액, 수수료 자동 변환
-        ['contract_money', 'intro_money'].forEach(function (id) {
+        ['contract_money', 'intro_money' ,'security_deposit', 'maintenance_fee'].forEach(function (id) {
         const input = document.getElementById(id);
         if (!input) return;
 
