@@ -9,7 +9,7 @@ class RoomModel extends Model
     protected $table = 'room_info';
     protected $primaryKey = 'id';
     protected $allowedFields = [
-        'room_number', 'room_type', 'room_capacity', 'room_status', 'user_id',
+        'room_number', 'room_type', 'room_capacity', 'room_status', 'user_id', 'room_area',
         'created_at', 'updated_at', 'deleted_at'
     ];
     protected $useTimestamps = true; 
@@ -29,6 +29,7 @@ class RoomModel extends Model
             'room_number'   => $data['room_number'],
             'room_type'     => ($data['room_type'] ?? '') !== '' ? trim((string)$data['room_type']) : null,
             'room_capacity' => ($data['room_capacity'] ?? '') !== '' ? (int)$data['room_capacity'] : null,
+            'room_area'   => $data['room_area'],
             'room_status'   => 'E',
             'user_id'       => $userId,
         ];
@@ -47,6 +48,7 @@ class RoomModel extends Model
         $upd = [
             'room_number'   => isset($data['room_number']) && $data['room_number'] !== '' ? trim((string)$data['room_number']) : null,
             'room_type'     => isset($data['room_type'])   && $data['room_type']   !== '' ? trim((string)$data['room_type'])   : null,
+            'room_area'     => isset($data['room_area'])   && $data['room_area']   !== '' ? trim((string)$data['room_area'])   : null,
             'room_capacity' => isset($data['room_capacity']) && $data['room_capacity'] !== '' ? (int)$data['room_capacity'] : null,
         ];
 

@@ -18,12 +18,17 @@ class RoomService
         if (empty($data['room_number'])) {
             return ['ok' => false, 'error' => 'invalid'];
         }
+
         if (isset($data['room_capacity']) && $data['room_capacity'] !== '' && !is_numeric($data['room_capacity'])) {
             return ['ok' => false, 'error' => 'invalid'];
         }
 
         if ($this->roomModel->existsByUserAndNumber($userId, $data['room_number'])) {
             return ['ok' => false, 'error' => 'duplicate'];
+        }
+
+        if (empty($data['room_area'])) {
+            return ['ok' => false, 'error' => 'invalid'];
         }
 
         $saved = $this->roomModel->createRoom($userId, $data);
