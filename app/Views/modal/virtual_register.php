@@ -53,6 +53,27 @@
                                 <input type="text" class="form-control" name="company_room"
                                     placeholder="예 : 101호, A-101호">
                             </div>
+
+                            <!-- 층수 -->
+                            <div class="col-md-6 mb-3">
+                                <label for="floor_no" class="tx-bold">층수</label>
+                                <input type="text" class="form-control" name="floor_no"
+                                    placeholder="예 : 1">
+                            </div>
+
+                            <!-- 보증금 -->
+                            <div class="col-md-6 mb-3">
+                                <label for="security_deposit" class="tx-bold">보증금</label>
+                                <input type="text" class="form-control" name="security_deposit"
+                                    placeholder="예 : 300000">
+                            </div>
+
+                            <!-- 관리비 -->
+                            <div class="col-md-6 mb-3">
+                                <label for="maintenance_fee" class="tx-bold">관리비</label>
+                                <input type="text" class="form-control" name="maintenance_fee"
+                                    placeholder="예 : 50000">
+                            </div>
                         </div>
                     </div>
 
@@ -68,7 +89,7 @@
                             <!-- 계약일 -->
                             <div class="col-md-6 mb-3">
                                 <label for="contract_day" class="tx-bold">계약일 <span class="tx-danger">*</span></label>
-                                    <input type="date" class="form-control" id="contract_day" name="contract_day"
+                                <input type="date" class="form-control" id="contract_day" name="contract_day"
                                     required>
                             </div>
 
@@ -240,7 +261,7 @@
                                 <label for="company_item" class="tx-bold">업종</label>
                                 <input type="text" class="form-control" name="company_item" placeholder="예 : IT">
                             </div>
-                           
+
                             <!-- 신규계약주소 -->
                             <div class="col-md-6 mb-3">
                                 <label for="company_address" class="tx-bold">신규계약주소</label>

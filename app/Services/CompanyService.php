@@ -133,6 +133,9 @@ class CompanyService
             'company_industry'    => $post['company_industry'] ?? '',
             'company_address'     => $post['company_address'] ?? '',
             'resident_number'     => $post['resident_number'] ?? '',
+            'floor_no'            => $post['floor_no'] ?? '',
+            'security_deposit'    => $post['security_deposit'] ?? '',
+            'maintenance_fee'     => $post['maintenance_fee'] ?? '',
             'memo'                => $post['memo'] ?? '',
             'created_at'          => date('Y-m-d H:i:s'),
         ];
