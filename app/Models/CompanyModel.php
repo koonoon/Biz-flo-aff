@@ -825,6 +825,9 @@ class CompanyModel extends Model
         company_info.company_industry,
         company_info.company_address,
         company_info.memo,
+        company_info.floor_no,
+        company_info.security_deposit,
+        company_info.maintenance_fee,
         company_info.created_at,
         company_info.updated_at,
 
