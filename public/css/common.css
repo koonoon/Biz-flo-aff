@@ -58,7 +58,7 @@ input[type="number"] {
 }
 
 .modalline {
-  border-top: 1px solid #B9B9B9;
+  border-top: 1px solid #b9b9b9;
 }
 
 .section-content {
@@ -135,12 +135,12 @@ th.sortable a {
 }
 
 th.sorted-asc::after {
-  content: ' ▲';
+  content: " ▲";
   font-size: 12px;
 }
 
 th.sorted-desc::after {
-  content: ' ▼';
+  content: " ▼";
   font-size: 12px;
 }
 
@@ -352,7 +352,7 @@ th.sorted-desc::after {
 }
 
 td.open-memo-cell {
-  font-family: 'Arial', sans-serif;
+  font-family: "Arial", sans-serif;
   font-weight: normal;
   letter-spacing: 0;
 }
@@ -403,7 +403,7 @@ td.open-memo-cell {
 }
 
 .nav-link {
-  color: #607D8B;
+  color: #607d8b;
 }
 
 .nav-link.active {
@@ -416,7 +416,7 @@ td.open-memo-cell {
 }
 
 .custom-nav-link.active {
-  color: #226BEF;
+  color: #226bef;
   border-bottom: 2px solid #007bff;
   font-weight: bold;
 }
@@ -485,7 +485,7 @@ h3.tx-bold {
 }
 
 .custom-bg-gray {
-  background-color: #D9D9D9;
+  background-color: #d9d9d9;
 }
 
 .rounded {
@@ -506,10 +506,10 @@ h3.tx-bold {
 
 .upload-dropzone {
   border: 2px dashed #cbd5e0;
-  border-radius: .5rem;
+  border-radius: 0.5rem;
   padding: 2rem 1rem;
   cursor: pointer;
-  transition: .15s;
+  transition: 0.15s;
 }
 
 .upload-dropzone:hover {
@@ -527,15 +527,15 @@ h3.tx-bold {
 }
 
 #modalLoading .modal-content {
-  border-radius: .75rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
 }
 
 #modalExcelSuccess .modal-content,
 #modalExcelSystemError .modal-content,
 #modalExcelDataError .modal-content {
-  border-radius: .75rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
 }
 
 .loading-ring {
@@ -544,7 +544,7 @@ h3.tx-bold {
 }
 
 .loading-ring .ring-track {
-  stroke: rgba(0, 0, 0, .08);
+  stroke: rgba(0, 0, 0, 0.08);
 }
 
 /* 회색 트랙 */
@@ -577,7 +577,6 @@ h3.tx-bold {
 
 #modalRegister,
 #modalRegisterReside {
-
   .modal-header {
     position: relative;
     background: #fff;
@@ -593,7 +592,7 @@ h3.tx-bold {
     margin: 0 !important;
     width: 100%;
     max-width: 800px;
-    height: 600px;           
+    height: 600px;
     max-height: 90vh;
     display: flex;
     flex-direction: column;
@@ -617,7 +616,7 @@ h3.tx-bold {
 }
 
 .hrline {
-  border-top: 1px solid #B9B9B9;
+  border-top: 1px solid #b9b9b9;
   margin-top: 1.5rem;
 }
 
@@ -647,4 +646,10 @@ h3.tx-bold {
 .excel_error {
   overflow-y: scroll;
   height: 200px;
+}
+
+.ops-supply-keyword {
+  width: auto;
+  flex: 0 0 auto;
+  margin-right: 10px;
 }

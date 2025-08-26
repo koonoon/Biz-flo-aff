@@ -95,7 +95,12 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
     $routes->post('contract/delete', 'Contract\ContractController::deleteContracts');
 
     // 공급가액 명세서
-    $routes->get('ops/supply', 'Ops\OpsController::getSupplyStatementList');
+    $routes->group('ops', static function ($routes) {
+        // 페이지 진입
+        $routes->get('supply', 'Ops\OpsController::getSupplyStatementList');
+        // 리스트 파셜
+        $routes->get('supply/partial', 'Ops\OpsController::getSupplyStatementListPartial');
+    });
 });
 
 // 404
