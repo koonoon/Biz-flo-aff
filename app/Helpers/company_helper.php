@@ -162,3 +162,15 @@ if (! function_exists('class_contract_type_top')) {
         return $classes[$type] ?? '';
     }
 }
+
+// 주민등록번호 하이픈 포맷 (마스킹 없음)
+if (! function_exists('format_resident_number')) {
+    function format_resident_number(?string $value): string {
+        $v = (string) $value;
+        $digits = preg_replace('/\D+/', '', $v);
+        if (strlen($digits) !== 13) {
+            return $v;
+        }
+        return substr($digits, 0, 6) . '-' . substr($digits, 6, 7);
+    }
+}
