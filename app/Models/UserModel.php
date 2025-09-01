@@ -67,6 +67,7 @@ class UserModel extends Model
         $representative_name = $updatedFields['representative_name'];
         $mobile_number = $updatedFields['mobile_number'];
         $email = $updatedFields['email'];
+        $address = $updatedFields['address'];
         $marketing_consent = $updatedFields['marketing_consent'];
 
         $staff_name = $updatedFields['staff_name'];
@@ -84,6 +85,7 @@ class UserModel extends Model
         $this->insert($insertFields);
 
         $user_id = $this->db->insertID();
+        $user_code = $user_id;
 
         $authGroupsUsersModel = new AuthGroupsUsersModel();
 
@@ -110,6 +112,8 @@ class UserModel extends Model
         // user_details 테이블 등록
         $insertFields = [
             'user_id' => $user_id,
+            'user_type' => 'M',
+            'user_code' => $user_code,
             'business_type' => $business_type,
             'business_name' => $business_name,
             'business_number' => $business_number,
@@ -117,6 +121,7 @@ class UserModel extends Model
             'representative_name' => $representative_name,
             'mobile_number' => $mobile_number,
             'email' => $email,
+            'address' => $address,
             'marketing_consent' => ($marketing_consent) ? 1 : 0,
         ];
         $userDetailsModel->insert($insertFields);
@@ -124,7 +129,7 @@ class UserModel extends Model
         $userStaffModel = new UserStaffModel();
 
         // 담당자 저장(템플릿 값도 전달되서 마지막은 제외)
-        for ($i=0; $i < count($staff_name)-1; $i++) {
+        for ($i = 0; $i < count($staff_name) - 1; $i++) {
             if ($staff_name[$i] !== '' || $staff_mobile[$i] !== '' || $staff_email[$i] !== '') {
                 // user_staff 테이블 등록
                 $insertFields = [
@@ -136,10 +141,9 @@ class UserModel extends Model
                 $userStaffModel->insert($insertFields);
             }
         }
-        
+
         $this->db->transComplete(); // 트랜잭션 완료
 
         return $this->db->transStatus(); // 트랜잭션 상태 반환
     }
-    
 }
