@@ -125,6 +125,7 @@ class RegisterController extends BaseRegisterController
         $representative_name = $this->request->getPost('representative_name'); // 대표자명
         $mobile_number = $this->request->getPost('mobile_number'); // 휴대폰
         $email = $this->request->getPost('email'); // 이메일
+        $address = $this->request->getPost('address'); // 주소
 
         $staff_name = $this->request->getPost('staff_name'); // 담당자명
         $staff_mobile = $this->request->getPost('staff_mobile'); // 담당자 휴대폰
@@ -141,6 +142,7 @@ class RegisterController extends BaseRegisterController
             'representative_name' => $representative_name,
             'mobile_number' => $mobile_number,
             'email' => $email,
+            'address' => $address,
             'staff_name' => $staff_name,
             'staff_mobile' => $staff_mobile,
             'staff_email' => $staff_email,

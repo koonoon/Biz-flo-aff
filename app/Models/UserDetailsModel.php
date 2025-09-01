@@ -12,8 +12,24 @@ class UserDetailsModel extends Model
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields    = ['user_id', 'business_type', 'business_name', 'business_number', 'business_file', 
-        'representative_name', 'mobile_number', 'email', 'approval_status', 'reject_reason', 'approved_at', 'marketing_consent', 'active_status'];
+    protected $allowedFields    = [
+        'user_id',
+        'user_type',
+        'user_code',
+        'business_type',
+        'business_name',
+        'business_number',
+        'business_file',
+        'representative_name',
+        'mobile_number',
+        'email',
+        'approval_status',
+        'reject_reason',
+        'approved_at',
+        'marketing_consent',
+        'active_status',
+        'address'
+    ];
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;
 
