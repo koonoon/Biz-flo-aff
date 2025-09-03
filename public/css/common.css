@@ -653,3 +653,12 @@ h3.tx-bold {
   flex: 0 0 auto;
   margin-right: 10px;
 }
+
+.select-operation {
+  width: 100% !important;  
+}
+
+.select-nav {
+  display: flex;  
+  flex-wrap: nowrap !important;
+}
