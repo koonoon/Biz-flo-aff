@@ -8,6 +8,7 @@ use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
+use App\Services\SwitchService;
 
 /**
  * Class BaseController
@@ -54,5 +55,13 @@ abstract class BaseController extends Controller
         // Preload any models, libraries, etc, here.
 
         // E.g.: $this->session = service('session');
+        $user = auth()->user();
+        if ($user) {
+            $loginUserId = (int) $user->id;
+            $switchData  = (new SwitchService())->getSwitchOptions($loginUserId);
+
+            // ★ 여기! view()가 아니라 renderer에 setVar()
+            service('renderer')->setVar('switch', $switchData);
+        }
     }
 }
