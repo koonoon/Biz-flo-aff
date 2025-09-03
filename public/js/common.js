@@ -177,3 +177,45 @@ function formatPhone($phone) {
         ? preg_replace('/^(\d{3})(\d{3,4})(\d{4})$/', '$1-$2-$3', $phone)
         : '-';
 }
+
+    // 상단 셀렉트 박스 본사/지점 전환 js
+    document.addEventListener('DOMContentLoaded', function () {
+    var sel  = document.getElementById('switchSelect');
+    var form = document.getElementById('switchPostForm');
+    var hid  = document.getElementById('switchTargetHidden');
+
+    if (!sel || !form || !hid) return;
+
+    sel.addEventListener('change', function () {
+        hid.value = sel.value;
+        console.log('[SWITCH] submit ->', form.action, hid.value); 
+        form.submit(); 
+    });
+
+    // 게이트 상태/모달 선택자 읽기
+    function getGateContext() {
+    var side = document.querySelector('.br-sideleft');
+    return {
+        gateOpen: side && side.dataset.gateOpen === '1',
+        modalSel: (side && side.dataset.lockModal) || '#serviceLockModal'
+    };
+    }
+
+    // 서비스 중 아닐 시 메뉴 진입 차단
+    document.addEventListener('click', function (e) {
+    var a = e.target.closest('a.menu-requires-service');
+    if (!a) return;
+
+    var ctx = getGateContext();
+    if (!ctx.gateOpen) {
+        e.preventDefault();
+        if (window.jQuery && $(ctx.modalSel).modal) {
+        $(ctx.modalSel).modal('show');
+        } else {
+        // fallback: 부트스트랩 미사용 환경
+        var m = document.querySelector(ctx.modalSel);
+        if (m) m.classList.add('show');
+        }
+    }
+    });
+});

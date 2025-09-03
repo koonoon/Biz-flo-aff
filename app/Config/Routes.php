@@ -101,6 +101,19 @@ $routes->group('', ['filter' => 'session'], static function ($routes) {
         // 리스트 파셜
         $routes->get('supply/partial', 'Ops\OpsController::getSupplyStatementListPartial');
     });
+
+    // 본사/지점 관리
+    $routes->group('operation', static function ($routes) {
+        $routes->get('manage', 'Operation\OperationController::index'); // 본사/지점 리스트
+        $routes->get('registerOperation', 'Operation\OperationController::registerOperation'); // 본사/지점 관리 - 직영점 등록 폼
+        $routes->post('storeOperation', 'Operation\OperationController::storeOperation'); // 직영점 등록
+    });
+
+    // 상단 셀렉트 박스 본사/지점 전환
+    $routes->group('switch', static function ($routes) {
+        $routes->post('change', 'Switch\SwitchController::change'); 
+    });
+
 });
 
 // 404
